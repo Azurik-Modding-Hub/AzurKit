@@ -724,30 +724,68 @@ def test_a_rig_trip_holds_where_its_replay_settles_in_the_to_zone_past_half_a_me
     assert math.dist(got["land"], moved["land"]) > 0.5 and _zone(got["land"]) == _zone(o["land"])
 
 
-def test_a_rig_trip_whose_tries_stop_with_the_body_alive_is_refused_not_kept(two_platforms):
-    """Step 4.84a's skeptic: the world hold keeps a witness's frozen answer where its first try stops with the body
-    alive and no level exit (an L3 fault, no player update), so it never refuses one for a whole-step defect; the
-    rig trip judges by the same zone rule but refuses such a try, as it did (a5's ea1577 and t2249h1, which the
-    game failed, stop so at every wait)."""
+def test_a_whole_step_try_clears_a_popup_with_a_refuses_one_it_cannot_and_ends_at_a_start_that_does_not_stand(
+        two_platforms):
+    """Step 4.85c: the hint popup stops the player's update (L3's ``no player update``: w1's five popup rows, each a
+    pass in xemu, whose check clears it with A), so a try steps the stopped pad again with an A from the frame's start
+    (``early``) every 4th step, up to 60: the popup takes the A of its 32nd step and the update runs on the 33rd, the
+    clearing steps are no rows, and the witness holds at once, in the world hold and the rig trip alike; one never
+    cleared refuses each try (``stall``, as the check's STALL), where it was kept (world) or refused unnamed (trip).  A
+    first try's L3 fault still keeps the frozen answer in the world hold and refuses each trip try (4.84a's skeptic: a
+    stop refuses a trip).  A start that doesn't stand ends its try at the settle (its kit and string never run), and
+    a first try refused for its start or an exit ends the world replay (0 of 174 cached answers held later)."""
     from devkit.reach.engine import rigs, world
 
-    class Stop(_Sim):
-        r6 = None
+    class Popup(_Sim):              # a stand-in: a popup (or another stop, ``site``) from row ``at`` after the R6
+        at, takes, site, r6, up, early = 30, None, None, None, None, ()
 
         def teleport(self, feet, yaw, *, cell=None):
             self.r6 = self._s["k"] + 1
             return super().teleport(feet, yaw, cell=cell)
 
-        def step(self, pad=l3.Pad(), writes=(), **_):
-            row = super().step(pad, writes)
-            if self.r6 is not None and row.k == self.r6 + 2:
-                raise l3.L3Error("a stand-in stop", "no player update")
-            return row
+        def step(self, pad=l3.Pad(), writes=(), early=None, **_):
+            if self.up is None and self.r6 is not None and self._s["k"] == self.r6 + self.at:
+                if self.site:
+                    raise l3.L3Error("a stand-in stop", self.site)
+                self.up = 0                               # the step it opens on: no row
+            elif self.up is not None and self.up >= 0:    # each step again: an A at its takes-th or later lets go
+                self.up += 1
+                if early is not None:
+                    self.early += (self.up,) if early.buttons == {"a"} else (None,)
+                    if self.takes is not None and self.up >= self.takes:
+                        self.up = -1                      # that step's update still doesn't run; the next one's does
+            else:
+                return super().step(pad, writes)
+            raise l3.L3Error("a stand-in popup", "no player update")
     rec, o = next((r, o) for r in two_platforms[2] for o in r["outcomes"] if o["end"] == "settled")
-    st, to = rec["starts"][o["start"]], _zone(o["land"])
-    got = rigs.replay_trip(lambda: Stop([A, B, C]), st, rec["heading"], o, to, None, _zone)
-    assert (got["same"], got["tries"], {t["stop"] for t in got["trace"]}) == (False, rigs.PHASES, {"popup"})
-    assert world.replay(lambda: Stop([A, B, C]), st, rec["heading"], o, to, None, _zone)["held"] is None
+    st, to, made = rec["starts"][o["start"]], _zone(o["land"]), []
+
+    def run(fn, st=st, **kw):
+        made.clear()
+        return fn(lambda: made.append(type("P", (Popup,), kw)([A, B, C])) or made[-1], st, rec["heading"], o, to,
+                  "t.Z000", _zone)
+    plain = run(world.replay, at=10 ** 9)
+    every = tuple(range(4, 61, 4))
+    for fn, kw, want, presses in (
+            (world.replay, {"takes": 32}, {"held": True, "wait": 0, "tries": 1}, every[:8]),
+            (rigs.replay_trip, {"takes": 32}, {"same": True, "wait": 0, "tries": 1}, every[:8]),
+            (world.replay, {}, {"held": False, "cause": "stall", "tries": rigs.PHASES}, every),
+            (rigs.replay_trip, {}, {"same": False, "cause": "stall", "tries": rigs.PHASES}, every),
+            (world.replay, {"site": "unmapped@0x80023120"}, {"held": None, "stop": "fault", "tries": 1}, ()),
+            (rigs.replay_trip, {"site": "unmapped@0x80023120"}, {"same": False, "cause": "fault",
+                                                                  "tries": rigs.PHASES}, ()),
+            (world.replay, {"site": "level exit"}, {"held": False, "cause": "exit", "tries": 1}, ())):
+        got = run(fn, **kw)
+        assert {k: got.get(k) for k in want} == want, (fn.__name__, kw)
+        assert [p.early for p in made] == [presses] * len(made), (fn.__name__, kw)
+        if "takes" in kw:             # cleared at row 31 from the R6 (its 30th after), in 33 steps
+            assert got["trace"][0]["cleared"] == [[31, 33]], fn.__name__
+    held = run(world.replay, takes=32)     # the clearing steps are no rows: the plain run's rows, 33 steps more
+    assert (held["trace"][0]["ticks"], held["steps"]) == (plain["trace"][0]["ticks"], plain["steps"] + 33)
+    gap = dict(st, feet=[8.0, 2.0, 0.0])            # over the gap between A and B: it falls through the settle
+    got = run(world.replay, st=gap, at=10 ** 9)
+    assert (got["held"], got["cause"], got["tries"], got["trace"][0]["ticks"]) == (False, "start", 1,
+                                                                                    runner.SETTLE_START + 1)
 
 
 def test_a_world_held_witness_counts_only_where_its_whole_step_replay_holds_owes_its_wait_and_the_pair_falls_back(
@@ -795,9 +833,8 @@ def test_a_world_held_witness_counts_only_where_its_whole_step_replay_holds_owes
     assert (got["held"], got["wait"], [t["cause"] for t in got["trace"]]) == (True, 30, ["dead", "dead", None])
     got = run(until=10 ** 9)
     assert (got["held"], got["tries"], got["cause"]) == (False, rigs.PHASES, "dead")
-    for site, stop in (("unmapped@0x80023120", "fault"), ("no player update", "popup")):
-        got = run(stop=(2, site))
-        assert (got["held"], got["stop"], got["site"], got["tick"], got["tries"]) == (None, stop, site, 2, 1)
+    got = run(stop=(2, "unmapped@0x80023120"))
+    assert (got["held"], got["stop"], got["site"], got["tick"], got["tries"]) == (None, "fault", "unmapped@0x80023120", 2, 1)
     n = run()["trace"][0]["ticks"]                      # killed over B, then no player update on the last tick
     got = run(until=10 ** 9, stop=(n - 1, "no player update"))
     assert (got["held"], got["tries"], got["cause"], got["trace"][0]["site"]) == \
@@ -844,8 +881,8 @@ def test_a_world_held_witness_counts_only_where_its_whole_step_replay_holds_owes
     assert "wait" not in w and w["world"] == fault | {"code": world.code12()}
     assert "world" not in g.best(("t.Z002", "t.Z000"), zones=True)
     assert (g.counts["world witnesses asked"], g.counts["world witnesses refused"],
-            g.counts["world witnesses held after a wait"], g.counts["world witnesses kept past a first try's fault"]) \
-        == (5, 3, 1, 1)
+            g.counts["world witnesses held after a wait"], g.counts["world witnesses kept past a first try's fault"],
+            g.counts["world witnesses kept past a first try's fault at unmapped@0x1"]) == (5, 3, 1, 1, 1)
     replayed.clear()
     g = graph.Graph(nodes, jobs, recs)
     RE._hold(g, recs, snap, tmp_path, 1, "base", None, None, on)
@@ -879,13 +916,16 @@ def test_a_toggled_solid_that_moves_from_load_is_routed_as_a_rig():
     assert decide(gates=[9], x=5.0) == ("as", got)
 
 
+@pytest.mark.parametrize("parked, cause", [({"start": "undecoded"}, "a rig parked for an undecoded trigger"),
+                                           ({"start": "wired", "load_posed": ["global:g"]}, "a rig on its load pose")])
 def test_a_routeless_hold_answer_touching_an_undecoded_parked_rig_goes_out_of_logic(two_platforms, tmp_path,
-                                                                                    monkeypatch):
+                                                                                    monkeypatch, parked, cause):
     """AZ-843 (the reach audit): only the kernel route traces a hold answer's route, so under ``--rigs`` an L3
     plan's (a backstop's aim hit keeps ``hold.replay``'s answer) was decided with none and kept, whatever parked
     rig it stood on.  Now such an answer is swept first (``rigs.sweep_task``: the replay's body path through the
     level's movers, the census's absent owners among them) and decided on the sweep's route: a witness from a deck
-    parked for an undecoded trigger goes out of logic, as a routed one does."""
+    parked for an undecoded trigger goes out of logic, as a routed one does; one parked on its load pose too, counted
+    by its cause (4.83c's review: w1's load-posed airship's outs were counted as an undecoded trigger's)."""
     from devkit.reach import reach_engine as RE
     from devkit.reach.engine import rigs
     from devkit.reach.native import backend as KB
@@ -899,7 +939,7 @@ def test_a_routeless_hold_answer_touching_an_undecoded_parked_rig_goes_out_of_lo
     rec["outcomes"][k]["hold"] = hold.replay(_Sim([A, B, C]), rec["starts"][o["start"]], rec["heading"], o)
     assert rec["outcomes"][k]["hold"]["same"] and "route" not in rec["outcomes"][k]["hold"]
     cache.put(tmp_path, rec["key"], rec)
-    verdicts = {2: {"name": "gate", "start": "undecoded", "how": "parked"}}
+    verdicts = {2: {"name": "gate", "how": "parked"} | parked}
     monkeypatch.setattr(rigs, "recording", lambda level, snap, pool=None: ({"rec": {}}, verdicts, "0" * 12))
     monkeypatch.setattr(rigs, "_level", lambda level: (None, None))
     monkeypatch.setattr(rigs, "_movers", lambda level, absent: KB.Movers(_quads(A), [2, 2], {2: "rig"}))
@@ -923,7 +963,9 @@ def test_a_routeless_hold_answer_touching_an_undecoded_parked_rig_goes_out_of_lo
     RE._hold(g, [rec], {"meta_sha12": "a" * 12}, tmp_path, None, "base", None, ("t", nodes, "z" * 12))
     assert g.out["same"] is False and g.out["parked"] == ["gate"] and "outcome" not in g.out
     assert g.counts["routed witnesses swept"] == 1
-    assert g.counts["routed witnesses out of logic: a rig parked for an undecoded trigger"] == 1
+    assert {k: v for k, v in g.counts.items() if "out of logic" in k} == {
+        f"routed witnesses out of logic: {c}": int(c == cause)
+        for c in ("a rig parked for an undecoded trigger", "a rig on its load pose")}
 
 
 def test_a_sweeps_route_is_swept_again_when_the_movers_kernel_code_changes(monkeypatch):

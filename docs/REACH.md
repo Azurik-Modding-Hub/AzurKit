@@ -598,7 +598,9 @@ model of it: `devkit/reach/engine/` and [`reach-engine`](../devkit/reach/README.
 Known flaws, kept for later passes (D610): rigs stand still at the snapshot's pose and enemies don't move (player
 ticks; since Step 4.77e `graph` and `witness --world --world-pairs FILE` hold the listed pairs' witnesses to their
 FastL3 whole-step replay too, which shows an enemy's hit and a start the world carries off, as the game does on 320 of
-322 control rows: Step 4.77d; a whole step's L3 fault or uncleared popup keeps the frozen answer), one snapshot's world (its gates and toggles) stands for all, the fan holds the stick and presses only Y
+322 control rows: Step 4.77d; a first try's L3 fault keeps the frozen answer, and the hint popup is cleared with A as
+the game's check clears it, one it can't clear refusing its try: Step 4.85c), one snapshot's world (its gates and
+toggles) stands for all, the fan holds the stick and presses only Y
 (rolls and recasts are only in the refinement; no release, air attack or catch charge: R2.16d), the predictive
 control knows no walls or roofs, and a launch that settles on a narrow ledge's brink may slide off where a
 player would steer. The
@@ -704,13 +706,14 @@ read that samples an analog value (a linked transform channel) falls back to the
 tower starts at the periscope's stick (and a5's, a6's and w2's joystick rigs, read never before, at theirs). w1's
 docked airship (115 rigs), e2's 16 conveyor rigs and town's 15 start on a `global:` atom: **load-posed**, parked,
 and a witness touching one leaves the logic as an undecoded one did (its pose is the load's for the visit: w1's
-ship stands under the map until both realms are fixed). Not read: a witness that crosses a load-posed rig's other
+ship stands under the map until both realms are fixed; `--rigs` counts those outs apart, "out of logic: a rig on its
+load pose"). Not read: a witness that crosses a load-posed rig's other
 pose (the summoned ship), nor what e6's mirrors and a3's valves do once moved (one-way, saved): a witness touching
 them keeps its frozen answer and names the rig, the standing rule for a read rig no poke moves. The router's rig
 trip (AZ-859) judges a witness's whole-step replay by the world hold's zone rule (its start standing in its
 from-zone, alive, in the zone its answer holds in at the string's end and settled there 60 ticks on), not within
 0.5 m of its frozen landing: a moving rig carries the body to another landing in the same zone, and Step 4.84a's
 sitting passed 24 rig rows whose trips the landing rule refused (0.59-17.5 m off); its first holding wait is the
-wait the witness owes. Unlike the world hold, a try that stops with the body alive (an L3 fault, no player update)
-is refused, never the frozen answer. Its answers are keyed by the zones they are judged in and the zoning.
+wait the witness owes. A popup is cleared with A as the world hold clears it (Step 4.85c); unlike the world hold, a
+try an L3 fault stops with the body alive is refused, never the frozen answer. Its answers are keyed by the zones they are judged in and the zoning.
 

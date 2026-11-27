@@ -15,15 +15,22 @@ exit (a fire's ``Row.exit`` or an unload).  The first try that holds is the answ
 witness then owes those idle ticks before its R6, as a routed one does); a witness no try holds is refused, and its
 pair takes its next candidate.
 
-A whole-step stop the game doesn't make on the first try, the body alive and no level exit fired, is no refusal:
-an L3 fault (``stop`` ``fault``, as f2 a3191's ``unmapped@0x80023120`` two ticks after its R6, a whole-step emulation
-gap) or the game's hint popup, which nothing here clears (``stop`` ``popup``: no player update, as w1 a1171's at tick
-237).  The witness then keeps its frozen hold's answer and its record names the stop (``held`` None), so the world
-refuses no witness for a defect of its own (refusing the two would cost 2 of the game's 316 passes there, over the
-0.5 % bar).  A stop after a death or an exit is judged as the try's rows stand (``dead``, ``exit``): L3 stops on no
-player update after most deaths (16 of Step 4.77d's 22 stalls).  A later try's stop is passed over.  A step stopped
-for time (``worker.TIME_SITES``: the host's load, never the game) is tried once more on a new simulator, then raised
-as ``worker.StepTimeout``: no answer cached, so a re-run asks again.
+The hint popup (``no player update``: it stops the player's update, as w1's p9095, a7750, t8161h0, t18638h1 and
+a1171 stall, each a pass in xemu, whose check clears it with A) is cleared as the game is (Step 4.85c): the stopped
+pad stepped again, an A held from the frame's start (``L3.step``'s ``early`` pad, where the popup reads it) every
+:data:`PRESS`-th step, up to :data:`CLEAR` steps (the popup takes no A before its 32nd step and lets the update run
+on the 33rd); the clearing steps are no rows, and the try goes on from the row the update returns.  One not
+cleared, the body alive and no exit, refuses its try (``cause`` ``stall``), as the witness check's STALL does; after
+a death or an exit it isn't cleared and the try is judged as its rows stand (``dead``, ``exit``: L3 stops on no
+player update after most deaths, 16 of Step 4.77d's 22 stalls; a5's ea1577 and t2249h1, which the game failed).  An
+L3 fault on the first try (f2 a3191's ``unmapped@0x80023120`` two ticks after its R6, w1 t20816h0's save at
+``unmapped@0xdf6ae``: whole-step emulation gaps), the body alive and no level exit fired, is no refusal: the witness
+keeps its frozen hold's answer and its record names the stop (``held`` None, ``stop`` ``fault``), so the world
+refuses no witness for a defect of its own.  A later try's fault is passed over.  A try whose start doesn't stand
+ends at the settle (its string never runs), and a first try refused for its ``start`` or an ``exit`` ends the
+replay: no later wait held one (0 of 174 cached answers, 22.8 % of the world's CPU).  A step stopped for time
+(``worker.TIME_SITES``: the host's load, never the game) is tried once more on a new simulator, then raised as
+``worker.StepTimeout``: no answer cached, so a re-run asks again.
 
 Answers are cached apart (``world/``, :func:`key`: the hold's key, the snapshot's ``meta_sha12``, the zones judged,
 the zoning and :func:`code12`, the zone code with it), each holding the tries' verdicts, ticks and HP, no position.
@@ -44,6 +51,8 @@ from devkit.sim.l3 import L3Error, Pad
 POPUP = "no player update"   # L3's site for a step whose player update didn't run: the game's popup or a fade
 EXIT = "level exit"          # ``l3.LevelExit``'s site: an unload's entry
 HIT = 0x102                  # entity+0x94: the hit handler's state (witness_check.HIT): a diagnostic only
+CLEAR, PRESS = 60, 4         # a popup's clearing: up to 60 steps, an early A every 4th (it lets go on the 33rd)
+ENDS = ("start", "exit")     # a first try's causes no later wait rescues: the replay ends there
 
 _ZONES: dict = {}            # each worker's level zone_at, once (``reach_engine._nodes``)
 
@@ -85,46 +94,81 @@ def pairs(path) -> set[tuple[str, str]]:
     return out
 
 
+def _clear(step, a: tuple, k: dict, exc: L3Error) -> tuple:
+    """A popup that stopped a step (``exc``): the same step again, an A from the frame's start every :data:`PRESS`-th
+    (``early``), up to :data:`CLEAR` steps; the row the update returns and the steps it took, else ``exc`` again
+    (an early pad L3 refuses, inside the snapshot's own frame, leaves the popup up)."""
+    press = Pad(buttons=frozenset({"a"}))
+    for n in range(1, CLEAR + 1):
+        try:
+            return step(*a, **k, **({"early": press} if n % PRESS == 0 else {})), n
+        except ValueError:
+            raise exc from None
+        except L3Error as again:
+            if l3.fault_site(again) != POPUP:
+                raise
+    raise exc
+
+
+def _alive(row) -> bool:
+    from devkit.reach import witness_check as wc
+    _, state, hp = wc._fields(row)
+    return hp > 0 and state != wc.DEAD
+
+
 def _try(sim, st: dict, heading: float, o: dict, pads: list, wait: int, to: str, frm: str | None, zone_at) -> dict:
     """One try of :func:`replay` on ``sim`` (a scene FastL3 that never ran): its verdict (``held``, else ``cause``
     or ``stop``), the site that stopped it, the ticks from its R6 (``ticks``), the HP, the first hit-state and exit
-    ticks and its whole steps."""
+    ticks, each popup it cleared (``cleared``: its tick and steps) and its whole steps."""
     from devkit.reach import witness_check as wc
     from devkit.reach.engine import rigs
     sim.deep = True                       # the check's settled rule reads the observation (AZ-737)
     clock = rigs.Clock(sim)
-    rows, step = [], sim.step
+    rows, step, cleared = [], sim.step, []
 
     def traced(*a, **k):
-        r = step(*a, **k)
+        try:
+            r = step(*a, **k)
+        except L3Error as exc:            # a popup, the body alive and no exit: cleared with A (the module docstring)
+            if l3.fault_site(exc) != POPUP or any(x.exit is not None or not _alive(x) for x in rows):
+                raise
+            r, n = _clear(step, a, k, exc)
+            cleared.append([len(rows) - wait, n])
         rows.append(r)
         return r
     sim.step, site, n_kit = traced, None, 0
+    at = wait + runner.SETTLE_START          # the settle's last row (row ``wait`` is the R6's)
+
+    def start() -> dict:
+        return wc.stands(rows[at] if len(rows) > at else None, st["feet"], zone_at, frm)
     try:
         clock.at(wait)
         rigs._place(sim, st["feet"], st.get("yaw", heading), st["cell"])
-        n_kit = len(runner.set_kit(sim, o["kit"]))
-        for p in [*pads, *[Pad()] * hold.HOLD]:
-            sim.step(p, timeout_us=rigs.CAP_US)
+        if start()["stands"] is not False:    # one that doesn't stand ends the try at the settle
+            n_kit = len(runner.set_kit(sim, o["kit"]))
+            for p in [*pads, *[Pad()] * hold.HOLD]:
+                sim.step(p, timeout_us=rigs.CAP_US)
     except L3Error as exc:
         site = l3.fault_site(exc)
     finally:
         sim.step = step
-    at = wait + runner.SETTLE_START          # the settle's last row (row ``wait`` is the R6's)
-    s = wc.stands(rows[at] if len(rows) > at else None, st["feet"], zone_at, frm)
+    s = start()
     j = wc.judge(rows, wait + 1 + runner.SETTLE_START + n_kit + len(pads), to, zone_at)
     ex = next((k for k, r in enumerate(rows) if r.exit is not None), None)
     hit = next((k for k in range(wait, len(rows)) if rows[k].state == HIT), None)
-    t = {"wait": wait, "ticks": max(len(rows) - wait, 0), "steps": clock.steps + len(rows) - wait,
+    t = {"wait": wait, "ticks": max(len(rows) - wait, 0),
+         "steps": clock.steps + len(rows) - wait + sum(n for _, n in cleared),
          "stands": s["stands"], "hp_min": j["hp_min"], "alive": j["alive"], "in_to_end": j["in_to_end"],
          "settled_in_to": j["held"], "hit_tick": None if hit is None else hit - wait,
          "exit_tick": None if ex is None else ex - wait}
     if site is not None:
         t["site"] = site
+    if cleared:
+        t["cleared"] = cleared
     if s["stands"] is False:
         return t | {"held": False, "cause": "start"}
     if site is not None and site != EXIT and ex is None and j["alive"]:
-        return t | {"held": None, "stop": "popup" if site == POPUP else "fault"}
+        return t | ({"held": False, "cause": "stall"} if site == POPUP else {"held": None, "stop": "fault"})
     if site == EXIT or ex is not None:
         return t | {"held": False, "cause": "exit"}
     if j["pass"]:
@@ -137,8 +181,9 @@ def replay(make, st: dict, heading: float, o: dict, to: str, frm: str | None, zo
     try on a new scene FastL3 (``make()``), idle 0, ``rigs.EVERY``, 2 ``rigs.EVERY`` ... ticks first (``waits``
     tries, by default ``rigs.PHASES``), judged in zone ``to`` from ``frm`` (None: its start's zone isn't asked) by
     ``zone_at``: ``held`` True (``wait`` the first try's that held), False (refused: no try held, ``cause`` the first
-    try's) or None (the first try stopped, the body alive and no exit: ``stop``, ``site`` and its ``tick`` from the
-    R6), with ``tries``, every try's verdict and the whole steps."""
+    try's; a first try refused for its start or an exit is the only one, :data:`ENDS`) or None (the first try's L3
+    fault, the body alive and no exit: ``stop``, ``site`` and its ``tick`` from the R6), with ``tries``, every try's
+    verdict and the whole steps."""
     from devkit.reach.engine import rigs, worker
     pads, out, steps = l3.pads(o["segments"]), [], 0
     for k in range(rigs.PHASES if waits is None else waits):
@@ -150,12 +195,12 @@ def replay(make, st: dict, heading: float, o: dict, to: str, frm: str | None, zo
             if again:
                 raise worker.StepTimeout(f"a whole step stopped for time twice ({t['site']}): the host's load")
         out.append(t)
-        if t["held"] or (t["held"] is None and k == 0):
+        if t["held"] or k == 0 and (t["held"] is None or t["cause"] in ENDS):
             break
     first, last = out[0], out[-1]
     got = {"held": last["held"] if last["held"] or len(out) == 1 else False, "tries": len(out), "steps": steps,
            "trace": [{x: t.get(x) for x in ("wait", "held", "cause", "stop", "site", "ticks", "hp_min", "hit_tick",
-                                              "exit_tick")} for t in out]}
+                                              "exit_tick", "cleared")} for t in out]}
     if got["held"]:
         return got | {"wait": last["wait"]}
     if got["held"] is None:

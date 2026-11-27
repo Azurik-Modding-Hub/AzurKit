@@ -282,12 +282,18 @@ nice -n 19 uv run --locked python -m devkit reach reach-engine rigs LEVEL --snap
   settled there 60 ticks on) with no level exit. Held: its witness owes
   that idle before its R6 and its record's `l3` names it (`world`:
   `held`, `wait`, `code`). Refused: the pair takes its next candidate (a
-  confirm's touches and node edge go too). A first try that stops on an
-  L3 fault or a popup the replay can't clear is no refusal: the frozen
-  answer stays, its record naming the stop (`held` null, `stop` `fault`
-  or `popup`, the site and the tick), but only with the body alive and
-  no exit: a stop after a death (L3's no player update) or an exit is
-  that try's refusal. `--world-pairs` (a JSON list of
+  confirm's touches and node edge go too). The hint popup (L3's `no
+  player update`) is cleared as the game's check clears it: the stopped
+  pad stepped again, an A from the frame's start (`early`) every 4th
+  step, up to 60 (w1's five popup rows let go on the 33rd), the clearing
+  steps no rows; one not cleared refuses its try (`stall`). A first try
+  that stops on an L3 fault is no refusal: the frozen answer stays, its
+  record naming the stop (`held` null, `stop` `fault`, the site and
+  the tick) and the count line its site, but only with the body alive
+  and no exit: a stop after a death (L3's no player update) or an exit
+  is that try's refusal. A try whose start doesn't stand ends at the
+  settle, and a first try refused for its start or an exit ends the
+  replay (no later wait held one: 0 of 174 cached answers). `--world-pairs` (a JSON list of
   `[from, to]` zone pairs or `"from>to"` strings) limits it to the pairs
   an intake lists; every pair's costs a level tens of CPU-hours (about
   5 CPU-s a try). Answers are cached apart (`world/`, by the hold's key,

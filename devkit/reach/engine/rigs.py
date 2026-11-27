@@ -907,7 +907,7 @@ class Router:
 
         - ``("out", answer)``: its path touches a rig parked for an undecoded trigger or a load pose (D847: out of
           logic), kept or not: not the same, so the pair takes its next candidate, and its confirm's touches, MAY
-          and node edge go too;
+          and node edge go too; its ``out`` names the cause (``undecoded``, else ``load pose``);
         - ``("as", got)``: the frozen answer stands as it is; it failed (no trip rescues a witness its frozen hold
           or kernel confirm dropped: a trip only restricts, D845), or no moving rig meets it; a parked rig its
           path touches named in ``parked`` (PLAN-v2 §1.5d);
@@ -919,8 +919,10 @@ class Router:
         touched = [oi for oi in (*r.get("rigs", ()), *r.get("gates", ())) if oi in self.verdicts]
         parked = [oi for oi in touched if self.verdicts[oi]["how"] == "parked"]
         names = sorted({self.verdicts[oi]["name"] for oi in parked})
-        if any(self.verdicts[oi]["start"] == "undecoded" or self.verdicts[oi].get("load_posed") for oi in parked):
-            return "out", {k: v for k, v in got.items() if k != "outcome"} | {"same": False, "parked": names}
+        undecoded = any(self.verdicts[oi]["start"] == "undecoded" for oi in parked)
+        if undecoded or any(self.verdicts[oi].get("load_posed") for oi in parked):
+            return "out", {k: v for k, v in got.items() if k != "outcome"} | {
+                "same": False, "parked": names, "out": "undecoded" if undecoded else "load pose"}
         if not stays:
             return "as", got
         moving = self._moving(ticks)
@@ -1020,11 +1022,12 @@ def replay_trip(make, st: dict, heading: float, o: dict, to: str, frm: str | Non
     ``to`` at the string's end and settled there ``hold.HOLD`` ticks on, no level exit), not by its landing: a moving
     rig carries the body to another landing in the same zone (Step 4.84a: the game passed 24 rig rows whose whole
     steps ended 0.59-17.5 m from the frozen landing, in the to-zone).  The first try that holds is the answer
-    (``same``, its ``wait`` owed before the R6, and its end's ``land``, ``state``, ``settled``); a try that stops,
-    the body alive and no exit (an L3 fault, no player update), is refused like any other, never the frozen answer
-    (a5's ea1577 and t2249h1, which the game failed, stop so at every wait); a step stopped for time (the host's
-    load) is tried once more on a new simulator, then raised as ``worker.StepTimeout``.  ``tries``, each try's
-    verdict (``trace``) and the whole steps."""
+    (``same``, its ``wait`` owed before the R6, and its end's ``land``, ``state``, ``settled``); a hint popup is
+    cleared with A as the world hold clears it, and one it can't clear refuses its try (``stall``, Step 4.85c); a
+    try an L3 fault stops, the body alive and no exit, is refused like any other, never the frozen answer (a5's
+    ea1577 and t2249h1, which the game failed, die and then stop so at every wait); a step stopped for time (the
+    host's load) is tried once more on a new simulator, then raised as ``worker.StepTimeout``.  ``tries``, each
+    try's verdict (``trace``) and the whole steps."""
     from devkit.reach.engine import world, worker
     pads, trace, steps, got = l3.pads(o["segments"]), [], 0, None
     for k in range(waits):
@@ -1044,7 +1047,7 @@ def replay_trip(make, st: dict, heading: float, o: dict, to: str, frm: str | Non
                 break
             if again:
                 raise worker.StepTimeout(f"a whole step stopped for time twice ({t['site']}): the host's load")
-        trace.append({x: t.get(x) for x in ("wait", "held", "cause", "stop", "site")})
+        trace.append({x: t.get(x) for x in ("wait", "held", "cause", "stop", "site", "cleared")})
         if t["held"]:
             got = {"land": list(runner._feet(rows[-1])), "state": rows[-1].state, "settled": True, "same": True,
                    "wait": t["wait"]}

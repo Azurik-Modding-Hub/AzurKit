@@ -579,7 +579,8 @@ def _hold(g: Graph, recs, snap: dict, base: Path, workers: int | None, mode: str
     its own, of a listed pair (its start's zone to that one), counts only where its whole-step replay holds
     (``world.replay``, cached apart in ``world/``): held, the witness owes the replay's wait before its R6 and names
     it (``world``); refused, it is not the same (its confirm's outcome gone, as a failed trip's), so the pair takes
-    its next candidate; a first try that stopped (an L3 fault, a popup) keeps the frozen answer and names the stop."""
+    its next candidate (a popup the replay can't clear with A refuses it); a first try's L3 fault keeps the frozen
+    answer and names the stop, the count line its site (Step 4.85c)."""
     from devkit.reach.engine import rigs as R
     by_key = {r["key"]: r for r in recs}
     trips, sweeps, counts, owed, seen = set(), set(), g.counts, {}, {}
@@ -648,7 +649,7 @@ def _hold(g: Graph, recs, snap: dict, base: Path, workers: int | None, mode: str
                                None if sw is None else sw.get("boxes", R.EVERYWHERE),
                                (rec["starts"][o["start"]]["feet"], o.get("took"), o.get("first"), o["land"],
                                 got["land"]))
-        seen[wk] = "parked" if how == "as" and "parked" in x else how
+        seen[wk] = "parked" if how == "as" and "parked" in x else x["out"] if how == "out" else how
         if how == "sweep":
             sweeps.add(wk)
             return None
@@ -707,8 +708,12 @@ def _hold(g: Graph, recs, snap: dict, base: Path, workers: int | None, mode: str
         for name, v in (("asked", len(ws)), ("held", sum(x["held"] is True for x in ws)),
                         ("held after a wait", sum(bool(x["held"] and x["wait"]) for x in ws)),
                         ("refused", sum(x["held"] is False for x in ws)),
+                        ("held past a popup cleared with A",
+                         sum(bool(x["held"] and x["trace"] and x["trace"][-1].get("cleared")) for x in ws)),
+                        ("refused for a popup not cleared", sum(x.get("cause") == "stall" for x in ws)),
                         ("kept past a first try's fault", sum(x.get("stop") == "fault" for x in ws)),
-                        ("kept past a first try's popup", sum(x.get("stop") == "popup" for x in ws))):
+                        *((f"kept past a first try's fault at {s}", sum(x.get("site") == s for x in ws))
+                          for s in sorted({x["site"] for x in ws if x.get("stop") == "fault"}))):
             counts[f"world witnesses {name}"] = v
         print(json.dumps({"world": {k[len("world witnesses "):]: v for k, v in counts.items()
                                     if k.startswith("world witnesses ")}
@@ -721,7 +726,8 @@ def _hold(g: Graph, recs, snap: dict, base: Path, workers: int | None, mode: str
         counts["routed witnesses whose trip held"] = sum(owed.values())
     if seen:
         counts["routed witnesses out of logic: a rig parked for an undecoded trigger"] = sum(
-            v == "out" for v in seen.values())
+            v == "undecoded" for v in seen.values())
+        counts["routed witnesses out of logic: a rig on its load pose"] = sum(v == "load pose" for v in seen.values())
         counts["routed witnesses kept, naming a parked rig"] = sum(v == "parked" for v in seen.values())
 
 
