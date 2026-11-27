@@ -232,7 +232,7 @@ def witness(name: str, label: str | None, ticks: int, hold: int, which: str) -> 
 
 def _witness_job(args):
     from devkit.reach import pause
-    pause.wait("a rig-triggers witness task")   # a level's whole run, a task of the pool: it starts once no gate runs
+    pause.wait("a rig-triggers witness task")   # a level's whole run, in the pool or here: it starts once no gate runs
     return witness(*args)
 
 
@@ -265,7 +265,7 @@ def main(argv=None) -> int:
             with ProcessPoolExecutor(min(a.j, len(jobs)), mp_context=multiprocessing.get_context("spawn")) as pool:
                 res = {r["level"]: r for r in pool.map(_witness_job, jobs)}
         else:
-            res = {j[0]: witness(*j) for j in jobs}
+            res = {j[0]: _witness_job(j) for j in jobs}
         for n, r in res.items():
             c = collections.Counter((x["start"].split(" ")[0], x["witnessed"], x["pokes"] if x["witnessed"] and x["pokes"] != "none" else "")
                                     for x in r["rows"])

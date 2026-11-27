@@ -7,8 +7,12 @@ pool of levels too) first waits here while the file exists, looking again every 
 between tasks: L3 arms a wall-clock watchdog on every step (``devkit/sim/l3.py``'s ``_Watchdog``), and a step stopped
 for time is a job's error, in a hold task the end of the whole command (``devkit/reach/engine/worker.py``), so a
 worker stopped or slowed mid-step is no way to yield.  An xemu sitting's pool (the chain driver's) never waits
-(``Pool(..., pause=False)``).  Each pause is counted in its process (:data:`PAUSES`, :data:`PAUSED_S`) and logged
-once, a line on stderr as it starts.  Dev tooling.
+(``Pool(..., pause=False)``), and under pytest none waits unless :data:`ENV` is set (as xemu's ``BatchToken`` is
+inert there): a gate's own suite runs pool tasks while the gate's pause file exists, and they must not wait on it.
+``rig-triggers witness``'s levels and ``sim conformance``'s strings run in one process (``-j 1``, ``--workers 0``)
+wait the same way, one at a time.  Each pause is counted in its process (:data:`PAUSES`, :data:`PAUSED_S`) and
+logged on stderr as it starts and as it ends, with the seconds it held (a paused run's wall-clock figures hold
+them too).  Dev tooling.
 """
 
 from __future__ import annotations
@@ -24,21 +28,23 @@ POLL_S = 5.0                 # how often a waiting task looks again
 PAUSES, PAUSED_S = 0, 0.0    # this process's pauses and the seconds they held its tasks
 
 
-def path() -> Path:
+def path() -> Path | None:
     """The pause file: :data:`ENV`'s path where it is set, else :data:`NAME` in the user cache's ``AzurKit``
-    folder (the reach engine's cache's parent)."""
+    folder (the reach engine's cache's parent); None, no pause, under pytest with :data:`ENV` unset (a pool's
+    spawned workers inherit ``PYTEST_CURRENT_TEST``)."""
     if got := os.environ.get(ENV):
         return Path(got)
+    if "PYTEST_CURRENT_TEST" in os.environ:
+        return None
     from platformdirs import user_cache_dir
     return Path(user_cache_dir("AzurKit")) / NAME
 
 
 def wait(what: str = "an L3 pool task") -> float:
     """Wait while the pause file exists, looking every :data:`POLL_S` seconds: the seconds waited (0.0 at once with
-    no file).  A pause is counted and logged once."""
+    no file or no pause file under pytest).  A pause is counted and logged as it starts and as it ends."""
     global PAUSES, PAUSED_S
-    p = path()
-    if not p.exists():
+    if (p := path()) is None or not p.exists():
         return 0.0
     PAUSES += 1
     t0 = time.monotonic()
@@ -48,4 +54,6 @@ def wait(what: str = "an L3 pool task") -> float:
         time.sleep(POLL_S)
     waited = time.monotonic() - t0
     PAUSED_S += waited
+    print(f"{time.strftime('%H:%M:%S')} {what} in process {os.getpid()} resumed after {waited:.0f} s "
+          f"({PAUSED_S:.0f} s paused here in all)", file=sys.stderr, flush=True)
     return waited

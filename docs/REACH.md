@@ -292,10 +292,12 @@ model of it: `devkit/reach/engine/` and [`reach-engine`](../devkit/reach/README.
   row, so a fast pool runs them on FastL3 too. These ran on the keys from before R1.39's `settled()`, which moves them all.
 - **A gate pauses the pools (Step 4.86b, D1357):** while a fullsuite gate or its perf stage runs, the pause file exists
   (`AZURKIT_PAUSE_FILE`, else the user cache's `AzurKit/pool-pause`: `devkit/reach/pause.py`), and each task of an L3
-  pool first waits for it to go (every 5 s a look, each pause counted and logged once): between tasks only, since a
-  step stopped for time is a job's error and ends a hold command, so no worker is stopped or slowed mid-step; an xemu
-  sitting's pool (the chain driver's) never waits. No cache key moves (L3's `engine_sha12` stamp does: `l3_pool.py`
-  is one of its files).
+  pool (and each level of `rig-triggers witness` at any `-j`, each string of `sim conformance` at `--workers 0`) first
+  waits for it to go (every 5 s a look, each pause counted and logged as it starts and as it ends, with its seconds):
+  between tasks only, since a step stopped for time is a job's error and ends a hold command, so no worker is stopped
+  or slowed mid-step; an xemu sitting's pool (the chain driver's) never waits, nor any under pytest unless
+  `AZURKIT_PAUSE_FILE` is set (a gate's own suite runs pool tasks while its file exists). No cache key moves (L3's
+  `engine_sha12` stamp does: `l3_pool.py` is one of its files).
 - **Driver cuts (Step R2.19l; PLAN-v3's R2.19l, SF1 a and c):** every pool worker on either route finds a launch's
   touches once a launch (each distinct body centre once, every volume, pickup and position tested at once), and a
   FastL3 worker keeps each placement's answer by its feet, yaw and cell, so a start try it knows falls is counted and

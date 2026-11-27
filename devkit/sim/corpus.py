@@ -108,6 +108,7 @@ def rerun(xbe: bytes, *, store=None, workers: int = 0, only=(), discs=(), fast: 
     never runs from a state it wasn't replayed from, so a re-take can't pass for a regression."""
     from devkit.sim.ports import VANILLA_ISO_SHA256
     from devkit.sim.ports import read_file
+    from devkit.reach import pause
     from devkit.reach.l3_pool import Pool, Worker, trace
     recs = [r for r in read(store) if not only or r["label"] in only]
     hashed: dict[str, str | None] = {}
@@ -143,7 +144,10 @@ def rerun(xbe: bytes, *, store=None, workers: int = 0, only=(), discs=(), fast: 
                 traces = pool.map(trace, tasks)
         else:
             w = Worker(label, None if store is None else str(store), run_xbe, None, disc, fast)
-            traces = [trace(w, *t) for t in tasks]
+            traces = []
+            for t in tasks:                       # between strings, as a pool's task waits (Step 4.86b)
+                pause.wait("an L3 conformance string")
+                traces.append(trace(w, *t))
         for i, (rows, err) in zip(ix, traces):
             r = recs[i]
             got = [x[3] for x in rows]
