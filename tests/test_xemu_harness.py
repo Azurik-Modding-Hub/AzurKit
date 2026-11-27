@@ -781,8 +781,8 @@ def test_a_clip_takes_the_final_check_of_the_start_it_names_recipe_by_default_wh
     ev, refs, took = tmp_path / "ev", ["r/a@m", "r/b@m"], []
     (ev / "results").mkdir(parents=True)
     (ev / "results" / "runs.jsonl").write_text("".join(json.dumps({
-        "row": "check", "final": True, "start": start, "level": "t", "ref": ref, "verdict": "PASS", "phase": phase,
-        "xemu_rows_sha12": start[0] * 12}) + "\n" for start, ref, phase in (
+        "row": "check", "check": wc.CHECK, "final": True, "start": start, "level": "t", "ref": ref, "verdict": "PASS",
+        "phase": phase, "xemu_rows_sha12": start[0] * 12}) + "\n" for start, ref, phase in (
             ("recipe", refs[0], 0), ("placed", refs[0], 15), ("placed", refs[1], 0))), encoding="utf-8")
     rows = tmp_path / "rows.json"
     rows.write_text(json.dumps({"level": "t", "check": wc.CHECK, "rows": [{"ref": ref} for ref in refs]}),

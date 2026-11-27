@@ -420,10 +420,11 @@ zones. It ports R2.16e's sitting scripts onto `devkit.reach.engine`,
   ERROR (the harness; run again once, never against the link). One
   coordinate-free `results/runs.jsonl` row a try in `--ev`; the final
   verdict's record, its `replay` filled, goes privately beside its witness
-  file. A run resumes (a row with a final verdict under this check,
-  ERROR aside, is skipped; an `--ev` whose checks of a level were made
-  under another zoning is refused); a rows file planned for another check
-  is refused (plan it again). `--corpus STORE` appends each replay to that
+  file. A run resumes (a row with a final verdict, ERROR aside, is
+  skipped; an `--ev` holding checks made under another check, or of a
+  level under another zoning, is refused: check into a new one, so tally
+  and clip never mix two checks' rows); a rows file planned for another
+  check is refused (plan it again). `--corpus STORE` appends each replay to that
   conformance corpus and keeps the arrival snapshots there, where its
   re-run finds them.
 - `tally` counts the final verdicts by start, level and class with Wilson
@@ -449,7 +450,8 @@ zones. It ports R2.16e's sitting scripts onto `devkit.reach.engine`,
   (`devkit.xemu.clip`). A try whose per-tick rows (each tick's body
   centre, state and HP: the check row's `xemu_rows_sha12`, kept since
   4.78c) differ from the check's, or that doesn't pass again, is refused by
-  name and makes no file. Each is a `clip` row in `--runs`' results;
+  name and makes no file, as is a ref whose final check was made under
+  another check (check it again). Each is a `clip` row in `--runs`' results;
   `--corpus STORE` as `run`'s (a refused clip's ticks set against the
   check's there).
 - `list` writes the owner's rows as Markdown: a row a final check

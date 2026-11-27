@@ -3021,8 +3021,9 @@ def test_a_witness_check_passes_only_a_start_that_stands_a_body_alive_in_its_to_
     that leaves the game in another level is refused; the recipe start carries the record's camera on every tick;
     the placed start judges its own snapshot; no kept row holds a position; the arrival snapshots go, but with a
     corpus are kept in its store, where its re-run finds them; and tally counts the verdicts with Wilson intervals
-    and names the row that moved.  Check v2 (Step 4.85a): a row's final verdict under v1 is no verdict for v2, so a
-    resumed run checks it again, and a rows file planned for v1 is refused."""
+    and names the row that moved.  Check v2 (Step 4.85a): a rows file planned for v1 is refused, and so are an
+    evidence folder holding v1 checks and a clip of a v1 final row (its review: tally and clip merged a v1 and a v2
+    final of one row)."""
     import struct
     from types import SimpleNamespace
 
@@ -3052,9 +3053,6 @@ def test_a_witness_check_passes_only_a_start_that_stands_a_body_alive_in_its_to_
                 "rows": [r for r in rows if r["ref"].split("/")[1][:-2] in keep]}
     ev = tmp_path / "ev"
     (ev / "results").mkdir(parents=True)
-    (ev / "results" / "runs.jsonl").write_text(json.dumps({   # "more" checked under v1: checked again under v2
-        "row": "check", "check": "v1", "start": "recipe", "level": "t", "zoning": "z", "ref": "r/more@m",
-        "final": True, "verdict": "PASS"}) + "\n", encoding="utf-8")
 
     class Sim:   # L3's stand-in: R6's place struct puts the feet, the stick moves the body along y
         entity, camless = 0, 0
@@ -3172,7 +3170,15 @@ def test_a_witness_check_passes_only_a_start_that_stands_a_body_alive_in_its_to_
     (v1 := tmp_path / "rows-v1.json").write_text(json.dumps(doc("more") | {"check": "v1"}), encoding="utf-8")
     with pytest.raises(SystemExit, match="rows of check v1, not v2"):
         wc.main(["run", "t", "--rows", str(v1), "--ev", str(ev)])
-    final = {(r["start"], r["ref"][2:-2]): (r["verdict"], r["tries"], r["wait"], r["reruns"], r["popups"])
+    (old := tmp_path / "ev-v1" / "results").mkdir(parents=True)   # "more" checked under v1, a PASS with its digest
+    (old / "runs.jsonl").write_text(json.dumps({
+        "row": "check", "check": "v1", "start": "recipe", "level": "t", "zoning": "z", "ref": "r/more@m",
+        "final": True, "verdict": "PASS", "xemu_rows_sha12": "f" * 12}) + "\n", encoding="utf-8")
+    with pytest.raises(SystemExit, match="ev-v1 holds checks of check v1, not v2: check into a new --ev"):
+        wc.Check(game, src, ev=old.parent, name="t", folder=tmp_path / "store" / "t").run([doc("more")])
+    with pytest.raises(SystemExit, match="clip r/more@m: checked under check v1, not v2: check it again"):
+        wc.picked(wc.finals(old / "runs.jsonl"), [doc("more")], ["r/more@m"])
+    final ={(r["start"], r["ref"][2:-2]): (r["verdict"], r["tries"], r["wait"], r["reruns"], r["popups"])
              for r in wc.finals(ev / "results" / "runs.jsonl")}
     assert final == {("recipe", "pass"): ("PASS", 1, 0, 0, 0), ("recipe", "start"): ("START", 1, None, 0, 0),
                      ("recipe", "fragile"): ("FRAGILE", 1, None, 0, 0), ("recipe", "world2"): ("PASS", 2, 15, 0, 0),

@@ -50,8 +50,9 @@ start's distances, each stage's seconds, the sandbox, the xemu binary's and the 
 ``control_state_sha12`` and the engine's three key sha12s.  Each final verdict's record, its ``replay`` filled
 (``equal``, ``max_err_m``, ``ticks``, ``sitting``, ``check``, ``verdict``, ``tries``, ``wait``), is appended privately
 beside its witness file (``<stem>.checked.jsonl``, mode 0600).  A run resumes: a row with a final verdict but ERROR
-for its check and start is skipped, and an evidence folder whose checks of a level were made under another zoning is
-refused; a rows file planned for another check is refused (plan it again).
+for its start is skipped, and an evidence folder holding checks made under another check, or of a level under another
+zoning, is refused (check into a new one: tally and clip never mix two checks' rows); a rows file planned for another
+check is refused (plan it again).
 The arrival snapshots are deleted at the end once ``devkit sim l3-hold --check`` holds none of them; with ``--corpus
 STORE``, which appends every try's replay to that conformance corpus, they are taken into STORE and kept there, where
 its re-run finds them.
@@ -112,7 +113,7 @@ from devkit.sim import l3, obs
 from devkit.sim.l3 import L3Error, Pad
 from devkit.sim.l3_search import CAST_WAIT
 
-CHECK = "v2"   # v2 (Step 4.85a): the arrival pinned at the hop's end; a v1 rows file is refused, a v1 row never done
+CHECK = "v2"   # v2 (Step 4.85a): the arrival pinned at the hop's end; a v1 rows file, --ev or final row is refused
 PASS, START, FRAGILE, WORLD, LEFT, STALL, ERROR = "PASS", "START", "FRAGILE", "WORLD", "LEFT", "STALL", "ERROR"
 DONE = frozenset({PASS, START, FRAGILE, WORLD, LEFT, STALL})   # a resumed run skips a row with one of these
 HOLD = hold.HOLD          # idle ticks after the string the body must stay through
@@ -645,13 +646,17 @@ class Check:
         self.verdicts: collections.Counter = collections.Counter()
 
     def done(self, zoning: dict) -> set:
-        """(check, start, level, ref) of each row the evidence folder holds a final verdict for, ERROR aside (so a
-        row checked under another check is checked again, Step 4.85a); refused
-        (SystemExit) where a level's checks there carry another zoning than ``zoning``'s (by level), so a resumed run
-        never skips, nor tally counts, a row checked in zones the derive has since moved."""
+        """(check, start, level, ref) of each row the evidence folder holds a final verdict for, ERROR aside; refused
+        (SystemExit) where a check there was made under another check than :data:`CHECK` (Step 4.85a's review: its
+        final rows would merge with this check's in tally's counts and clip's picks), or where a level's checks there
+        carry another zoning than ``zoning``'s (by level), so a resumed run never skips, nor tally counts, a row
+        checked in zones the derive has since moved."""
         p = self.ev / "results" / "runs.jsonl"
         rows = [r for r in (read_jsonl(p) if p.exists() else ()) if r.get("row") == "check"]
         for r in rows:
+            if r.get("check") != CHECK:
+                raise SystemExit(f"{r['level']}: {self.ev.name} holds checks of check {r.get('check')}, not {CHECK}: "
+                                 "check into a new --ev")
             if (z := zoning.get(r["level"])) is not None and r.get("zoning", z) != z:
                 raise SystemExit(f"{r['level']}: {self.ev.name} holds checks under another zoning "
                                  f"({r['zoning'][:12]}, today's {z[:12]}): check into a new --ev")
@@ -986,8 +991,8 @@ def picked(rows: list[dict], docs, refs, start: str = "recipe") -> list[tuple[di
     """Each of ``refs`` (a ``ref``, or 5 or more hex digits of its sha256) as (its rows file, its row there, its final
     check row of ``rows`` under ``start``: a ref checked under both starts has a final row each); refused (SystemExit)
     by name where it answers more than one ref (under any start) or no final row of ``start`` or more than one
-    answers it, where its check isn't a PASS or kept no per-tick digest (a check before Step 4.78c), and where no rows
-    file holds it."""
+    answers it, where its check was made under another check than :data:`CHECK` (Step 4.85a's review), isn't a PASS
+    or kept no per-tick digest (a check before Step 4.78c), and where no rows file holds it."""
     out = []
     for x in refs:
         named = [r for r in rows if x == r["ref"] or (len(x) >= 5 and order(r["ref"]).startswith(x.lower()))]
@@ -998,6 +1003,8 @@ def picked(rows: list[dict], docs, refs, start: str = "recipe") -> list[tuple[di
             why = ": name more of it" if hits else f" (checked under {other})" if other else ""
             raise SystemExit(f"clip {x}: {len(hits)} final check rows answer it under --start {start}{why}")
         f = hits[0]
+        if f.get("check") != CHECK:
+            raise SystemExit(f"clip {x}: checked under check {f.get('check')}, not {CHECK}: check it again")
         if f["verdict"] != PASS:
             raise SystemExit(f"clip {x}: its check is {f['verdict']}: a clip shows a passing try")
         if not f.get("xemu_rows_sha12"):
