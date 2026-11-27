@@ -469,12 +469,13 @@ class FastL3(L3):
                               for _h, ht, cb, ud, b, e in self._py_hooks]
         self._hooks_c = c
 
-    def step(self, pad: Pad = Pad(), *, writes=(), timeout_us: int | None = None) -> Row:
-        """:meth:`L3.step`: a player tick without ``deep`` on the C step (the class docstring), else L3's."""
-        if self._ctx is None or self.scene or self.deep or self.entity is None:
+    def step(self, pad: Pad = Pad(), *, writes=(), timeout_us: int | None = None, early: Pad | None = None) -> Row:
+        """:meth:`L3.step`: a player tick without ``deep`` on the C step (the class docstring), else L3's (a whole
+        step's ``early`` pad too)."""
+        if self._ctx is None or self.scene or self.deep or self.entity is None or early is not None:
             if self._ctx is not None:
                 self._hooks(False)
-            return super().step(pad, writes=writes, timeout_us=timeout_us)
+            return super().step(pad, writes=writes, timeout_us=timeout_us, early=early)
         pf = pad_floats(pad)
         ws = tuple((va, bytes(d)) for va, d in writes)
         if len(ws) > MAXW - 1 or sum(len(d) for _, d in ws) > WBUF:

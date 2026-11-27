@@ -1006,6 +1006,63 @@ def test_l3_runs_an_input_string_with_the_poll_camera_teleport_and_resets(tmp_pa
     assert sim.k == 0 and sim.run([Pad((0.0, 1.0), y)]) == rows[:1]
 
 
+@pytest.mark.parametrize("fast", [False, True], ids=["l3", "fastl3"])
+def test_a_whole_step_holds_an_early_pad_from_the_frames_start_where_a_popup_that_stops_the_update_reads_it(
+        tmp_path, monkeypatch, fast):
+    """Step 4.85b: the hint popup stops the player's update (``no player update``), so a pad written at the update's
+    entry never reaches it; the game's popup reads its A from the pad the main loop's poll left at the frame's start.
+    ``step(early=)`` writes that pad's floats there, after the poll's latch pass (A's latch, its float 0 the frame
+    before, is freed first) in place of its neutral write: the scene tick sees A, the popup closes and the next
+    step's update runs.  Unset, the popup stays up as before; a player tick or a step inside the snapshot's own
+    frame refuses one.  FastL3 passes it to L3's whole step."""
+    from devkit.reach.l3_fast import FastL3
+    from devkit.sim import l3
+    from devkit.sim.l3 import L3, L3Error, Pad, read_snapshot
+
+    monkeypatch.setenv("FASTL3_STEP", "python")
+    ent, upd, pv, up = 0x100000, 0x8C230, l3.CONTROLLER_STATE, 0x1000B0
+
+    def u32(op: bytes, va: int) -> bytes:
+        return op + struct.pack("<I", va)
+    tick = u32(b"\x83\x3d", up) + b"\x00" + b"\x75\x0d"                             # the popup up? (cmp; jne)
+    tick += u32(b"\xb9", ent) + b"\xe8" + _rel(l3.SCENE_TICK + len(tick) + 5, upd) + b"\xc2\x08\x00"   # the update
+    tick += (u32(b"\xa1", pv + 0x18) + u32(b"\xa3", ent + 0xA0) + b"\x85\xc0\x74\x0a"   # the popup: A's float seen;
+             + u32(b"\xc7\x05", up) + bytes(4) + b"\xc2\x08\x00")                         # held, it closes
+    code = u32(b"\xff\x05", ent + 0x7C) + b"\xe9" + _rel(upd + 6, 0x8C3F1)               # updates run
+    (tmp_path / "s").mkdir(mode=0o700)
+    snap = read_snapshot(_l3_snapshot(tmp_path / "s", {upd: code, 0x8C3F1: b"\xc3", l3.SCENE_TICK: tick},
+                                      {"at": "scene", "scene": 0x101000, "dt": l3.DT_30})[0])
+    a = Pad(buttons=frozenset({"a"}))
+
+    def make(scene=True):
+        return FastL3(snap, {}, code={0x8C, 0x55}, scene=scene) if fast else L3(snap, {}, scene=scene)
+    sim = make()
+    with pytest.raises(ValueError, match="early pad needs a whole step"):
+        sim.step(early=a)                                      # the snapshot's own frame: no poll to stand in for
+    assert sim.step().k == 0
+    sim.write(up, struct.pack("<I", 1))                         # the popup
+    with pytest.raises(L3Error, match="update didn't run"):
+        sim.step(a)                                            # the row's own A, at an entry that never comes
+    assert sim.u32(ent + 0xA0) == 0 and sim.u32(up) == 1
+    sim.write(pv + 0x48, b"\x01")                               # A latched; its float read 0 the frame before
+    with pytest.raises(L3Error, match="update didn't run"):
+        sim.step(early=a)
+    assert (sim.u32(ent + 0xA0), sim.u32(up), sim.read(pv + 0x48, 1), sim.u32(pv + 0x18)) == (
+        0x3F800000, 0, b"\0", 0x3F800000)
+    assert sim.step().k == 1 and sim.u32(ent + 0x7C) == 2
+    sim.reset()
+    sim.step()
+    sim.write(up, struct.pack("<I", 1))
+    for _ in range(3):                                         # unset: the neutral write, the popup stays up
+        with pytest.raises(L3Error, match="update didn't run"):
+            sim.step(a)
+    assert sim.u32(up) == 1 and sim.u32(ent + 0xA0) == 0
+    ticks = make(scene=False)
+    ticks.step()
+    with pytest.raises(ValueError, match="early pad needs a whole step"):
+        ticks.step(early=a)
+
+
 class _ToyRow(typing.NamedTuple):
     pos: tuple
     state: int

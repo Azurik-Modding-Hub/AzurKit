@@ -17,7 +17,9 @@ maps it under Unicorn and runs the game's code, unchanged, one step at a time:
 The step's inputs from outside it are the pad and the camera, and L3 writes both where the game gets them.  Each
 tick's :class:`Pad` (left stick, held buttons, camera yaw) goes into the active ControllerState at the player
 update's entry, after the main loop's poll 0xA2880 has cleared the latch of each button that read 0 on the frame
-before (the latches are otherwise the game's).  The camera, which the game moves outside the step, is the ground
+before (the latches are otherwise the game's); a whole step may also hold a pad from the frame's start in place of
+the poll's neutral write (``step(early=...)``), for the scene tick's own readers while the player's update doesn't
+run (the hint popup takes its A there).  The camera, which the game moves outside the step, is the ground
 direction the input builder reads at 0x85276 ([esp+0x14], [esp+0x18]; its yaw is atan2(-x, y)).  Each step
 returns a :class:`Row`: the body centre, state, HP and zone after the update, and the writes and camera
 direction it used, which ``xemu_oracle.py``'s replayer writes into xemu at the same instructions, so an input
@@ -1000,20 +1002,27 @@ class L3:
                           f"{'render timeout' if start == RENDER else 'runaway'}@{eip:#x}")
 
     def step(self, pad: Pad = Pad(), *, writes: Iterable[tuple[int, bytes]] = (),
-             timeout_us: int | None = None) -> Row:
+             timeout_us: int | None = None, early: Pad | None = None) -> Row:
         """One tick: at a frame's start (from the second step on, once the snapshot's own frame is done) the
         main loop's polls, the latches and the stream; then a player update or a whole step with ``pad`` (and
-        ``writes``, (VA, bytes)) written at the player update's entry; a whole step ending a frame renders it."""
+        ``writes``, (VA, bytes)) written at the player update's entry; a whole step ending a frame renders it.
+        ``early`` (whole steps only, at a frame's start): that pad's floats in place of the poll's neutral write,
+        after its latch pass, so the frame's scene tick reads them where the game's poll leaves a held button:
+        what a popup that stops the player's update (``no player update``) takes its A from, as xemu's real
+        press gives it.  None (the default) is the neutral write."""
         if self.entity is None:
             raise ValueError("the snapshot names no player entity (its meta 'entity')")
         pv = self.pad_va()
         entry = ((pv, pad_floats(pad)), *((va, bytes(d)) for va, d in writes))
+        if early is not None and not (self.scene and not self._polled and self.k > self._first):
+            raise ValueError("an early pad needs a whole step at a frame's start (scene=True, past the snapshot's "
+                             "own frame): nothing else reads the pad before the player update's entry")
         if not self._polled and self.k > self._first:   # between frames (the snapshot's holds _first more ticks):
-            # the main loop's poll 0xA2880: a button that read 0 frees its latch; then neutral
+            # the main loop's poll 0xA2880: a button that read 0 frees its latch; then neutral (or ``early``)
             floats = struct.unpack("<12f", self.read(pv + 0x18, 0x30))
             latch = self.read(pv + 0x48, 12)
             self.write(pv + 0x48, bytes(0 if f == 0.0 else b for f, b in zip(floats, latch)))
-            self.write(pv, bytes(0x48))
+            self.write(pv, bytes(0x48) if early is None else pad_floats(early))
             if self._stream_pending():   # the main loop's stream poll: the reads done since go to their owners
                 self._run(STREAM_POLL, (), {}, POLL_US)
         self._polled = False

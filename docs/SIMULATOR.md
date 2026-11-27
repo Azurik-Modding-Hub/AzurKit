@@ -369,6 +369,17 @@ sim.reset(start)                                           # milliseconds; sim.r
   otherwise the game's. The camera, which the game moves outside the step,
   is the ground direction the input builder reads at 0x85276 (two f32 at
   [esp+0x14]; its yaw is atan2(-x, y)).
+- **A pad at the frame's start (Step 4.85b):** `step(pad, early=Pad(...))`,
+  whole steps only and past the snapshot's own frame, writes `early`'s
+  floats where the poll leaves the pad (after its latch pass, in place of
+  its neutral write), so the frame's scene tick reads them while the
+  player's update doesn't run: the hint popup that stops it (`no player
+  update`) takes its A there, as xemu's real press gives it. `pad` still
+  goes in at the update's entry. Unset (the default), every row is as
+  before; a player tick or a step inside the snapshot's frame refuses one
+  (`ValueError`). The design's probe on w1's popup rows: an A every 4th
+  step clears the popup on the 33rd and each row then holds as the game's
+  did; a press in its first 24 steps is not taken.
 - **Steps:** `step(pad)` runs one frame; `run(pads, until=)` a string,
   stopping after the first row `until` accepts (a goal reached, a death).
 - **The trace:** each step returns a `Row`: `k` (0 = the snapshot's own
@@ -2085,4 +2096,13 @@ were compared at every player-update entry too.
   the sound list's update, DirectSound, the cache pump 0x58D00 and the
   present (none drew a random number or changed a replay in sitting
   x20a).
+- No HDD: a save in a step (0x52A50) copies `z:\scratch\levels` into the
+  slot (0x5C240, the copy 0x5B3F0), and XAPI's FindFirstFile there
+  (0xDF6CC) gets status 0 and no handle or entry from L3's NtOpenFile and
+  NtQueryDirectoryFile, so its copy of the entry's name runs off L3's
+  stack: `unmapped@0xdf6ae`, a named stop (w1 t20816h0, Step 4.77f). L3
+  doesn't answer for the folder: the game's kernel finds the levels each
+  level exit wrote there (the arrival's hop wrote one before every
+  checked row), no entry the disc can give, so a made-up answer would
+  run a path the game doesn't (Step 4.85b).
 - USA only (D146); a Europe XBE is refused by name.
