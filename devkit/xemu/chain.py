@@ -725,7 +725,7 @@ class Chain:
             if self.l3 == "fast":
                 os.environ.update(l3_fast.worker_env())
             self._pool = (label, Pool(label, self.xbe(), workers=self.jobs, name="x12 chain", disc=self.disc(),
-                                      fast=self.l3 == "fast"))
+                                      fast=self.l3 == "fast", pause=False))   # a sitting's: no gate pauses it
         return self._pool[1]
 
     def close_pool(self) -> None:

@@ -231,6 +231,8 @@ def witness(name: str, label: str | None, ticks: int, hold: int, which: str) -> 
 
 
 def _witness_job(args):
+    from devkit.reach import pause
+    pause.wait("a rig-triggers witness task")   # a level's whole run, a task of the pool: it starts once no gate runs
     return witness(*args)
 
 

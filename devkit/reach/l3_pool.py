@@ -21,7 +21,9 @@ the share of the trials that ran), so the batch goes on; only a broken pool ends
 (``failed:start``, ``failed:error``): it refutes nothing.  A pool started ``fast`` (Step R2.19a: the reach engine's)
 builds :class:`~devkit.reach.l3_fast.FastL3` with no overlay, player ticks and (since Step R2.19b's whole-step
 compare) whole steps (its steps, rows and memory are L3's; an overlay stays on L3), and runs its ``setup`` (a
-module-level function) once in each worker.
+module-level function) once in each worker.  Each task first waits while the pause file exists (Step 4.86b, D1357:
+:mod:`devkit.reach.pause`, a gate running), between tasks, never mid-step; a pool started ``pause=False`` (an xemu
+sitting's) never waits.
 Dev tooling (Unicorn is a dev dependency).
 """
 
@@ -38,6 +40,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Callable
 
+from devkit.reach import pause as _pause
 from devkit.sim import l3, obs
 from devkit.sim.l3_search import (Limits, Result, Segment, derived_seed, jittered, problem_sha12, search,
                                       seg_list, start_of, trial)
@@ -46,6 +49,7 @@ SLOTS = 4096          # stop flags: one per problem in flight (solve_many takes 
 OVERLAYS = 4          # a worker keeps the simulators of this many overlays (a bisection's neighbours)
 STARTS = 4            # a worker keeps this many problems' start states (a winner's trials share one)
 _W: Worker | None = None
+_PAUSE = True         # this worker's tasks wait while the pause file exists (the pool's ``pause``)
 
 
 def default_workers() -> int:
@@ -105,12 +109,15 @@ class Worker:
         return (sim, *self._starts[problem])
 
 
-def _init(label, store, xbe, stop, disc, fast=False, setup=None) -> None:
-    global _W
+def _init(label, store, xbe, stop, disc, fast=False, setup=None, pause=True) -> None:
+    global _W, _PAUSE
+    _PAUSE = pause
     _W = Worker(label, store, xbe, stop, disc, fast, setup)
 
 
 def _call(fn: Callable, args: tuple):
+    if _PAUSE:
+        _pause.wait()        # between tasks only: no step's watchdog runs while it waits
     return fn(_W, *args)
 
 
@@ -119,11 +126,13 @@ class Pool:
     ``xbe``, the game's file reads served from ``disc`` (the image in the tray: ``L3``'s ``disc``, a path).  A task
     is a module-level ``fn(worker, *args)``.  A pool started while a spawned process still imports its parent's
     main module (multiprocessing's ``_inheriting``, set before ``parent_process()`` is) is refused at once: that is
-    a script without an ``if __name__ == "__main__":`` guard, which every worker it spawns would run again."""
+    a script without an ``if __name__ == "__main__":`` guard, which every worker it spawns would run again.  With
+    ``pause`` (the default) each task first waits while the pause file exists (:mod:`devkit.reach.pause`: a gate
+    runs); an xemu sitting's pool passes False."""
 
     def __init__(self, snapshot: str, xbe: bytes, *, store: str | Path | None = None, workers: int | None = None,
                  name: str = "l3 pool", disc: str | Path | None = None, fast: bool = False,
-                 setup: Callable | None = None) -> None:
+                 setup: Callable | None = None, pause: bool = True) -> None:
         if getattr(mp.current_process(), "_inheriting", False):   # multiprocessing's own "importing main" test
             raise RuntimeError(f"an L3 pool ({name}) started inside a spawned worker process: the script that starts "
                                "it runs again in each worker it spawns; put its top-level code under "
@@ -135,7 +144,7 @@ class Pool:
         self.stop = ctx.Array("b", SLOTS, lock=False)
         self._ex = ProcessPoolExecutor(self.workers, mp_context=ctx, initializer=_init,
                                        initargs=(snapshot, self.store, xbe, self.stop,
-                                                 None if disc is None else str(disc), fast, setup))
+                                                 None if disc is None else str(disc), fast, setup, pause))
 
     def __enter__(self) -> Pool:
         return self

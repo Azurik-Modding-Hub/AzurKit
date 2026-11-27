@@ -30,6 +30,7 @@ What it reads and writes, none of it in the repository:
 | The certification's private starts and kit snapshots | the L3 store's `x7/` (`by-dir/`) and `x11/`, mode 700 |
 | The witness check's arrival snapshots | the L3 store's `witness-check/<NAME>/`, deleted at the run's end once `l3-hold` holds none, and the folder once empty |
 | The witness check's rows and checked records | the `--out` you name, and `<witness>.checked.jsonl` beside the witness file (mode 0600) |
+| The pause file a running gate holds (every L3 pool task, the reach engine's, `l3-certify`'s, `l3-contact`'s, `rig-triggers witness`'s and the simulator's `conformance` and `explore`, waits while it exists, between tasks; an xemu sitting's never: `pause.py`) | `AZURKIT_PAUSE_FILE`, else the user cache's `AzurKit/pool-pause` |
 | The witness check's clips (pictures of the game) | `clip`'s `--out`, mode 700 (each MP4 mode 0600; its pictures deleted once made): the evidence folder's private folder, never the repository |
 
 Cache keys hash the code at its devkit paths (`engine/cache.py`'s

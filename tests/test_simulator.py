@@ -2122,6 +2122,37 @@ def test_a_seeds_error_stays_with_its_seed_and_the_batch_goes_on(tmp_path, monke
         Pool("s", {}, store=store)
 
 
+def test_an_l3_pool_task_waits_while_the_pause_file_exists_and_runs_once_it_is_gone(tmp_path, monkeypatch, capsys):
+    """Step 4.86b (D1357): while a gate runs its pause file exists, and each task an L3 pool's worker takes
+    (``l3_pool._call``) first waits for the file to go, so no step's watchdog runs while it waits; the pause is
+    counted and logged once.  A worker of a pool started ``pause=False`` (an xemu sitting's) never waits."""
+    import threading
+
+    from devkit.reach import l3_pool, pause
+
+    flag = tmp_path / "gate.pause"
+    monkeypatch.setenv(pause.ENV, str(flag))
+    monkeypatch.setattr(pause, "POLL_S", 0.02)
+    monkeypatch.setattr(pause, "PAUSES", 0)
+    monkeypatch.setattr(l3_pool, "Worker", lambda *a: "worker")
+    monkeypatch.setattr(l3_pool, "_W", l3_pool._W)
+    monkeypatch.setattr(l3_pool, "_PAUSE", l3_pool._PAUSE)
+    l3_pool._init("s", None, b"", None, None)             # a research pool's worker
+    flag.touch()
+    ran, got = [], []
+    task = threading.Thread(target=lambda: got.append(l3_pool._call(lambda w, x: ran.append(w) or x + 1, (6,))))
+    task.start()
+    task.join(0.5)
+    assert task.is_alive() and not ran                    # held before it starts
+    flag.unlink()
+    task.join(10)
+    assert (got, ran, pause.PAUSES) == ([7], ["worker"], 1)
+    assert capsys.readouterr().err.count("paused while") == 1
+    flag.touch()
+    l3_pool._init("s", None, b"", None, None, pause=False)   # a sitting's pool's worker: at once
+    assert l3_pool._call(lambda w: w, ()) == "worker" and pause.PAUSES == 1
+
+
 def test_l3_conformance_corpus_keeps_each_replay_and_reruns_it_against_xemu(tmp_path):
     """Step X.10: each xemu replay of an L3 string goes into the private corpus (the string with its teleport,
     both backends' per-tick digests, a coordinate-free verdict: passed, the first diverging tick); a rerun runs
