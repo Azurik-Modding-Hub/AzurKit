@@ -379,7 +379,8 @@ nice -n 19 uv run --locked python -m devkit reach reach-engine rigs LEVEL --snap
 ## `witness-check`
 
 The witness check (Step 4.78a; check v1, what "passes xemu checks" means
-for D1311): `reach-engine witness`'s records replayed in xemu from the
+for D1311; v2 since Step 4.85a, its arrival's pace pinned at the hop's
+end): `reach-engine witness`'s records replayed in xemu from the
 game's own arrival on the engine snapshot's event clock, and judged by
 zones. It ports R2.16e's sitting scripts onto `devkit.reach.engine`,
 `devkit.sim` and `devkit.xemu.sitting`.
@@ -395,7 +396,11 @@ zones. It ports R2.16e's sitting scripts onto `devkit.reach.engine`,
   snapshot whose `meta_sha12` isn't the store's, is refused.
 - `run` checks them in one sitting, a level at a time: `vanilla-ig-new`'s
   SaveGame #2, R7 to the level's arrival (the engine's snapshots'), kit 0,
-  popups seen, the player ticks run to the snapshot's event clock, a
+  popups seen, the game's pace held to one scene tick a frame from there
+  on (`oracle.pin_pace`, as the engine's snapshots' first probe held it:
+  v2; v1 held it only at its snapshot, so the render's random draws
+  followed the run's tick count and e7's arrival sat 1,888 pages from the
+  engine's, 4 pinned), the player ticks run to the snapshot's event clock, a
   checkpoint and its `control_state_sha12`. `--start recipe` (v1's
   proposal) takes one L3 snapshot there, where and when the engine's own
   were taken (the scene entry on the snapshot's event clock, 0 ticks past;
@@ -415,17 +420,20 @@ zones. It ports R2.16e's sitting scripts onto `devkit.reach.engine`,
   ERROR (the harness; run again once, never against the link). One
   coordinate-free `results/runs.jsonl` row a try in `--ev`; the final
   verdict's record, its `replay` filled, goes privately beside its witness
-  file. A run resumes (a row with a final verdict, ERROR aside, is
-  skipped; an `--ev` whose checks of a level were made under another
-  zoning is refused). `--corpus STORE` appends each replay to that
+  file. A run resumes (a row with a final verdict under this check,
+  ERROR aside, is skipped; an `--ev` whose checks of a level were made
+  under another zoning is refused); a rows file planned for another check
+  is refused (plan it again). `--corpus STORE` appends each replay to that
   conformance corpus and keeps the arrival snapshots there, where its
   re-run finds them.
 - `tally` counts the final verdicts by start, level and class with Wilson
   95 % intervals, and with `--truth` (kept `runs.jsonl` files, oldest
-  first: R2.16e's by level, from, to and air, a check's own by `ref` and
-  start, a later file's over an earlier one's within one start) the rows
-  that moved: a row meets its own start's kept verdict (else R2.16e's),
-  and the join says where each kept verdict came from.
+  first: R2.16e's by level, from, to and air, a check's own by `ref`,
+  start and check, a later file's over an earlier one's within one start
+  and check) the rows that moved: a row meets its own start's kept verdict
+  under its own check, else under another check (the one named last),
+  else R2.16e's, and the join says where each kept verdict came from
+  (`recipe v1`, `recipe v2`, `R2.16e`).
 - `clip` (Step 4.78c, D1312: the owner reviews new links as a list, a row
   a link with a short xemu clip) runs each named PASS try of a run
   (`--runs`, its evidence folder; `--refs`, a ref or 5 or more hex digits

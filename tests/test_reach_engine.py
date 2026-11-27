@@ -3021,7 +3021,8 @@ def test_a_witness_check_passes_only_a_start_that_stands_a_body_alive_in_its_to_
     that leaves the game in another level is refused; the recipe start carries the record's camera on every tick;
     the placed start judges its own snapshot; no kept row holds a position; the arrival snapshots go, but with a
     corpus are kept in its store, where its re-run finds them; and tally counts the verdicts with Wilson intervals
-    and names the row that moved."""
+    and names the row that moved.  Check v2 (Step 4.85a): a row's final verdict under v1 is no verdict for v2, so a
+    resumed run checks it again, and a rows file planned for v1 is refused."""
     import struct
     from types import SimpleNamespace
 
@@ -3046,11 +3047,14 @@ def test_a_witness_check_passes_only_a_start_that_stands_a_body_alive_in_its_to_
                 if n in ("pass", "start") else {})} for n in names]
 
     def doc(*keep):
-        return {"level": "t", "check": "v1", "witness": str(wfile), "zoning": "z",
+        return {"level": "t", "check": wc.CHECK, "witness": str(wfile), "zoning": "z",
                 "snapshot": {"label": "s", "meta_sha12": "m", "store": "x"},
                 "rows": [r for r in rows if r["ref"].split("/")[1][:-2] in keep]}
     ev = tmp_path / "ev"
     (ev / "results").mkdir(parents=True)
+    (ev / "results" / "runs.jsonl").write_text(json.dumps({   # "more" checked under v1: checked again under v2
+        "row": "check", "check": "v1", "start": "recipe", "level": "t", "zoning": "z", "ref": "r/more@m",
+        "final": True, "verdict": "PASS"}) + "\n", encoding="utf-8")
 
     class Sim:   # L3's stand-in: R6's place struct puts the feet, the stick moves the body along y
         entity, camless = 0, 0
@@ -3133,7 +3137,7 @@ def test_a_witness_check_passes_only_a_start_that_stands_a_body_alive_in_its_to_
 
         xbe, ids = (lambda self: b""), (lambda self: {"xemu_sha12": "e" * 12, "disc_sha12": "d" * 12})
         hop, kit = (lambda self, level: {"ok": True, "s": 2.0}), (lambda self, levels: {"level.air": 0})
-        quiet = press_a = idle = checkpoint = note = lambda self, *a: None
+        quiet = press_a = idle = checkpoint = note = pin = lambda self, *a: None
         ram_sha12, maybe_yield = (lambda self: "c" * 12), (lambda self: False)
 
     game, sims = Game(), []
@@ -3165,6 +3169,9 @@ def test_a_witness_check_passes_only_a_start_that_stands_a_body_alive_in_its_to_
         wc.Check(game, src, ev=ev, name="t", folder=tmp_path / "store" / "t").run([doc("more") | {"zoning": "y"}])
     with pytest.raises(SystemExit, match="left the game in levels/death/d1"):
         wc.Game(SimpleNamespace(hop=lambda path, spot: {"ok": False, "level": "levels/death/d1"})).hop("d2")
+    (v1 := tmp_path / "rows-v1.json").write_text(json.dumps(doc("more") | {"check": "v1"}), encoding="utf-8")
+    with pytest.raises(SystemExit, match="rows of check v1, not v2"):
+        wc.main(["run", "t", "--rows", str(v1), "--ev", str(ev)])
     final = {(r["start"], r["ref"][2:-2]): (r["verdict"], r["tries"], r["wait"], r["reruns"], r["popups"])
              for r in wc.finals(ev / "results" / "runs.jsonl")}
     assert final == {("recipe", "pass"): ("PASS", 1, 0, 0, 0), ("recipe", "start"): ("START", 1, None, 0, 0),
@@ -3200,14 +3207,17 @@ def test_a_witness_check_tally_joins_each_row_to_the_kept_verdict_of_its_own_sta
     """Step 4.78g (4.77e's skeptic, a): a check's kept final rows are keyed by ref and start, so a ref checked under
     both starts keeps a verdict for each; a row joins only its own start's (a ref kept under the other start alone
     doesn't join), a later ``--truth`` file wins over an earlier one within one start only (by ref alone, the other
-    start's, named later, stood), and the tally says where each came from."""
+    start's, named later, stood), and the tally says where each came from.  Step 4.85a: and by check, a row meeting
+    its own check's kept verdict over another check's named later, and another check's only where its own has none,
+    named so."""
     from devkit.reach import witness_check as wc
 
     def rows(path, *got):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("".join(json.dumps({"row": "check", "final": True, "start": start, "level": "t", "ref": ref,
-                                            "from": "Z0", "to": "Z1", "rank": 3, "verdict": v, "tries": 1}) + "\n"
-                                for ref, start, v in got), encoding="utf-8")
+                                            "from": "Z0", "to": "Z1", "rank": 3, "verdict": v, "tries": 1,
+                                            "check": check[0] if check else "v2"}) + "\n"
+                                for ref, start, v, *check in got), encoding="utf-8")
         return str(path)
     ev = tmp_path / "ev"
     rows(ev / "results" / "runs.jsonl", ("r/a@m", "recipe", "PASS"), ("r/a@m", "placed", "FRAGILE"),
@@ -3221,8 +3231,10 @@ def test_a_witness_check_tally_joins_each_row_to_the_kept_verdict_of_its_own_sta
         t = json.loads(capsys.readouterr().out)["truth"]
         return t["joined"], t["agree"], t["from"], [(m["start"], m["ref"], m["kept"], m["kept_from"])
                                                     for m in t["moved"]]
-    assert truth(old, new) == (2, 2, {"placed": 1, "recipe": 1}, [])
-    assert truth(new, old) == (2, 1, {"placed": 1, "recipe": 1}, [("recipe", "r/a@m", ["FRAGILE"], "recipe")])
+    assert truth(old, new) == (2, 2, {"placed v2": 1, "recipe v2": 1}, [])
+    assert truth(new, old) == (2, 1, {"placed v2": 1, "recipe v2": 1}, [("recipe", "r/a@m", ["FRAGILE"], "recipe v2")])
+    v1 = rows(tmp_path / "v1.jsonl", ("r/a@m", "recipe", "FRAGILE", "v1"), ("r/c@m", "recipe", "WORLD", "v1"))
+    assert truth(new, v1) == (2, 1, {"recipe v1": 1, "recipe v2": 1}, [("recipe", "r/c@m", ["WORLD"], "recipe v1")])
 
 
 def test_the_recipe_starts_arrival_snapshot_is_the_scene_entry_on_the_engine_snapshots_clock(tmp_path):
@@ -3231,22 +3243,29 @@ def test_the_recipe_starts_arrival_snapshot_is_the_scene_entry_on_the_engine_sna
     the entity's +0x18 in its update before the state machine) and a snapshot runs one more player tick to its
     entry, so the recipe's arrival stops one tick short and takes a scene snapshot, 0 ticks past the engine's (4.78b's
     stopped on the clock and took an update-entry one 1 tick past, so S1 could not compare them); an arrival snapshot
-    anywhere else is refused by name.  The placed start's arrival stays on the clock and takes none."""
+    anywhere else is refused by name.  The placed start's arrival stays on the clock and takes none.  Check v2 (Step
+    4.85a, 4.84d's cause of e7's 1,888 pages): the arrival holds the game's pace right after the hop's quiet, before
+    its first tick to the clock, as the engine's first probe held it."""
     from types import SimpleNamespace
 
     from devkit.reach import witness_check as wc
 
     class Game:   # the game's clock order: each player tick reads the next update's clock
         def __init__(self, first=9.9):
-            self.first, self.rows, self.metas = first, [], {}
+            self.first, self.rows, self.metas, self.calls = first, [], {}, []
 
         def boot(self):
             self.t = self.first
             return {"s": 1.0}
 
         def clock(self):
+            self.calls.append("clock")
             self.t += 1 / 30
             return self.t
+
+        def hop(self, level):
+            self.calls.append("hop")
+            return {"ok": True, "s": 1.0}
 
         def snapshot(self, label, store, scene=False):
             self.t += 1 / 30
@@ -3257,9 +3276,10 @@ def test_the_recipe_starts_arrival_snapshot_is_the_scene_entry_on_the_engine_sna
         def result(self, row):
             self.rows.append(row)
 
-        xbe, ids, hop = (lambda self: b""), (lambda self: {}), (lambda self, level: {"ok": True, "s": 1.0})
+        xbe, ids = (lambda self: b""), (lambda self: {})
         kit, ram_sha12 = (lambda self, levels: {}), (lambda self: "c" * 12)
-        quiet = checkpoint = note = lambda self, *a: None
+        quiet, pin = (lambda self: self.calls.append("quiet")), (lambda self: self.calls.append("pin"))
+        checkpoint = note = lambda self, *a: None
 
     src = SimpleNamespace(engine_meta=lambda snap: {"clock": 10.0}, sim=lambda sn, xbe: None)
 
@@ -3270,6 +3290,7 @@ def test_the_recipe_starts_arrival_snapshot_is_the_scene_entry_on_the_engine_sna
 
     row = arrive("recipe", game := Game())
     assert (row["snapshot_ticks_past"], row.get("snapshot_at"), row["clock"]["ticks_past"]) == (0.0, "scene", -1.0)
+    assert game.calls[:4] == ["hop", "quiet", "pin", "clock"] and game.calls.count("pin") == 1
     assert [m["at"] for m in game.metas.values()] == ["scene"]
     row = arrive("placed", game := Game())
     assert (row["snapshot_ticks_past"], row["clock"]["ticks_past"], game.metas) == (None, 0.0, {})

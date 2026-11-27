@@ -644,7 +644,7 @@ def test_a_links_clip_pictures_each_replayed_tick_once_fresh_never_advancing_and
             "start": "run", "kit": "air3", "segments": [{"n": 10, "stick": [0.0, 1.0], "cam": [0.0, 1.0]}],
             "land": [0.0, 10.0, 0.0], "macro": "m"}]}
     refs = ["r/a@m", "r/b@m"]
-    doc = {"level": "t", "check": "v1", "witness": str(tmp_path / "none.jsonl"), "zoning": "z",
+    doc = {"level": "t", "check": wc.CHECK, "witness": str(tmp_path / "none.jsonl"), "zoning": "z",
            "snapshot": {"label": "s", "meta_sha12": "m", "store": "x"},
            "rows": [{"ref": ref, "job": "j", "outcome": 0, "from": "Z0", "to": "Z1", "rank": 3, "kit": "air3",
                      "wait": 0, "cls": ["new"], "flags": ["zone_far"] * (ref == refs[1])} for ref in refs]}
@@ -709,7 +709,7 @@ def test_a_links_clip_pictures_each_replayed_tick_once_fresh_never_advancing_and
 
         xbe, ids = (lambda self: b""), (lambda self: {"xemu_sha12": "e" * 12, "disc_sha12": "d" * 12})
         hop, kit = (lambda self, level: {"ok": True, "s": 2.0}), (lambda self, levels: {"level.air": 0})
-        quiet = press_a = idle = checkpoint = restore = note = lambda self, *a: None
+        quiet = press_a = idle = checkpoint = restore = note = pin = lambda self, *a: None
         ram_sha12, maybe_yield = (lambda self: "c" * 12), (lambda self: False)
 
     game, ev = Game(), tmp_path / "ev"

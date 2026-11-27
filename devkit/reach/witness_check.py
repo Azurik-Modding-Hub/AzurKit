@@ -1,5 +1,6 @@
-"""The witness check (Step 4.78a, check v1: what "passes xemu checks" means for D1311): a reach witness replayed in
-xemu from the game's own arrival on the engine snapshot's event clock, and judged by zones (dev only).
+"""The witness check (Step 4.78a, check v1: what "passes xemu checks" means for D1311; v2 since Step 4.85a, the
+arrival's pace pinned at the hop's end): a reach witness replayed in xemu from the game's own arrival on the engine
+snapshot's event clock, and judged by zones (dev only).
 
 ``plan`` picks the rows from a level's witness file (``reach-engine witness``'s ``azurik-l3-proof/1`` edge records),
 ids only, each joined with its class fields from the cache's job records and the plans' graph (plan, backend,
@@ -12,8 +13,11 @@ another zoning than the level's derived file or of a snapshot whose ``meta_sha12
 
 ``run`` checks the rows in one sitting (``devkit.xemu.sitting``), a level at a time: the warm boot of
 ``vanilla-ig-new``'s SaveGame #2, R7 to the level's arrival (:data:`ARRIVALS`, the engine's snapshots'), R2 kit 0,
-every popup seen, the player ticks run to the engine snapshot's event clock, an in-memory checkpoint and its RAM's
-``control_state_sha12``.  Per row, from that checkpoint (the check, v1):
+every popup seen, the game's pace held to one scene tick a frame from there on (``oracle.pin_pace``, as the engine's
+snapshots' first probe held it: v2; v1's arrival pinned it only at its snapshot, so the frame's render, which draws
+from the game's random numbers, followed the run's tick count, and e7's arrival sat 1,888 pages from the engine's),
+the player ticks run to the engine snapshot's event clock, an in-memory checkpoint and its RAM's
+``control_state_sha12``.  Per row, from that checkpoint (the check):
 
 - **the start:** ``--start recipe`` (v1's proposal) takes one L3 snapshot a level at the arrival (into the L3
   store's ``witness-check/<NAME>/``, never ``reach-live``), where and when the engine's own were taken: at the scene
@@ -46,14 +50,15 @@ start's distances, each stage's seconds, the sandbox, the xemu binary's and the 
 ``control_state_sha12`` and the engine's three key sha12s.  Each final verdict's record, its ``replay`` filled
 (``equal``, ``max_err_m``, ``ticks``, ``sitting``, ``check``, ``verdict``, ``tries``, ``wait``), is appended privately
 beside its witness file (``<stem>.checked.jsonl``, mode 0600).  A run resumes: a row with a final verdict but ERROR
-for its start is skipped, and an evidence folder whose checks of a level were made under another zoning is refused.
+for its check and start is skipped, and an evidence folder whose checks of a level were made under another zoning is
+refused; a rows file planned for another check is refused (plan it again).
 The arrival snapshots are deleted at the end once ``devkit sim l3-hold --check`` holds none of them; with ``--corpus
 STORE``, which appends every try's replay to that conformance corpus, they are taken into STORE and kept there, where
 its re-run finds them.
 
 ``tally`` counts the final verdicts by start, level and class with Wilson 95 % intervals (ERROR outside them), and
-with ``--truth`` (kept ``runs.jsonl`` files: R2.16e's rows by level, from, to and air, a check's own by ``ref``) the
-rows whose verdict moved.
+with ``--truth`` (kept ``runs.jsonl`` files: R2.16e's rows by level, from, to and air, a check's own by ``ref``, start
+and check, a row meeting its own check's kept verdict, else another check's, named) the rows whose verdict moved.
 
 ``clip`` (Step 4.78c, D1312: the owner reviews new links as a list, a row a link with a short xemu clip) runs each
 named PASS try of a run (``--runs``: its evidence folder; ``--refs``: a ref, or 5 or more hex digits of its sha256;
@@ -107,7 +112,7 @@ from devkit.sim import l3, obs
 from devkit.sim.l3 import L3Error, Pad
 from devkit.sim.l3_search import CAST_WAIT
 
-CHECK = "v1"
+CHECK = "v2"   # v2 (Step 4.85a): the arrival pinned at the hop's end; a v1 rows file is refused, a v1 row never done
 PASS, START, FRAGILE, WORLD, LEFT, STALL, ERROR = "PASS", "START", "FRAGILE", "WORLD", "LEFT", "STALL", "ERROR"
 DONE = frozenset({PASS, START, FRAGILE, WORLD, LEFT, STALL})   # a resumed run skips a row with one of these
 HOLD = hold.HOLD          # idle ticks after the string the body must stay through
@@ -497,6 +502,13 @@ class Game:
     def quiet(self) -> None:
         self.s.quiet()
 
+    def pin(self) -> bool:
+        """The game's pace held to one scene tick a frame (``oracle.pin_pace``) at the hop's end, as the engine's
+        snapshots' first probe held it (Step 4.84d: unpinned, the render's random draws follow the tick count; check
+        v2, Step 4.85a)."""
+        from devkit.xemu import oracle as xo
+        return xo.pin_pace(self.s.sb.g)
+
     def clock(self) -> float | None:
         """Run to the next player tick: the player's event clock there, None for no tick."""
         ent = self.s.tick()
@@ -633,7 +645,8 @@ class Check:
         self.verdicts: collections.Counter = collections.Counter()
 
     def done(self, zoning: dict) -> set:
-        """(start, level, ref) of each row the evidence folder holds a final verdict for, ERROR aside; refused
+        """(check, start, level, ref) of each row the evidence folder holds a final verdict for, ERROR aside (so a
+        row checked under another check is checked again, Step 4.85a); refused
         (SystemExit) where a level's checks there carry another zoning than ``zoning``'s (by level), so a resumed run
         never skips, nor tally counts, a row checked in zones the derive has since moved."""
         p = self.ev / "results" / "runs.jsonl"
@@ -642,7 +655,8 @@ class Check:
             if (z := zoning.get(r["level"])) is not None and r.get("zoning", z) != z:
                 raise SystemExit(f"{r['level']}: {self.ev.name} holds checks under another zoning "
                                  f"({r['zoning'][:12]}, today's {z[:12]}): check into a new --ev")
-        return {(r["start"], r["level"], r["ref"]) for r in rows if r.get("final") and r.get("verdict") in DONE}
+        return {(r.get("check"), r["start"], r["level"], r["ref"]) for r in rows
+                if r.get("final") and r.get("verdict") in DONE}
 
     def run(self, docs) -> collections.Counter:
         """Every row of ``docs`` (rows files) not done, a level at a time; the final verdicts' counts."""
@@ -651,7 +665,7 @@ class Check:
             by_level.setdefault(d["level"], []).append(d)
         done = self.done({level: ds[0]["zoning"] for level, ds in by_level.items()})
         for level, ds in by_level.items():
-            todo = [(d, r) for d in ds for r in d["rows"] if (self.start, level, r["ref"]) not in done]
+            todo = [(d, r) for d in ds for r in d["rows"] if (CHECK, self.start, level, r["ref"]) not in done]
             if not todo:
                 continue
             zone_at = self.src.zone_at(level)
@@ -684,6 +698,7 @@ class Check:
         hop = g.hop(level)
         kit = g.kit({})
         g.quiet()
+        g.pin()
         want, waited, presses = self.src.engine_meta(snap)["clock"], 0, 0
         # The engine's snapshots are scene-entry snapshots on their clock, each taken (``Sandbox.snapshot(scene=
         # True)``) from before the player tick that reads it: the game advances the entity's event clock (+0x18)
@@ -893,15 +908,15 @@ R216E = "R2.16e"   # where an edge's kept verdict came from: R2.16e's sitting (i
 
 
 def truths(files) -> dict:
-    """Kept verdicts, each (verdict, where from): a check's own final rows by ``ref`` and start, from that start (a
-    later file's over an earlier one's within one start only: name the files oldest first); R2.16e's sitting rows
-    (``row: witness``, its ``xemu`` judgement) by level, from, to and air as PASS or FAIL, the clock arrival's over
-    the fresh one's, from ``R2.16e <arrival>``."""
+    """Kept verdicts, each (verdict, where from): a check's own final rows by ``ref``, start and check, from that
+    start and check (a later file's over an earlier one's within one start and check only: name the files oldest
+    first); R2.16e's sitting rows (``row: witness``, its ``xemu`` judgement) by level, from, to and air as PASS or
+    FAIL, the clock arrival's over the fresh one's, from ``R2.16e <arrival>``."""
     out: dict = {}
     for f in files:
         for r in read_jsonl(f):
             if r.get("row") == "check" and r.get("final"):
-                out[("ref", r["ref"], r["start"])] = (r["verdict"], r["start"])
+                out[("ref", r["ref"], r["start"], r.get("check"))] = (r["verdict"], f"{r['start']} {r.get('check')}")
             elif r.get("row") == "witness" and "error" not in r and isinstance(r.get("xemu"), dict):
                 key, arr = ("edge", r["level"], r["from"], r["to"], r["air"]), r.get("arrival", "fresh")
                 if arr == "clock" or out.get(key, (None, None))[1] != f"{R216E} clock":
@@ -910,14 +925,16 @@ def truths(files) -> dict:
 
 
 def against(rows, files) -> dict:
-    """The rows whose verdict moved from the kept one (a check's of the row's own start, else an R2.16e label: PASS
-    or not), ERROR rows aside; ``from`` counts the joined rows by where their kept verdict came from (a start, or
-    R2.16e), and each moved row says it (``kept_from``)."""
+    """The rows whose verdict moved from the kept one (a check's of the row's own start and check, else of its start
+    under another check, the one named last, else an R2.16e label: PASS or not), ERROR rows aside; ``from`` counts
+    the joined rows by where their kept verdict came from (a start and check, or R2.16e), and each moved row says it
+    (``kept_from``)."""
     t, joined, agree, moved, came = truths(files), 0, 0, [], collections.Counter()
+    other = {k[1:3]: k for k in t if k[0] == "ref"}   # (ref, start): a kept check's key, the last one named
     for r in rows:
         if r["verdict"] == ERROR:
             continue
-        if (key := ("ref", r["ref"], r["start"])) in t:
+        if (key := ("ref", r["ref"], r["start"], r.get("check"))) in t or (key := other.get((r["ref"], r["start"]))):
             label, where = t[key]
             labels, same = [label], label == r["verdict"]
         else:
@@ -928,7 +945,7 @@ def against(rows, files) -> dict:
             labels, where = [x for x, _ in hits], ", ".join(sorted({w for _, w in hits}))
             same = all((x == PASS) == (r["verdict"] == PASS) for x in labels)
         joined, agree = joined + 1, agree + same
-        came[where.split()[0]] += 1
+        came[R216E if where.startswith(R216E) else where] += 1
         if not same:
             moved.append({k: r.get(k) for k in ("start", "level", "from", "to", "rank", "ref", "verdict")}
                          | {"kept": labels, "kept_from": where})

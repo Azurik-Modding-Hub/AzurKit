@@ -79,7 +79,7 @@ model of it: `devkit/reach/engine/` and [`reach-engine`](../devkit/reach/README.
   zones share one walkable region; `takeoff_zone`: it took off in another zone than its start's; `zone_far`: the
   logic's floor sample naming its landing's zone lies over 0.5 m off), and the report counts them over the new
   edges. Each found edge's witnesses are `proofs.jsonl` edge records whose xemu replay is owed until checked: since
-  Step 4.78a `devkit reach witness-check` checks it (check v1, D1311: from the game's own arrival on the snapshot's
+  Step 4.78a `devkit reach witness-check` checks it (check v2, D1311: from the game's own arrival on the snapshot's
   event clock, the record's setup and string replayed tick for tick, judged by its zones and the hold: PASS, START,
   FRAGILE, WORLD, LEFT, STALL or ERROR; `devkit/reach/README.md`), each checked record kept with its `replay` filled
   beside the witness file. Since Step R2.16d a derived flight whose terms add water, fire, earth or a flag to its air
