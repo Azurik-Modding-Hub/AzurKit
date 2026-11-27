@@ -377,9 +377,10 @@ sim.reset(start)                                           # milliseconds; sim.r
   update`) takes its A there, as xemu's real press gives it. `pad` still
   goes in at the update's entry. Unset (the default), every row is as
   before; a player tick or a step inside the snapshot's frame refuses one
-  (`ValueError`). The design's probe on w1's popup rows: an A every 4th
-  step clears the popup on the 33rd and each row then holds as the game's
-  did; a press in its first 24 steps is not taken.
+  (`ValueError`). On w1's five popup rows (each a pass in xemu, which
+  cleared its popup with A), an A every 4th step through `early` clears
+  each popup on the 33rd step (the A of the 32nd: the popup takes none
+  before it), and each row then holds as the game's did (5 of 5).
 - **Steps:** `step(pad)` runs one frame; `run(pads, until=)` a string,
   stopping after the first row `until` accepts (a goal reached, a death).
 - **The trace:** each step returns a `Row`: `k` (0 = the snapshot's own
