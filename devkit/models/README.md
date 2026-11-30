@@ -8,7 +8,7 @@ below). Beside it, `fx` (Modkit's
 `azurik-mod fx`, whole) reads, plans and clones the fx graphs, and
 `weapon-fit` (Modkit's `scripts/weapon_fit.py`) measures the arm turns that
 keep a held prop out of a body's chest, and `clip-rest` re-rests a variant's
-clip files on the bones its own build places. What they call is the shipped
+clip files on the bones its own build places or its joints move. What they call is the shipped
 engine's (`src/azurkit/tools/characters/`); none of it ships.
 
 This page is the authors' how-to as well: a variant made in Blender
@@ -33,17 +33,18 @@ image, a build's too, or `--characters` (a built `characters.xbr`: `dress
 new or empty folder (`pose`'s and `import`'s a new file) outside this
 checkout, outside each image's folder and none of the
 files it reads (D36); never commit or share it. A leaf prints counts, sizes
-and `sha256`, never a byte or a coordinate. A refusal is one `model LEAF: ...` line on stderr and exit 1; a usage
+and `sha256`, never a byte or a coordinate (a `mesh.joints` row aside: the edited file's own joint origins, the row a
+recipe takes). A refusal is one `model LEAF: ...` line on stderr and exit 1; a usage
 error exits 2.
 
 | Leaf | What it does |
 |---|---|
 | `dress VARIANT --out DIR [--variant-file PATH] [--recipe FILE] [--ram 64\|128\|256] [--json]` | dresses VARIANT (a built-in, or one of `--variant-file`'s, with `--recipe`'s fields laid over its recipe, `null` dropping one, read as its own) as a build wearing it does, in memory on the packs on by default (a default build's size lines: `--ram`'s machine, 256 with `qol_memory_upper256` on too), its prop and mesh left in its body as its readers read it, and writes the dressed `characters.xbr` and `index.xbr` into `--out` only once the dress passed (D35). It prints the dress's log and the files' sizes and sha256; `--json` one object with W24's mesh plan as numbers (no coordinate), the spring rows' count and the recipe's sha |
-| `inspect BODY [--characters FILE] [--memory-budget MIB] [--ram 64\|128\|256] [--json]` | BODY's (a body, or a species, which names the body it wears) bones, markers, each LOD's groups and their budgets, its extent and height, its payloads, its own load runs against the game's load budget (`--memory-budget`'s, else a built image's `default.xbe`'s, else the 42 MiB a build writes by default, D528; the lines of `--ram`'s machine, 128 by default, D588, a built image without its packs keeping its own) and every problem the writer would refuse; exit 1 on a problem or an error, a warning only prints |
+| `inspect BODY [--characters FILE] [--memory-budget MIB] [--ram 64\|128\|256] [--json]` | BODY's (a body, or a species, which names the body it wears) bones, markers, each LOD's groups and their budgets, its extent and height, its payloads, its own load runs against the game's load budget (`--memory-budget`'s, else a built image's `default.xbe`'s, else the 42 MiB a build writes by default, D528; the lines of `--ram`'s machine, 128 by default, D588, a built image without its packs keeping its own) and every problem the writer would refuse; exit 1 on a problem or an error, a warning only prints. With `--characters` on a vanilla image it names the joints a recipe's `mesh.joints` moved off the vanilla body's (for the player's copy, `BODY/v/skin`, its body's): how many, and the farthest in mm (`--json`: `joints_moved`, each bone's mm) |
 | `export BODY --out DIR [--characters FILE] [--clips A,B]` | BODY as glTF 2.0 for Blender: `<body>.gltf`, `<body>.bin` and a PNG per texture, its most detailed mesh, skeleton, skin and clips (all, or `--clips`), turned from z up to glTF's y up at the root; the files are read back and checked against the game's model before they are kept, and the root's extras name the `characters.xbr` read (its sha256, and whether it is vanilla) |
 | `export --variant NAME --out DIR [--variant-file PATH]` | a variant's textures as its build recolours them (its `colours`): one PNG a material row its LOD 0 draws with a texture, `<NAME>_row<R>.png`, at the texture's own size, of its base's body in the image (or for a recipe whose build changes the body, its `mesh`, `textures` or `texture_scale`, the body `dress` dresses before its colours: minutes for booblord), written once every row is made; each row's file and sha256 printed. An edited one, beside the recipe, is its row's first `colours` op: `{"row": R, "ops": [{"op": "png", "file": ..., "sha256": ...}]}` ([docs/VARIANTS.md](../../docs/VARIANTS.md)) |
-| `check BODY FILE` | runs every check a build runs on FILE (a `.glb` or `.gltf` `export` wrote and Blender moved vertices of) against BODY's vanilla mesh: the vertex ids (`_AZ_VID`, else Blender's `TEXCOORD_1`), the skeleton and the mesh frame (glTF's y up or the model's z up), the triangles, UVs and skin unchanged, no seam torn; prints how many vertices it moves (copies merged), the normals recomputed, who wears the body and the recipe row with the file's sha256 for a variant's `"mesh": {"gltf": ...}`. Writes nothing |
-| `import BODY FILE [--weights] [--out FILE]` | imports FILE (new, moved or deleted vertices and triangles, new bones, painted weights) onto BODY's vanilla mesh, matched by its bones', materials' and vertices' names and ids, through the writer (new strips, a group past 31 bones split, the file grown in place); `--weights` takes only the skin weights onto the same topology. Prints what it kept, changed, added and removed, the groups written and the recipe row (`"import": "topology"` or `"weights"`); `--out` (a new file) writes the edited `characters.xbr` whole, for `inspect` and `preview` |
+| `check BODY FILE` | runs every check a build runs on FILE (a `.glb` or `.gltf` `export` wrote and Blender moved vertices of) against BODY's vanilla mesh: the vertex ids (`_AZ_VID`, else Blender's `TEXCOORD_1`), the skeleton and the mesh frame (glTF's y up or the model's z up), the triangles, UVs and skin unchanged, no seam torn; prints how many vertices it moves (copies merged), the normals recomputed, who wears the body and the recipe row with the file's sha256 for a variant's `"mesh": {"gltf": ...}`. A file whose bones were moved, not turned (a script that moves whole bones, or Blender's edit mode), is checked against them, and the row gains the `"joints"` it asks (a recipe's `mesh.joints`: each joint that sits more than 1e-4 off where its parent carries it, at its bind origin; a turned joint is refused by name). Writes nothing |
+| `import BODY FILE [--weights] [--out FILE]` | imports FILE (new, moved or deleted vertices and triangles, new bones, painted weights) onto BODY's vanilla mesh, matched by its bones', materials' and vertices' names and ids, through the writer (new strips, a group past 31 bones split, the file grown in place); `--weights` takes only the skin weights onto the same topology. Prints what it kept, changed, added and removed, the groups written and the recipe row (`"import": "topology"` or `"weights"`); a file whose bones were moved, not turned, is imported onto them (its row gains their `"joints"`, as `check`'s), the body's own clips re-fitted on them as a build re-fits them. `--out` (a new file) writes the edited `characters.xbr` whole, for `inspect` and `preview` |
 | `clips BODY FILE [--clips A,B] [--out DIR]` | reads FILE's animations (all, or `--clips`) as BODY's clips: each channel on a bone's node (a `<bone>__scale` helper's scale its bone's) becomes the clip's tracks (CUBICSPLINE as it is, LINEAR as straight runs, STEP held), thinned within the engine's tolerance; an animation `export` wrote comes back byte for byte, a changed one keeps its clip's marker tracks, and every clip's pose is checked against the file's. A clip of that name is replaced, any other added under the body. Prints each clip's tracks kept and made, its keys before and after thinning, its size and its root's travel, and a `gltf` clip's recipe row each; `--out` gets the edited `characters.xbr` and `index.xbr`, written once every clip is read |
 | `chains BODY [--characters FILE] [--json]` | BODY's bone chains a variant's `jiggle.springs` rows could swing on X41 (D536): its hair and cloth (loincloth panels, booblord's sash and tabard, straps), found by their bones' names; per chain its links (each one's length and mass: the LOD-0 vertices it weighs at 0.25 or more), its tip and the clips keying its first link; then the rows a recipe would need, one a link that weighs a vertex, with a starting spring of its kind to tune with `jiggle --set` (a cloth link walled 5 mm off its clip's pose), against the 32 rows X41 holds |
 | `jiggle VARIANT [--variant-file PATH] [--strength X] [--stiffness X] [--hz 30\|60] [--clip NAME\|all\|none] [--set ROLE.FIELD=VALUE ...] [--ram 64\|128\|256] [--json]` | dresses VARIANT as `dress` does (writing nothing) and drives the twin of X41's springs (`jiggle_rt`) with it: the physics scenarios (idle, the walk slot at three speeds, the run, a start, the stop, a jump, a drop, a spin, a knockback, a place, a swim stroke), then every slot's clip at the rate the game plays it (`--clip` one, or none), the climb loops in place and carried; per run and spring row the peak offset per axis (mm as drawn), its radius, the largest move in a tick and the ring's extrema, then each acceptance target pass or FAIL, the other `--hz` run for the rate target. `--set` tries a spring value without editing the recipe and prints the springs as recipe JSON to paste; the sliders take any finite number (D23). It can't run the engine's glides or aligned moves: xemu judges those. A variant with no spring row exits 1 |
@@ -56,6 +57,16 @@ error exits 2.
 own, which the plan calls and G3's goldens pin), over the default packs'
 layers, so a sculpt round's candidate is dressed as the build that wears it
 would dress it. `export` and `inspect` read its files with `--characters`.
+
+A recipe's `mesh.joints` ([docs/VARIANTS.md](../../docs/VARIANTS.md), Shape)
+moves its body's joints. `check` and `import` print the row a file whose
+bones were moved asks (above); `edit`'s passes take the recipe's (below),
+and so does `rest`'s preparation, its ops centred on the moved joints (an
+item without joints takes the variant's; one naming others is refused by
+name); the body's own clips are re-fitted on them in `import --out` and
+each pass as a build re-fits them; `inspect --characters` names the joints a
+build moved; and `clip-rest` re-rests a recipe's clip files onto them
+(below).
 
 ## `model edit`: a variant made in Blender, pass by pass
 
@@ -77,7 +88,10 @@ runs inside it) and reads every save (Ctrl+S) back in a pass:
   imported onto the vanilla body as the recipe's `mesh.gltf` (`import`
   `topology`, or with `--weights` only the painted skin weights), the
   recipe's `ops` after it, as a build makes it, into
-  `--work/pass-<k>/characters.xbr` and `index.xbr`;
+  `--work/pass-<k>/characters.xbr` and `index.xbr`; a recipe's
+  `mesh.joints` (`check` prints the row a file asks) moves the body's
+  joints first, so a `--script` that moves whole bones saves a file the
+  pass reads on them, and the body's own clips are re-fitted on them;
 - each action as a clip (`clips`: thinned, its keys, size and how far its
   root moves); an action of one of the body's own clips under its own name
   that no recipe column plays is named and left out (a build stores a
@@ -435,29 +449,38 @@ A clip file holds every bone's rest, and a build reads it only where each
 node's rest is the dressed body's within 1e-5. A variant's jiggle bones sit
 where the vertices they take sit, so a reshaped mesh moves them and its clips
 stop holding; a recipe's `places` pins them where another mesh's build put
-them (booblord_high's are booblord's). `clip-rest` takes VARIANT (a
-built-in, or one of `--variant-file`'s, with `--recipe`'s fields laid over
-it, `null` dropping one, as `model dress` does) and runs its build's first
-stages (W24's mesh, W29's jiggle bones, W30's paint) twice on the vanilla body:
-as its recipe places the bones (where its files hold today) and with no
-`places` (where its own build puts them). Then each `.glb` its `gltf` clip
-rows name, from its clip folder (a built-in's in the content folder,
-`AZURKIT_CONTENT`), gets each jiggle bone's node at its new rest and that
-bone's translation keys moved by as much: a key is the bone's place, so its
-motion about its rest stays, and a rotation or a scale key is the same at
-any rest. A rest that would turn, or a keys accessor another channel
-shares, is refused by name.
+them (booblord_high's are booblord's); a recipe's `mesh.joints` moves its
+body's joints. `clip-rest` takes VARIANT (a built-in, or one of
+`--variant-file`'s, with `--recipe`'s fields laid over it, `null` dropping
+one, as `model dress` does) and runs its build's first stages (W24's mesh,
+W29's jiggle bones, W30's paint) twice on the vanilla body: where its files
+hold today (as its recipe places its jiggle bones; with `mesh.joints`,
+without them) and as its own build makes it. Then each `.glb` its `gltf`
+clip rows name, from its clip folder (a built-in's in the content folder,
+`AZURKIT_CONTENT`), gets every node whose rest moved (a jiggle bone or a
+moved joint) at its new rest, by the engine's own re-rest
+(`clip_refit.on_rests`, which a build applies in memory to a file on
+vanilla's joints): that bone's translation keys moved by as much (a key is
+the bone's place, so its motion about its rest stays, and a rotation or a
+scale key is the same at any rest), and the root's height keys scaled about
+its rest by the hip ratio (its moved thighs' bind height over the old), as a
+build re-fits the body's own clips. A rest that would turn, a keys accessor
+another channel shares, or a node at neither rest (or a file with some of
+each) is refused by name; a file already on the new rests is written as it
+is.
 
 Before it writes, it reads every animation of each new file on the new body
 (the build's own read, with its 1e-5 check) and of the old file on the old
-body, and compares them track by track: every bone that isn't a jiggle bone
+body, and compares them track by track: every bone whose rest didn't move
 must keep the old clip's tracks or, where the build thinned them apart (it
-thins a bone's turns by how far its farthest child sits, so a jiggle bone
-moved under the head changes the head's), pose within twice the thinning's
-tolerance (4e-3) of the old clip; past that it names the clip and bone and
-writes nothing (exit 1). It prints each jiggle bone's move (mm), each clip's
-tracks compared, each new file's size and sha256 and the `clips` rows that
-take them; with them in the content entry, the recipe drops `places`. A
+thins a bone's turns by how far its farthest child sits, so a bone moved
+under the head changes the head's), pose within twice the thinning's
+tolerance (4e-3) of the old clip (its world rotation alone where joints
+moved, which move its place by design); past that it names the clip and bone
+and writes nothing (exit 1). It prints each re-rested bone's move (mm), the
+root's height ratio, each clip's tracks compared, each new file's size and
+sha256 and the `clips` rows that take them; with them in the content entry,
+the recipe drops `places`, or keeps its `mesh.joints` with files on them. A
 contact clip's hands don't follow the moved bones: a clip whose hand
 touches a jiggle bone (booblord's `bust_bounce`, `sash_fix`, `look_back`,
 `sit_cross`) keeps its motion, not its contact. On booblord's two files and

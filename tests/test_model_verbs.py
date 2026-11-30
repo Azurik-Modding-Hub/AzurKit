@@ -601,22 +601,30 @@ def test_garret4_reference_holds_the_hoe_on_his_staff_carriers_and_gives_each_cl
     assert staff["attack_3"][0] > 0 and hoe != staff
 
 
-def test_clip_rest_moves_each_jiggle_bones_rest_and_its_keyed_places_by_as_much_and_nothing_else(monkeypatch):
-    """``python -m devkit models clip-rest`` (the booblord pass's E3):
+def test_clip_rest_moves_each_moved_bones_rest_and_its_keyed_places_by_as_much_and_nothing_else(monkeypatch):
+    """``python -m devkit models clip-rest`` (the booblord pass's E3; Step
+    4.88a, D1364: the engine's ``clip_refit.rerest``, every moved node):
     ``rerest`` puts each named node at its new rest and moves its
     translation keys by as much (a CUBICSPLINE's values, its tangents kept;
-    each LINEAR key) with their accessor's bounds, and leaves every other
-    accessor's bytes (rotations, another node's keys, the times) as they
-    were; a rest that would turn, a keys accessor two nodes share and a
-    file that isn't a .glb are refused by name. ``compare`` names the other
-    bones whose tracks differ, and ``drift`` how far apart only the bones
-    it is given pose, against the verb's bound (twice the thinning's
-    tolerance). Its dress runs W24, W29 and W30 twice (about 75 s), so the
-    verb was run by hand: on booblord's clips for the pass's pick, every
-    other bone's tracks equal in 12 of 13, sit_cross's head and neck
-    thinned apart and posed within 2.6e-4."""
+    each LINEAR key) with their accessor's bounds, a jiggle bone's and a
+    bone's that isn't one alike, and a node ``heights`` names (the root)
+    has its height keys scaled about its rest (its tangents' heights too);
+    every other accessor's bytes (rotations, the times) stay as they were; a
+    rest that would turn, a keys accessor two nodes share and a file that
+    isn't a .glb are refused by name. ``dresses`` compares a recipe with
+    ``mesh.joints`` without them and with them (its ops kept), and refuses
+    one with neither a jiggle nor joints. ``compare`` names the other bones
+    whose tracks differ, and ``drift`` how far apart only the bones it is
+    given pose (with ``turns``, their world rotations only: joints move
+    their places by design), against the verb's bound (twice the thinning's
+    tolerance). Its dress runs W24, W29 and W30 twice (about 75 s for
+    booblord), so the verb was run by hand: on booblord's clips for the
+    pass's pick, every other bone's tracks equal in 12 of 13, sit_cross's
+    head and neck thinned apart and posed within 2.6e-4; its run on moved
+    joints beside a jiggle is ``test_model_authoring``'s."""
     from types import SimpleNamespace
 
+    from azurkit.tools.characters import clip_refit
     from azurkit.tools.characters.retarget import Track
     from devkit.__main__ import main as devkit
     from devkit.models import clip_rest
@@ -625,13 +633,15 @@ def test_clip_rest_moves_each_jiggle_bones_rest_and_its_keyed_places_by_as_much_
               [0.1, 0.0, 0.0, 0.1, 0.2, 0.3, 0.2, 0.0, 0.0] * 2,                     # 1: breast's CUBICSPLINE places
               [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0] * 2,      # 2: breast's turns
               [0.0, 0.0, 0.0, 1.0] * 2,                                              # 3: spine's turns
-              [0.0, 0.4, 0.0, 0.0, 0.5, 0.0]]                                        # 4: squish's LINEAR places
+              [0.0, 0.4, 0.0, 0.0, 0.5, 0.0],                                        # 4: squish's LINEAR places
+              [0.0, 0.0, 0.2, 0.0, 0.0, 1.0, 0.0, 0.0, 0.3,                          # 5: spine's CUBICSPLINE places
+               0.0, 0.0, -0.1, 0.01, 0.0, 1.05, 0.0, 0.0, 0.4]]
     blob, views, accessors = b"", [], []
     for i, a in enumerate(arrays):
-        width = (1, 3, 4, 4, 3)[i]
+        width = (1, 3, 4, 4, 3, 3)[i]
         views.append({"buffer": 0, "byteOffset": len(blob), "byteLength": 4 * len(a)})
         accessors.append({"bufferView": i, "componentType": 5126, "count": len(a) // width,
-                          "type": ("SCALAR", "VEC3", "VEC4", "VEC4", "VEC3")[i]})
+                          "type": ("SCALAR", "VEC3", "VEC4", "VEC4", "VEC3", "VEC3")[i]})
         blob += struct.pack(f"<{len(a)}f", *a)
     accessors[4] |= {"min": [0.0, 0.4, 0.0], "max": [0.0, 0.5, 0.0]}
     doc = {"asset": {"version": "2.0"}, "scene": 0, "scenes": [{"nodes": [0]}],
@@ -642,24 +652,26 @@ def test_clip_rest_moves_each_jiggle_bones_rest_and_its_keyed_places_by_as_much_
            "buffers": [{"byteLength": len(blob)}], "bufferViews": views, "accessors": accessors,
            "animations": [{"name": "a", "samplers": [{"input": 0, "output": o, "interpolation": how}
                                                      for o, how in ((1, "CUBICSPLINE"), (2, "CUBICSPLINE"),
-                                                                    (3, "LINEAR"), (4, "LINEAR"))],
+                                                                    (3, "LINEAR"), (4, "LINEAR"), (5, "CUBICSPLINE"))],
                            "channels": [{"sampler": s, "target": {"node": n, "path": p}}
                                         for s, n, p in ((0, 1, "translation"), (1, 1, "rotation"),
-                                                        (2, 0, "rotation"), (3, 2, "translation"))]}]}
-    data = clip_rest.write_glb(doc, blob)
-    rests = {"breast": ((0.15, 0.2, 0.25), (0.0, 0.0, 0.0, 1.0), (1.0, 1.0, 1.0)),
-             "squish": ((0.0, 0.41, 0.0), (0.0, 0.0, 0.0, 1.0), (1.0, 1.0, 1.0)), "no_such_node": ((0,) * 3,) * 3}
-    new, moves, keyed = clip_rest.rerest(data, rests)
-    got, chunk = clip_rest.read_glb(new)
+                                                        (2, 0, "rotation"), (3, 2, "translation"),
+                                                        (4, 0, "translation"))]}]}
+    data = clip_refit.write_glb(doc, blob)
+    still = ((0.0, 0.0, 0.0, 1.0), (1.0, 1.0, 1.0))
+    rests = {"breast": ((0.15, 0.2, 0.25), *still), "squish": ((0.0, 0.41, 0.0), *still),
+             "spine": ((0.0, 0.0, 0.9), *still), "no_such_node": ((0,) * 3,) * 3}
+    new, moves, keyed = clip_refit.rerest(data, rests, heights={"spine": 0.9})
+    got, chunk = clip_refit.read_glb(new)
 
     def values(i):
         v = got["bufferViews"][i]
         return list(struct.unpack_from(f"<{v['byteLength'] // 4}f", chunk, v["byteOffset"]))
 
     f32 = clip_rest._f32
-    assert keyed == ("breast", "squish") and set(moves) == {"breast", "squish"}
-    assert got["nodes"][1]["translation"] == f32((0.15, 0.2, 0.25)) and got["nodes"][2]["translation"] == f32(
-        (0.0, 0.41, 0.0)) and got["nodes"][0] == doc["nodes"][0]
+    assert keyed == ("breast", "spine", "squish") and set(moves) == {"breast", "spine", "squish"}
+    assert [got["nodes"][k]["translation"] for k in range(3)] == [f32(t) for t in ((0, 0, 0.9), (0.15, 0.2, 0.25),
+                                                                                    (0.0, 0.41, 0.0))]
     move = [b - a for a, b in zip(f32((0.1, 0.2, 0.3)), f32((0.15, 0.2, 0.25)))]
     places = f32(arrays[1])
     for key in (1, 4):   # a CUBICSPLINE's value (the middle of in, value, out), its tangents as they were
@@ -667,16 +679,28 @@ def test_clip_rest_moves_each_jiggle_bones_rest_and_its_keyed_places_by_as_much_
     assert values(1) == places
     assert values(4) == f32([0.0, 0.4 + (f32([0.41])[0] - f32([0.4])[0]), 0.0, 0.0, 0.5 + (f32([0.41])[0] - f32(
         [0.4])[0]), 0.0]) and got["accessors"][4]["min"][1] == values(4)[1]
+    low, was = f32([0.9])[0], f32(arrays[5])   # the root's height about its rest x 0.9, its tangents' heights x 0.9
+    assert values(5) == f32([0, 0, was[2] * 0.9, 0, 0, low + 0.9 * (was[5] - 1.0), 0, 0, was[8] * 0.9,
+                             0, 0, was[11] * 0.9, was[12], 0, low + 0.9 * (was[14] - 1.0), 0, 0, was[17] * 0.9])
     assert [values(i) for i in (0, 2, 3)] == [f32(arrays[i]) for i in (0, 2, 3)]
 
     turned = {"breast": ((0.1, 0.2, 0.3), (0.0, 0.0, 0.38268343, 0.9238795), (1.0, 1.0, 1.0))}
     with pytest.raises(ValueError, match="node breast: its rest would turn"):
-        clip_rest.rerest(data, turned)
+        clip_refit.rerest(data, turned)
     doc["animations"][0]["samplers"][3]["output"] = 1
     with pytest.raises(ValueError, match="accessor 1 is another channel's too"):
-        clip_rest.rerest(clip_rest.write_glb(doc, blob), rests)
+        clip_refit.rerest(clip_refit.write_glb(doc, blob), rests)
     with pytest.raises(ValueError, match="not a .glb"):
-        clip_rest.rerest(json.dumps(doc).encode(), rests)
+        clip_refit.rerest(json.dumps(doc).encode(), rests)
+
+    scale = {"op": "scale", "bone": "spine_2", "radius": [0.1, 0.1, 0.1], "factors": [1.1, 1.1, 1.1]}
+    for mesh in ({"joints": {"spine_2": [0, 0.1, 1]}}, {"joints": {"spine_2": [0, 0.1, 1]}, "ops": [scale]}):
+        moved = _variant("moved", {"base": "town_female_2", "mesh": mesh}, "test")
+        old, own = clip_rest.dresses(moved)
+        assert (own.mesh, own.places) == (moved.mesh, None) and (old.mesh is None if "ops" not in mesh else
+                                 (old.mesh.joints, old.mesh.ops) == ((), moved.mesh.ops)), mesh
+    with pytest.raises(ValueError, match="plain has no jiggle and no mesh.joints"):
+        clip_rest.dresses(_variant("plain", {"base": "town_female_2", "mesh": {"ops": [scale]}}, "test"))
 
     def clip(*tracks):
         return SimpleNamespace(clip=SimpleNamespace(bones=tuple(Track(b, c, ((0.0, v, 0.0, 0.0),)) for b, c, v in
@@ -691,12 +715,19 @@ def test_clip_rest_moves_each_jiggle_bones_rest_and_its_keyed_places_by_as_much_
 
     old, new = SimpleNamespace(length=1.0, bones=()), SimpleNamespace(length=1.0, bones=())
     apart = {0: 5e-3, 1: 1e-4, 2: 1.0}   # bone 2, not asked about, is a jiggle bone's move
-    monkeypatch.setattr(gltf, "_engine", lambda info, played, t: {
-        k: np.full((4, 4), d if played is new else 0.0) for k, d in apart.items()})
+
+    def engine(info, played, t):
+        out = {k: np.full((4, 4), d if played is new else 0.0) for k, d in apart.items()}
+        out[3] = np.eye(4)
+        out[3][:3, 3] = 0.5 if played is new else 0.0   # bone 3: moved by a joint, not turned
+        return out
+    monkeypatch.setattr(gltf, "_engine", engine)
     bound = 2 * clip_import.THIN_TOLERANCE
     assert clip_rest.drift(None, old, None, new, {0, 1}) == pytest.approx(5e-3) and 5e-3 > bound
     assert clip_rest.drift(None, old, None, new, {1}) == pytest.approx(1e-4) and 1e-4 <= bound
     assert clip_rest.drift(None, old, None, new, set()) == 0.0
+    assert clip_rest.drift(None, old, None, new, {3}) == 0.5 and clip_rest.drift(None, old, None, new, {3},
+                                                                                turns=True) == 0.0
     with pytest.raises(SystemExit) as usage:
         devkit(["models", "clip-rest"])
     assert usage.value.code == 2

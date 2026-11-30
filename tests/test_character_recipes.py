@@ -1645,7 +1645,7 @@ def _clips(data: bytes, body: str) -> dict:
             if (k := name.casefold()).startswith(prefix) and toc[i].tag == "banm"}
 
 
-def test_moved_joints_bake_garret4s_clips_at_the_hip_ratio_and_a_placed_bodys_npcs_keep_its_clips(usa_iso):
+def test_moved_joints_bake_garret4s_clips_at_the_hip_ratio_and_a_placed_bodys_npcs_keep_its_clips(usa_iso, tmp_path):
     """Step 4.88a (D1364): a recipe's ``mesh.joints`` on a body a level
     places (a shorter body: every joint's height x 0.9, a synthetic table)
     dresses, the moved records in the player's copy of the body: B's baked
@@ -1654,16 +1654,26 @@ def test_moved_joints_bake_garret4s_clips_at_the_hip_ratio_and_a_placed_bodys_np
     stay vanilla's bytes for its NPCs (P2 gives them vanilla's records), the
     player playing copies re-fitted on the moved joints (``j/``: the root's
     height about its rest by the hip ratio, every other track its own), which
-    X11 names in the slots that played them."""
-    from azurkit.tools.characters import body_codec, clip_refit, skeleton
+    X11 names in the slots that played them.  A recipe's glTF clip on
+    vanilla's joints (its jump, exported from the image) is re-rested in
+    memory through the dress and plays as the re-fitted jump, its root's
+    height by the hip ratio too."""
+    from azurkit.tools.characters import body_codec, clip_import, clip_refit, skeleton
     from azurkit.tools.characters._player_slots import BASE_CLIPS
-    from azurkit.tools.characters.retarget import Retarget, bake_clip
+    from azurkit.tools.characters.gltf import export_body
+    from azurkit.tools.characters.retarget import Retarget, bake_clip, origins_at
 
     body = "townspeople/girlchild_1"
     vanilla = _vanilla_file(usa_iso, CHARACTERS)
     asset = body_codec.read_asset(vanilla, body)
     table = {b.name: [w[0][3], w[1][3], 0.9 * w[2][3]] for b, w in zip(asset.bones, skeleton.rest_worlds(asset))}
-    worn = load_variants(json.dumps({"shorter": {"base": "town_girlchild_1", "mesh": {"joints": table}}}), "test",
+    export = export_body(vanilla, body, tmp_path / "export", ["jump"]).gltf
+    doc = json.loads(export.read_text(encoding="utf-8"))
+    (tmp_path / "jump.glb").write_bytes(glb := clip_refit.write_glb(doc, (export.parent / doc["buffers"][0].pop(
+        "uri")).read_bytes()))
+    jump = {"generator": "gltf", "file": "jump.glb", "sha256": hashlib.sha256(glb).hexdigest(), "animation": "jump"}
+    worn = load_variants(json.dumps({"shorter": {"base": "town_girlchild_1", "mesh": {"joints": table},
+                                                 "clips": {"own_jump": jump}}}), str(tmp_path / "recipe.json"),
                          ())["shorter"]
     staging, lines = _dress(usa_iso, worn)
     out = bytes(staging["characters.xbr"])
@@ -1694,6 +1704,10 @@ def test_moved_joints_bake_garret4s_clips_at_the_hip_ratio_and_a_placed_bodys_np
     with _building(usa_iso):
         played, _ = _slots(bytes(staging["default.xbe"]), [BASE_CLIPS.index(s) for s in ("idle", "run")])
     assert played == ["j/idle", "j/run"]
+    mine, refit = (have[f"characters/{body}/{d}"][1] for d in (f"{VARIANT_DIR}own_jump", "j/jump"))
+    times = [refit.length * i / 15 for i in range(16)]
+    assert max(abs(x - y) for p, q in zip(origins_at(new, mine, times), origins_at(new, refit, times))
+               for a, b in zip(p, q) for x, y in zip(a, b)) < clip_import.THIN_TOLERANCE
 
 
 def test_a_variants_arms_hang_wider_in_every_clip_but_its_own(usa_iso, booblord):

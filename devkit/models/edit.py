@@ -36,7 +36,10 @@ exits.  A pass:
 
 - reads the save as the recipe's ``mesh.gltf`` (``import`` topology, or
   weights) with the recipe's ``ops`` after it, as W24 does, onto the
-  vanilla body (:func:`~azurkit.tools.characters.mesh_edit.plan`), and its
+  vanilla body (:func:`~azurkit.tools.characters.mesh_edit.plan`) with the
+  recipe's ``mesh.joints`` moved first (Step 4.88a, D1364: a save whose
+  bones a script moved is read against them, and the body's own clips are
+  re-fitted on them as W24 re-fits them), and its
   animations as clips (:func:`~azurkit.tools.characters.clip_import.read_clips`,
   thinned, each refused past its tolerance), into
   ``DIR/pass-<k>/characters.xbr`` and ``index.xbr``, but an animation of one
@@ -375,7 +378,7 @@ def _worn(s: Session):
 def run_pass(s: Session, *, blender=None, preview: bool = True, say=print) -> dict:
     """One pass on ``DIR/edit.glb`` (module docstring): its log row."""
     from azurkit.tools.characters import _player_variants as variants
-    from azurkit.tools.characters import clip_import, mesh_edit, model_inspect
+    from azurkit.tools.characters import clip_import, clip_refit, mesh_edit, model_inspect
     from azurkit.tools.characters._player_character import _shadow_ahead, write_lods, write_shadow_lod
     from devkit.models import preview as model_preview
 
@@ -402,6 +405,9 @@ def run_pass(s: Session, *, blender=None, preview: bool = True, say=print) -> di
                 row["imported"] = {k: getattr(got_mesh, k) for k in ("kept", "changed", "removed", "added")}
             edited = bytearray(s.characters)
             mesh_edit.write(edited, plan, s.characters)
+            if plan.joints:   # Step 4.88a (D1364): the recipe's mesh.joints, its own clips re-fitted on them as W24 does
+                refitted = clip_refit.refit_own(edited, s.characters, s.body, plan.joints, plan.moves)
+                row["joints"] = {"moved": len(plan.moves), "refitted": list(refitted)}
             written, index = bytes(edited), s.index
             if animations:
                 got = clip_import.read_clips(written, s.body, glb, animations)
@@ -446,7 +452,10 @@ def run_pass(s: Session, *, blender=None, preview: bool = True, say=print) -> di
                  "what the build bakes)"
                  + (f"; vertices {moved['kept']} kept, {moved['changed']} changed, {moved['added']} added, "
                     f"{moved['removed']} removed" if moved else "")
-                 + (f", clips {', '.join(row['clips'])}" if animations else "") + f"; recipe {RECIPE} written",
+                 + (f", clips {', '.join(row['clips'])}" if animations else "")
+                 + (f"; joints: {row['joints']['moved']} rests moved by the recipe's mesh.joints, own clips "
+                    f"{', '.join(row['joints']['refitted']) or 'none'} re-fitted on them" if "joints" in row else "")
+                 + f"; recipe {RECIPE} written",
                  *(f"  {model_inspect.lod_line(report, n)}" for n in report.get("lods", [])),
                  *(f"  {b}" for b in row["budgets"]),
                  *([f"  left out: {', '.join(unplayed)}: an edit of the body's own clip plays nowhere in a build "

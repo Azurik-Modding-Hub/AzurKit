@@ -2134,6 +2134,29 @@ def _column(record: bytes) -> np.ndarray:
     return np.array(struct.unpack_from("<16f", record, 0x60), float).reshape(4, 4).T
 
 
+def _on_joints(data: bytes, export: Path, out: Path, table: dict, turn: str | None = None, keep: bool = False) -> Path:
+    """``model export``'s ``export`` of :data:`CHILD` saved as the .glb
+    ``out`` with its skin's joints where ``table`` moves them, as a script
+    moving its bones in Blender saves it (``turn``: that joint turned 3
+    degrees too; ``keep``: every joint left where vanilla had it)."""
+    from azurkit.tools.characters import skeleton
+
+    asset = bc.read_asset(data, CHILD)
+    vanilla, names = [b.record for b in asset.bones], [b.name for b in asset.bones]
+    skeleton.move_joints(asset, table)
+    nodes = json.loads(export.read_text(encoding="utf-8"))["nodes"]
+    shape = _shaped(export, move=0.0)
+    for j, (node, bind) in enumerate(zip(shape["joints"], shape["binds"])):
+        k = names.index(nodes[node]["name"])
+        frame = np.linalg.inv(_column(vanilla[k])) @ bind     # file point -> model point
+        new = _column(vanilla[k] if keep else asset.bones[k].record)
+        if names[k] == turn:
+            c, s = math.cos(math.radians(3)), math.sin(math.radians(3))
+            new = np.array([[1, 0, 0, 0], [0, c, -s, 0], [0, s, c, 0], [0, 0, 0, 1.0]]) @ new
+        shape["binds"][j] = new @ frame
+    return _glb(shape, out)
+
+
 def test_joints_move_without_turning_carry_their_children_and_a_file_off_them_is_refused_by_name(usa, tmp_path):
     """Step 4.88a (D1364): ``move_joints`` puts each listed bone's bind
     origin where the table says, a bone it doesn't list keeping its offset
@@ -2189,22 +2212,10 @@ def test_joints_move_without_turning_carry_their_children_and_a_file_off_them_is
     # the import: the file's joints against the table's, at 1e-3, their rotations as today's
     gltf = export_body(data, CHILD, tmp_path / "export", []).gltf
     shorter = _shorter(data)
-    moved = bc.read_asset(data, CHILD)
-    skeleton.move_joints(moved, shorter)
     spec = mesh_edit.MeshSpec(joints=tuple(sorted((n, tuple(o)) for n, o in shorter.items())))
-    joint_names = json.loads(gltf.read_text(encoding="utf-8"))["nodes"]
 
     def written(name: str, turn: str | None = None, keep: bool = False) -> Path:
-        shape = _shaped(gltf, move=0.0)
-        for j, (node, bind) in enumerate(zip(shape["joints"], shape["binds"])):
-            k = names.index(joint_names[node]["name"])
-            frame = np.linalg.inv(_column(vanilla[k])) @ bind     # file point -> model point
-            new = _column(vanilla[k] if keep else moved.bones[k].record)
-            if names[k] == turn:
-                c, s = math.cos(math.radians(3)), math.sin(math.radians(3))
-                new = np.array([[1, 0, 0, 0], [0, c, -s, 0], [0, s, c, 0], [0, 0, 0, 1.0]]) @ new
-            shape["binds"][j] = new @ frame
-        return _glb(shape, tmp_path / name)
+        return _on_joints(data, gltf, tmp_path / name, shorter, turn, keep)
 
     path = written("moved.glb")
     plan = mesh_edit.plan(data, CHILD, replace(spec, gltf=(path.name, hashlib.sha256(path.read_bytes()).hexdigest())),
@@ -2226,7 +2237,8 @@ def _glb_of(gltf: Path) -> bytes:
     return clip_refit.write_glb(doc, blob)
 
 
-def test_a_bodys_own_clips_refit_on_its_moved_joints_and_a_gltf_clip_rests_on_them(usa, tmp_path):
+def test_a_bodys_own_clips_refit_on_its_moved_joints_and_a_gltf_clip_rests_on_them(usa, usa_iso, tmp_path,
+                                                                                    monkeypatch):
     """Step 4.88a (D1364): W24's re-fit moves each own clip's translation
     keys of a moved bone with its rest, the root's height about its rest by
     the hip ratio (its thighs' moved bind height over vanilla's: A1), every
@@ -2235,9 +2247,16 @@ def test_a_bodys_own_clips_refit_on_its_moved_joints_and_a_gltf_clip_rests_on_th
     at rest and plays its clips as the export checks them.  A glTF clip on
     vanilla's joints re-rests onto the moved ones and plays as the re-fitted
     clip; one on the moved joints reads as it is; one on neither is refused
-    naming the bone."""
+    naming the bone.  Beside a jiggle (a keyed bone on a region push, W29
+    rigging the body W24 assembled), the joints move the same records and
+    re-fit the same own clips, and ``python -m devkit models clip-rest``
+    writes the file on vanilla's joints re-rested as the build re-rests it,
+    every moved node (not only a jiggle bone) and the root's height."""
+    from azurkit.tools.characters import _player_character as pc
     from azurkit.tools.characters import clip_import, clip_refit
+    from azurkit.tools.characters._player_variants import load_variants
     from azurkit.tools.characters.retarget import origins_at
+    from devkit.models import clip_rest
 
     data = usa("gamedata/characters.xbr")
     table = _shorter(data)
@@ -2286,6 +2305,110 @@ def test_a_bodys_own_clips_refit_on_its_moved_joints_and_a_gltf_clip_rests_on_th
     next(n for n in doc["nodes"] if n.get("name") == "left_leg_2")["translation"][2] += 0.05
     with pytest.raises(ValueError, match="node left_leg_2: its rest is neither the moved joints' nor vanilla's"):
         clip_refit.on_rests(clip_refit.write_glb(doc, blob), rests)
+
+    # beside a jiggle, and clip-rest: the two dresses it compares (without the joints, with them), then its file
+    (tmp_path / "idle.glb").write_bytes(vanilla_file)
+    region = {"op": "push", "name": "belly", "bone": "spine_1", "dir": [0, 1, 0], "height": 0.01, "depth": 0.03,
+              "radius": {"in": 0.08, "out": 0.08, "up": 0.08, "down": 0.08}, "groups": [1], "region": True}
+    jiggle = {"frees": [], "bones": [{"role": "belly", "bone": "belly_1", "parent": "spine_1", "shape": ["belly"],
+                                      "groups": [1], "takes": ["spine_1"], "weight": 0.9, "keyed": True}]}
+    idle = {"generator": "gltf", "file": "idle.glb", "sha256": hashlib.sha256(vanilla_file).hexdigest(),
+            "animation": "idle"}
+    variant = load_variants(json.dumps({"bellied": {"base": "town_child_1", "mesh": {"ops": [region], "joints": table},
+                                                    "jiggle": jiggle, "clips": {"own_idle": idle}}}),
+                            str(tmp_path / "recipe.json"))["bellied"]
+    was, now, body, _ = clip_rest.bodies(variant, usa_iso)
+    named = len(old.bones)
+    assert Rig.read(was, CHILD).positions[:named] == old.positions and Rig.read(now, CHILD).positions[:named] == \
+        new.positions and [b.name for b in Rig.read(now, CHILD).bones[named:]] == ["belly_1"]
+    toc3 = parse_toc(now)
+    for name, i in clip_refit.own_clips(data, CHILD).items():
+        assert now[toc3[i].file_offset:][:toc3[i].size] == bytes(edited[toc2[i].file_offset:][:toc2[i].size]), name
+    monkeypatch.setattr(clip_rest, "bodies", lambda v, image: (was, now, body, 0.0))
+    lines, code = clip_rest.run(variant, usa_iso, tmp_path / "rested")
+    assert code == 0 and (tmp_path / "rested" / "idle.glb").read_bytes() == rested, lines
+    assert lines[0].startswith(f"bellied ({CHILD}): ") and "from its vanilla joints" in lines[0] and \
+        "belly_1 " in lines[1] and "the root's height keys" in lines[2], lines
+
+
+def _row(said: str) -> dict:
+    """The ``mesh`` of the recipe row a model verb printed."""
+    return json.loads("{" + next(line for line in said.splitlines() if line.startswith("recipe row: "))[12:] + "}")["mesh"]
+
+
+def test_the_model_verbs_take_a_file_on_moved_joints_and_print_or_take_its_joints_row(usa, usa_iso, tmp_path, capsys):
+    """Step 4.88a (D1364): on a file whose skin a script moved (a synthetic
+    table: the root lowered, one knee moved off where the root carries it),
+    ``model check`` and ``model import`` print the ``mesh.joints`` row it
+    asks, the root and the knee only (every other joint rides them), within
+    1e-5 of the table; one with a turned joint is refused naming it; import
+    --out re-fits the body's own clips and ``model inspect --characters``
+    names every joint it moved.  A ``model edit`` pass takes the recipe's
+    joints (its own clips re-fitted, the recipe written with them) and,
+    without them, is refused naming a joint's place; ``model rest`` prepares
+    on the moved joints (an op on the moved knee), an item without joints
+    taking the variant's and one naming others refused by name."""
+    from azurkit.tools.characters import skeleton
+    from azurkit.tools.characters._player_variants import _mesh
+    from devkit.models import edit
+
+    data = usa("gamedata/characters.xbr")
+    asset = bc.read_asset(data, CHILD)
+    at = {b.name: [w[i][3] for i in range(3)] for b, w in zip(asset.bones, skeleton.rest_worlds(asset))}
+    down = (0.0, 0.01, -0.05)
+    table = {"root_joint": [a + d for a, d in zip(at["root_joint"], down)],
+             "left_leg_2": [a + d + e for a, d, e in zip(at["left_leg_2"], down, (0.02, 0.0, 0.03))]}
+    export = export_body(data, CHILD, tmp_path / "export", []).gltf
+    moved = _on_joints(data, export, tmp_path / "moved.glb", table)
+    code, said, _ = _run(capsys, "check", "town_child_1", str(moved), "--iso", str(usa_iso))
+    row = _row(said)["joints"]
+    assert code == 0 and "its joints moved: 2 in the row's mesh.joints" in said and sorted(row) == sorted(table)
+    assert max(abs(a - b) for n in table for a, b in zip(row[n], table[n])) < 1e-5
+    turned = _on_joints(data, export, tmp_path / "turned.glb", table, turn="left_arm_2")
+    code, _, err = _run(capsys, "check", "town_child_1", str(turned), "--iso", str(usa_iso))
+    assert code == 1 and "left_arm_2 by" in err and "(it turned" in err
+    code, said, _ = _run(capsys, "import", "town_child_1", str(moved), "--out", str(tmp_path / "imported.xbr"),
+                         "--iso", str(usa_iso))
+    assert code == 0 and _row(said)["joints"] == row and "4 of the body's own clips re-fitted on them (idle, jump, " \
+        "run, talk)" in said
+    code, said, _ = _run(capsys, "inspect", CHILD, "--characters", str(tmp_path / "imported.xbr"), "--iso", str(usa_iso))
+    assert f"its joints: {len(at)} moved off vanilla {CHILD}'s (a recipe's mesh.joints)" in said
+
+    # model edit's pass: the recipe's joints
+    work = tmp_path / "work"
+    work.mkdir()
+    (work / edit.SAVED).write_bytes(moved.read_bytes())
+    recipe = {"base": "town_child_1", "mode": "own", "mesh": {"joints": row}}
+    session = edit.Session(work, usa_iso, CHILD, "town_child_1", "tester", "topology", export, data,
+                           usa("gamedata/config.xbr"), usa("gamedata/index/index.xbr"), recipe)
+    lines: list[str] = []
+    got = edit.run_pass(session, preview=False, say=lines.append)
+    assert got["ok"] and got["joints"] == {"moved": 2, "refitted": ["idle", "jump", "run", "talk"]}, got
+    written = json.loads((work / edit.RECIPE).read_text(encoding="utf-8"))["tester"]["mesh"]
+    assert written["joints"] == row and written["gltf"]["file"] == edit.SAVED and "; joints: 2 rests moved" in lines[0]
+    (work / edit.RECIPE).write_text(json.dumps({"tester": {**recipe, "mesh": {}}}), encoding="utf-8")
+    got = edit.run_pass(session, preview=False, say=lines.append)
+    assert not got["ok"] and "(its place: a recipe's mesh.joints moves a joint)" in got["error"], got
+
+    # model rest: the preparation on the moved joints
+    scale = {"op": "scale", "bone": "left_leg_2", "radius": [0.12, 0.12, 0.12], "factors": [1.2, 1.2, 1.2]}
+    (mine := tmp_path / "stubby.json").write_text(json.dumps({"stubby": {"base": "town_child_1", "mesh": {
+        "joints": row, "ops": [scale]}}}), encoding="utf-8")
+
+    def rest(out: str, *items: dict) -> tuple[int, str]:
+        (tmp_path / "values.json").write_text(json.dumps([{"mesh": m} for m in items]), encoding="utf-8")
+        code, said, err = _run(capsys, "rest", "stubby", "--variant-file", str(mine), "--values",
+                               str(tmp_path / "values.json"), "--out", str(tmp_path / out), "--iso", str(usa_iso))
+        return code, said + err
+
+    spec = _mesh("m", {"joints": row, "ops": [scale]}, False)
+    want = mesh_edit.plan(data, CHILD, spec).final
+    assert want != mesh_edit.plan(data, CHILD, replace(spec, joints=())).final   # the op centres on the moved knee
+    assert rest("rest", {"ops": [scale]}, {"ops": [scale], "joints": row})[0] == 0
+    assert all(np.array_equal(np.load(tmp_path / "rest" / f"{i}.npy"), np.array(want, np.float32)) for i in (0, 1))
+    code, said = rest("never", {"ops": [scale], "joints": {"root_joint": table["root_joint"]}})
+    assert code == 1 and "--values[0]: mesh.joints: not stubby's" in said and not (tmp_path / "never").exists()
+
 
 def test_a_body_subset_keeps_only_the_named_groups_and_their_bones(usa):
     """Step 2.159b (G-a): female_0_base cut to LOD0's vase group (the

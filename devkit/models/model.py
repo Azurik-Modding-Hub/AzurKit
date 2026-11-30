@@ -11,7 +11,8 @@ the ones ModelKit's adapter calls.
   a variant's textures as its build recolours them, a PNG a material row
   (Step 4.15a2).
 - ``check`` runs a build's checks on an edited glTF of a body and prints
-  the recipe row its ``mesh`` takes; ``import`` imports one with any
+  the recipe row its ``mesh`` takes (with the ``joints`` a file whose bones
+  moved asks, Step 4.88a); ``import`` imports one with any
   topology (or its weights) through the writer; ``clips`` imports a glTF's
   animations as a body's clips; ``chains`` lists a body's hair and cloth
   chains and the spring rows a recipe needs (Step 4.15a2).
@@ -32,7 +33,8 @@ image, a build's too, or ``--characters`` (a built ``characters.xbr``:
 vanilla body (D27). What a leaf writes (``--out``) is a game asset: a new or
 empty folder (``pose``, ``import``: a new file) outside this checkout and
 the images' folders (D36). It prints counts, sizes and ``sha256``, never a byte or a
-coordinate. A refusal is one ``model LEAF: ...`` line on stderr and exit
+coordinate (a ``mesh.joints`` row aside: the edited file's own joint origins,
+the row a recipe takes). A refusal is one ``model LEAF: ...`` line on stderr and exit
 1, as Modkit's; a usage error exits 2."""
 
 from __future__ import annotations
@@ -132,10 +134,40 @@ def _inspect(args) -> int:
                       f"so the {got} MiB lines", file=sys.stderr)
                 ram = got
             report = model_inspect.inspect(characters, body, fx_xbr=fx, config_xbr=config, budget=budget, ram=ram)
+        moved = None
+        if args.characters and gltf.vanilla_characters(vanilla := image.read(iso, "gamedata/characters.xbr")[0]):
+            moved = joints_moved(vanilla, characters, body)
     except (OSError, ValueError) as exc:
         return _refused("inspect", exc)
-    print(json.dumps(report, indent=1) if args.json else "\n".join(model_inspect.lines(report)))
+    if args.json:
+        print(json.dumps(report | ({"joints_moved": moved[1]} if moved else {}), indent=1))
+    else:
+        print("\n".join(model_inspect.lines(report)))
+        if moved and moved[1]:
+            far = max(moved[1], key=moved[1].get)
+            print(f"its joints: {len(moved[1])} moved off vanilla {moved[0]}'s (a recipe's mesh.joints), up to "
+                  f"{moved[1][far]:.1f} mm ({far})")
     return 1 if report["problems"] or any(b["level"] == "error" for b in report["budgets"]) else 0
+
+
+def joints_moved(vanilla: bytes, characters: bytes, body: str) -> tuple[str, dict[str, float]] | None:
+    """What a recipe's ``mesh.joints`` moved (Step 4.88a, D1364) in a built
+    ``characters``' ``body`` (or the player's copy of one,
+    ``<body>/v/skin``): the vanilla body it is compared with and each of
+    its bones whose bind origin sits off that one's, by how far (mm); none
+    where vanilla has no such body."""
+    from azurkit.core.xbr.nodes import named_resources
+    from azurkit.tools.characters.paint import SKIN
+    from azurkit.tools.characters.retarget import Rig
+
+    have = {n.casefold() for n in named_resources(vanilla).values()}
+    own = next((b for b in (body, body.removesuffix(f"/{SKIN}")) if f"characters/{b}".casefold() in have), None)
+    if own is None:
+        return None
+    was, now = Rig.read(vanilla, own), Rig.read(characters, body)
+    at = {b.name: p for b, p in zip(was.bones, was.positions)}
+    return own, {b.name: round(1000 * math.dist(at[b.name], p), 3) for b, p in zip(now.bones, now.positions)
+                 if b.name in at and math.dist(at[b.name], p) > 1e-6}
 
 
 def _export(args) -> int:
@@ -239,11 +271,70 @@ def _worn(config: bytes, body: str) -> str:
             else "worn by no species")
 
 
+JOINT_MOVE = 1e-4
+"""How far (model units) an edited file's joint must sit off where its
+parent carries it to be a row of the ``mesh.joints`` table ``check`` and
+``import`` print (``mesh_edit.SHIFT``, the mesh frame's own play; a build
+holds the file to the table at ``mesh_edit.FRAME``, 1e-3)."""
+
+
+def moved_joints(characters: bytes, body: str, path: Path) -> dict[str, list[float]]:
+    """The ``mesh.joints`` table (Step 4.88a, D1364) the skin of ``path``
+    (an edited glTF of ``body``) asks: parents first, each joint whose bind
+    origin sits past :data:`JOINT_MOVE` off where the table so far carries
+    it (a bone it doesn't list keeps its offset from its parent), at that
+    origin in the model's frame (z up, rounded to 1e-6); ``{}`` for a file
+    on the body's own joints. Its rotations are left to the build's check,
+    which refuses a turned joint by name (``mesh_edit.skin_frame``)."""
+    import struct
+
+    from azurkit.tools.characters import body_codec, mesh_edit
+    from azurkit.tools.characters.gltf import HELPER
+
+    asset = body_codec.read_asset(characters, body)
+    names = [b.name for b in asset.bones]
+    binds = [mesh_edit._inverse(mesh_edit._matrix(struct.unpack_from("<16f", b.record, 0x60))) for b in asset.bones]
+    doc, buffers, _ = mesh_edit._load(Path(path))
+    frames: dict[int, list] = {}   # each bone's file-to-model frames, a joint each (its scale helper's too)
+    for skin in doc.get("skins", []):
+        if "inverseBindMatrices" not in skin:
+            continue
+        ibm = mesh_edit._values(doc, buffers, skin["inverseBindMatrices"])
+        for j, m in zip(skin["joints"], ibm):
+            bone = str(doc["nodes"][j].get("name", "")).removesuffix(HELPER)
+            if bone in names:
+                k = names.index(bone)
+                frames.setdefault(k, []).append(mesh_edit._mul(binds[k], mesh_edit._matrix(m)))
+    origins = {k: [binds[k][r][3] - sum(f[r][3] for f in fs) / len(fs) for r in range(3)] for k, fs in frames.items()}
+    table: dict[str, list[float]] = {}
+    carried: list[list[float]] = []   # each bone's move as the table so far carries it
+    for k, b in enumerate(asset.bones):
+        move = list(carried[b.parent]) if 0 <= b.parent < k else [0.0, 0.0, 0.0]
+        at = [binds[k][r][3] + move[r] for r in range(3)]
+        if k in origins and max(abs(o - a) for o, a in zip(origins[k], at)) > JOINT_MOVE:
+            table[names[k]] = [round(o, 6) for o in origins[k]]
+            move = [o - binds[k][r][3] for r, o in enumerate(table[names[k]])]
+        carried.append(move)
+    return table
+
+
+def _joints_spec(table: dict[str, list[float]]) -> tuple:
+    """A ``mesh.joints`` table as ``MeshSpec.joints`` holds it."""
+    return tuple(sorted((name, tuple(float(c) for c in origin)) for name, origin in table.items()))
+
+
+def _joints_row(table: dict[str, list[float]]) -> str:
+    """The ``"joints"`` member of a recipe's ``mesh`` row (``, "joints": {...}``; none for no table)."""
+    return f', "joints": {json.dumps(table, separators=(", ", ": "))}' if table else ""
+
+
 def _check(args) -> int:
     """``check`` (Step 2.142): every check a build runs on ``args.file`` (an
     edited glTF of ``args.body``) against the image's vanilla body
     (``mesh_edit.plan``): what it would write, who wears the body and the
-    recipe row with the file's sha256; writes nothing."""
+    recipe row with the file's sha256; a file whose joints moved (Step
+    4.88a, D1364: :func:`moved_joints`) is checked against them and its row
+    gains the ``mesh.joints`` it asks; writes nothing."""
     from azurkit.tools.characters import gltf, mesh_edit
 
     try:
@@ -251,7 +342,8 @@ def _check(args) -> int:
         body, _ = gltf.resolve_body(characters, config, args.body)
         path = Path(args.file).absolute()
         sha = mesh_edit.file_sha256(path)
-        p = mesh_edit.plan(characters, body, mesh_edit.MeshSpec(gltf=(str(path), sha)))
+        table = moved_joints(characters, body, path)
+        p = mesh_edit.plan(characters, body, mesh_edit.MeshSpec(gltf=(str(path), sha), joints=_joints_spec(table)))
     except (OSError, ValueError) as exc:
         return _refused("check", exc)
     e = p.gltf
@@ -260,9 +352,21 @@ def _check(args) -> int:
           + (f"; ignored, no vertex id: {', '.join(e.ignored)}" if e.ignored else ""))
     print(f"{len(p.positions)} vertices moved (up to {p.largest:.3f} model units), normals recomputed on "
           f"{len(p.normals)}, {p.turned} triangles turned over")
+    if table:
+        print(_moved_line(table, p.moves))
     print(_worn(config, p.body))
-    print(f'recipe row: "mesh": {{"gltf": {{"file": "{path.name}", "sha256": "{sha}"}}}}')
+    print(f'recipe row: "mesh": {{"gltf": {{"file": "{path.name}", "sha256": "{sha}"}}{_joints_row(table)}}}')
     return 0
+
+
+def _moved_line(table: dict, moves, refitted: tuple[str, ...] | None = None) -> str:
+    """What a file's joints moved (``moves``: each moved rest, as a mesh plan
+    or an import gives them; ``refitted``: the body's own clips re-fitted on
+    them here, else a build's)."""
+    return (f"its joints moved: {len(table)} in the row's mesh.joints (a bone it doesn't list keeps its offset from "
+            f"its parent), {len(moves)} rests moved, "
+            + ("the body's own clips re-fitted on them in a build" if refitted is None else
+               f"{len(refitted)} of the body's own clips re-fitted on them ({', '.join(refitted) or 'none'})"))
 
 
 def _import(args) -> int:
@@ -271,10 +375,13 @@ def _import(args) -> int:
     or its weights only (``--weights``), through the writer
     (``gltf_import.read``, ``body_codec.write_asset``): what it kept,
     changed, added and removed, the groups written and the recipe row; with
-    ``--out`` (a new file), the edited ``characters.xbr`` written whole."""
+    ``--out`` (a new file), the edited ``characters.xbr`` written whole. A
+    file whose joints moved (Step 4.88a, D1364: :func:`moved_joints`) is
+    imported onto them, the body's own clips re-fitted on them as W24 does
+    (``clip_refit.refit_own``), and its row gains the ``mesh.joints``."""
     import os
 
-    from azurkit.tools.characters import body_codec, gltf, gltf_import
+    from azurkit.tools.characters import body_codec, clip_refit, gltf, gltf_import
 
     mode = "weights" if args.weights else "topology"
     try:
@@ -287,8 +394,14 @@ def _import(args) -> int:
                 raise ValueError(f"--out {out} exists already; give a new file")
             image.output(out, iso, file=True)
         path = Path(args.file).absolute()
-        got = gltf_import.read(characters, body, path, mode)
+        table = moved_joints(characters, body, path)
+        got = gltf_import.read(characters, body, path, mode, joints=table)
         written = body_codec.write_asset(characters, got.asset)
+        refitted = ()
+        if got.joints:
+            edited = bytearray(written)
+            refitted = clip_refit.refit_own(edited, characters, body, got.joints, got.moves)
+            written = bytes(edited)
         after = body_codec.read_asset(written, body).lods[0].groups
         if out is not None:
             out.parent.mkdir(parents=True, exist_ok=True)
@@ -306,8 +419,11 @@ def _import(args) -> int:
           f"{sum(len(g.triangles) for g in after)} triangles, the largest palette "
           f"{max(len(g.palette) for g in after)}, "
           f"characters.xbr {len(characters)} -> {len(written)} B" + (" (unchanged)" if written == characters else ""))
+    if table:
+        print(_moved_line(table, got.moves, refitted))
     print(_worn(config, body))
-    print(f'recipe row: "mesh": {{"gltf": {{"file": "{path.name}", "sha256": "{got.sha256}", "import": "{mode}"}}}}')
+    print(f'recipe row: "mesh": {{"gltf": {{"file": "{path.name}", "sha256": "{got.sha256}", "import": "{mode}"}}'
+          f'{_joints_row(table)}}}')
     if out is not None:
         print(f"wrote {out}")
     return 0
@@ -468,7 +584,11 @@ def _rest(args) -> int:
     recipe's or a round spec's; nothing else of it is read) through the
     position steps (``mesh_edit.positions``) into ``--out``/<i>.npy, float32
     (vertices, 3) as a build writes them, written whole once every item is
-    posed (D35); counts and seconds printed, never a coordinate."""
+    posed (D35); counts and seconds printed, never a coordinate. The
+    preparation honours the variant's ``mesh.joints`` (Step 4.88a, D1364:
+    its ops centre on the moved joints); an item takes them, and one naming
+    others is refused by name."""
+    import dataclasses
     import io
     import time
 
@@ -491,6 +611,12 @@ def _rest(args) -> int:
             raise ValueError(f"--values {args.values}: not a list of objects with a mesh")
         builtin = variant.source == "built-in"
         specs = [_mesh(f"--values[{i}]", x["mesh"], builtin) for i, x in enumerate(items)]
+        joints = variant.mesh.joints   # Step 4.88a (D1364): the preparation moves them once, every item on them
+        for i, spec in enumerate(specs):
+            if spec.joints and spec.joints != joints:
+                raise ValueError(f"--values[{i}]: mesh.joints: not {variant.name}'s, whose joints its preparation "
+                                 "moved (an item without joints takes them)")
+        specs = [dataclasses.replace(spec, joints=joints) for spec in specs]
         body, _ = gltf.resolve_body(characters, config, variant.base)
         t0 = time.perf_counter()
         prepared = mesh_edit.prepare(characters, body, variant.mesh, None if builtin else Path(variant.source).parent)
@@ -588,8 +714,10 @@ vanilla's largest push buffer and bones, a warning past them) and every
 problem the writer would refuse. Each LOD has its triangles, push and bmsh
 bytes and the load runs only it reaches, and each wearer its switch
 distances; a LOD the game never draws is a warning. Reads the image's
-characters.xbr and fx.xbr (any image: a build's too) or --characters. Exit 1
-on a problem or an error."""
+characters.xbr and fx.xbr (any image: a build's too) or --characters; with
+--characters on a vanilla image, it names the joints a recipe's mesh.joints
+moved off the vanilla body's (or, for the player's copy BODY/v/skin, its
+body's). Exit 1 on a problem or an error."""
 
 EXPORT = """\
 Writes BODY (a characters.xbr body, or a species, which names the body it
@@ -611,7 +739,9 @@ Runs every check a build runs on FILE (a .glb or .gltf that export wrote and
 Blender or another tool moved vertices of) against BODY's vanilla mesh: the
 vertex ids, the skeleton and the mesh frame, the triangles, UVs and skin
 unchanged, no seam torn. Prints how many vertices it moves, who wears the
-body, and the recipe row with the file's sha256 for a variant's "mesh".
+body, and the recipe row with the file's sha256 for a variant's "mesh". A
+file whose bones were moved, not turned, is checked against them, and its
+row gains the "joints" they ask (a joint that rides its parent left out).
 Writes nothing."""
 
 IMPORT = """\
@@ -622,7 +752,9 @@ and ids, and writes it through the model toolkit's writer (new strips, a
 group past 31 bones split, the file grown in place). --weights takes only
 the skin weights (the same topology). Prints what it kept, changed, added
 and removed and the recipe row ("import": "topology" or "weights") for a
-variant's "mesh"; --out writes the edited characters.xbr (a game asset) for
+variant's "mesh"; a file whose bones were moved, not turned, is imported
+onto them, the body's own clips re-fitted on them, and its row gains their
+"joints". --out writes the edited characters.xbr (a game asset) for
 inspect and preview."""
 
 CLIPS = """\
@@ -687,9 +819,11 @@ round spec's) through the build's position steps on that mesh: its fields,
 rounds, relax, insets, beneath, press, snap, ride and tucks. Writes
 --out/<i>.npy, float32 (vertices, 3) in model units as the build writes them
 (VARIANT's own values give its plan's positions exactly), for ModelKit's
-shape sliders. An item's ops must be VARIANT's in their order with the
-numbers the preparation laid (subdivide, hem, island, tube, a cut's but its
-press amounts); else it is refused by name and nothing is written."""
+shape sliders. The preparation moves VARIANT's mesh.joints, so the ops
+centre on them; an item without joints takes them. An item's ops must be
+VARIANT's in their order with the numbers the preparation laid (subdivide,
+hem, island, tube, a cut's but its press amounts), and its joints, if any,
+VARIANT's; else it is refused by name and nothing is written."""
 
 
 PREVIEW = """\
@@ -709,7 +843,9 @@ EDIT = """\
 Exports BODY into --work (a new folder outside the checkout and the images'
 folders, or one an earlier model edit made), opens it in Blender and reads
 each save back: import (topology, or --weights) with the recipe's ops after
-it, the saved animations as clips, inspect's budgets on the body as its
+it and its mesh.joints moved first (a script that moves whole bones saves a
+file on them; the body's own clips are re-fitted on them), the saved
+animations as clips, inspect's budgets on the body as its
 build leaves its LODs and preview's pictures, a log.jsonl row and
 --work/recipe.json (the variant's recipe: --variant-file seeds it and is
 never written). A refused save is logged and the session goes on. --build
