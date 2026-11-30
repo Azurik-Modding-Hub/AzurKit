@@ -1307,14 +1307,20 @@ are the Characters section's.
   body's own clips in place (`clip_refit.refit_own`: each moved bone's place
   keys by its rest's move, the root's height keys about its rest by the hip
   ratio, the moved thighs' bind height over vanilla's, their tangents with
-  them), each checked (D35: world rotations and posed origins within 1e-5 of
-  the rule at its keys and the export's samples, every other track byte for
-  byte), so every reader after W24 (B's bake, which reads the moved records
-  and scales garret4's root by the same ratio, W7's stride, the gait and
-  move checks, the copies later stages take) plays them on the moved
-  joints. Where a level places a creature wearing the body (P2), the
-  re-fitted clips become the player's copies `j/<clip>`, which X11's table
-  and W3's strings name, and the body's own entries go back to vanilla's
+  them; on a body the bake doesn't map, `retarget.TARGETS`, the root's keys
+  only move with its rest), each checked (D35: world rotations and posed
+  origins within 1e-5 of the rule at its keys and the export's samples,
+  every other track byte for byte), so every reader after W24 (B's bake,
+  which reads the moved records and scales garret4's root by the same
+  ratio, W7's stride, the gait and move checks, the copies later stages
+  take) plays them on the moved joints; a kit keyed on the body's own rig
+  is re-fitted and checked so as the bake reads it
+  (`clip_refit.refit_kit`). Marker tracks are model-space and stay where
+  vanilla keys them: a clip's markers don't follow moved joints. Where a
+  level places a creature wearing the body (P2), the re-fitted clips become
+  the player's copies `j/<clip>`, which X11's table and W3's strings name
+  (but a column a borrowing weapon keeps on its vanilla string, which plays
+  garret4's baked clip), and the body's own entries go back to vanilla's
   bytes for its creatures. A recipe's glTF clip on vanilla's joints (a
   `.glb`) is re-rested in memory as it is read (`clip_refit.on_rests`, the
   rule devkit's `clip-rest` writes into a file), one on the moved joints

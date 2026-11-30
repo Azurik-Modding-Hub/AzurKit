@@ -282,7 +282,9 @@ then. Lengths are model units (about a metre), in the body's frame: x right, y f
   (move bones, don't turn them): `python -m devkit models model check` prints the `joints` row a file whose bones you
   moved asks. The body's own clips are re-fitted on the moved joints: each rotation key as it was, each moved bone's
   place keys moved with its rest, and the root's height keys scaled about its rest by the hip ratio (the moved
-  thighs' height over the old), as Garret's clips baked onto a shorter body already are. Where a level places a
+  thighs' height over the old), as Garret's clips baked onto a shorter body already are (on a body his clips aren't
+  baked onto, the root's keys only move with its rest). A clip's markers (its damage and effect points) stay where
+  vanilla keys them: they don't follow moved joints. Where a level places a
   creature wearing the body, the player plays re-fitted copies and the creatures keep theirs. A `gltf` clip (a
   `.glb`) made on the vanilla joints is re-rested onto the moved ones as it is read (`python -m devkit models
   clip-rest` writes it so once), and one made on the moved joints is read as it is. A recipe `from` another keeps
