@@ -111,8 +111,10 @@ def _inspect(args) -> int:
     ``--characters`` is given; the budget ``--memory-budget``'s, else a built
     image's default.xbe's, else what a build writes by default, D528;
     ``--ram`` the lines of a 64, 128 or 256 MiB machine, unless a built
-    image lacks their packs); exit 1 when a problem, a format limit or the
-    game's budget is passed (a warning only prints)."""
+    image lacks their packs; a recoloured body the player's copy serves
+    alone counted as a build counts it, Step 4.88b:
+    ``model_inspect.served_alone``); exit 1 when a problem, a format limit
+    or the game's budget is passed (a warning only prints)."""
     from azurkit.core import facts, gate
     from azurkit.tools.characters import gltf, model_inspect
 
@@ -133,7 +135,8 @@ def _inspect(args) -> int:
                 print(f"model inspect: --ram {ram}: {iso}'s default.xbe lacks {' or '.join(lacks)}, "
                       f"so the {got} MiB lines", file=sys.stderr)
                 ram = got
-            report = model_inspect.inspect(characters, body, fx_xbr=fx, config_xbr=config, budget=budget, ram=ram)
+            report = model_inspect.inspect(characters, body, fx_xbr=fx, config_xbr=config, budget=budget, ram=ram,
+                                           placed=lambda: model_inspect.placed_species(image.vanilla(iso)))
         moved = None
         if args.characters and gltf.vanilla_characters(vanilla := image.read(iso, "gamedata/characters.xbr")[0]):
             moved = joints_moved(vanilla, characters, body)

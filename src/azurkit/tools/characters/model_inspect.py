@@ -388,6 +388,34 @@ def placed_species(iso) -> frozenset[str]:
     return frozenset(out)
 
 
+def unplaced(config_xbr: bytes, body: str, placed: frozenset[str]) -> bool:
+    """Whether no level places a critter wearing ``body`` (AZ-761): no
+    species ``config_xbr`` dresses in it (:func:`~azurkit.tools.characters.lods.wearers`)
+    is among ``placed`` (:func:`placed_species`), so the player's copy of
+    it (W38's ``v/skin``) loads without it: the build's rule
+    (``_player_character.copy_alone``) and :func:`served_alone`'s."""
+    return not {w.species.casefold() for w in lods.wearers(config_xbr, body)} & placed
+
+
+def served_alone(characters_xbr: bytes, config_xbr: bytes | None, body: str, placed) -> bool:
+    """Whether the game loads the player's copy of ``body`` without the
+    body (Step 4.88b): ``characters_xbr`` holds the copy
+    (``characters/<body>/v/skin``, which a build writes for a recolour) and
+    :func:`unplaced` holds, ``placed`` (a callable giving
+    :func:`placed_species` of the image's release, called only then: it
+    reads every level) being what the build reads.  Exactly then a build
+    counts the body's own runs with ``body_entry`` false (:func:`own_runs`),
+    so :func:`inspect` does too.  False with no ``config_xbr`` or
+    ``placed``."""
+    from azurkit.tools.characters.paint import SKIN
+
+    if config_xbr is None or placed is None:
+        return False
+    copy = f"characters/{body}/{SKIN}".casefold()
+    return (any(n.casefold() == copy for n in named_resources(characters_xbr).values())
+            and unplaced(config_xbr, body, placed()))
+
+
 def own_words(own: dict) -> str:
     """``own``'s size and its largest parts, in MiB."""
     parts = ", ".join(f"{tag} {n / MiB:.2f}" for tag, n in list(own["by_tag"].items())[:4])
@@ -427,7 +455,7 @@ def _relocations(data: bytes) -> list[int]:
 
 
 def inspect(characters_xbr: bytes, body: str, *, fx_xbr: bytes | None = None, config_xbr: bytes | None = None,
-            bake: int = 0, budget: int | None = None, ram: int = DEFAULT_RAM) -> dict:
+            bake: int = 0, budget: int | None = None, ram: int = DEFAULT_RAM, placed=None) -> dict:
     """The report (module docstring) as a JSON-able dict; with
     ``fx_xbr``, the own runs count the variant sounds there, with
     ``config_xbr`` it names the species that wear the body (an NPC's body
@@ -441,7 +469,11 @@ def inspect(characters_xbr: bytes, body: str, *, fx_xbr: bytes | None = None, co
     since D588, :data:`DEFAULT_RAM`; 256: one with :data:`UPPER256_PACK`
     too, Step 2.162l; the row names it; 128 and 256 add the largest run's
     row, :data:`RUN`).
-    ``baked``: the file holds a player build's baked clips for the body."""
+    ``baked``: the file holds a player build's baked clips for the body.
+    ``placed`` (Step 4.88b; :func:`served_alone`'s): where the game loads
+    the player's copy of the body alone, the own runs leave out what only
+    the body's own entry reaches, as the build counts them, and
+    ``left_out`` holds it (``bytes``, ``by_tag``, ``copy``)."""
     budget = default_budget() if budget is None else budget
     toc = parse_toc(characters_xbr)
     out: dict = {"body": body, "file_bytes": len(characters_xbr), "toc_entries": len(toc), "problems": [],
@@ -452,6 +484,13 @@ def inspect(characters_xbr: bytes, body: str, *, fx_xbr: bytes | None = None, co
     except ValueError as exc:
         out["problems"].append(str(exc))
         return out
+    if served_alone(characters_xbr, config_xbr, asset.name, placed):   # the build's measure (AZ-761)
+        from azurkit.tools.characters.paint import SKIN
+
+        full, own = own, own_runs(characters_xbr, body, fx_xbr, body_entry=False)
+        out["left_out"] = {"bytes": full["bytes"] - own["bytes"], "copy": f"{asset.name}/{SKIN}", "by_tag": dict(
+            sorted(((t, n - own["by_tag"].get(t, 0)) for t, n in full["by_tag"].items() if n > own["by_tag"].get(t, 0)),
+                   key=lambda kv: (-kv[1], kv[0])))}
     out["own_runs"], out["bake"] = own, bake
     baked = f"characters/{asset.name}/{BAKED_DIR}".casefold()
     out["baked"] = any(n.casefold().startswith(baked) for n in named_resources(characters_xbr).values())
@@ -611,6 +650,10 @@ def lines(report: dict) -> list[str]:
                    f"rate with {EDGES_256[0]:.2f} MiB, played with {EDGES_256[1]:.2f} (34-36 % under vanilla's frame "
                    f"rate at w1 in real time) and never finished loading with {EDGES_256[2]:.2f} (its mesh run past "
                    "the heap's largest span; measured at 42 MiB, in xemu)")
+        if left := report.get("left_out"):
+            out.append(f"own runs leave out {own_words(left)} that only the body's own entry reaches: no level places "
+                       f"a critter wearing {report['body']}, so the game loads the player's copy ({left['copy']}) "
+                       "without it, and a build counts its runs so")
         largest = report["own_runs"]["largest"]
         if ram == 256 and game and (game["value"] > (mid := lines_for(budget, 128)[0])
                                     or largest > run_line_for(budget)):
@@ -691,4 +734,4 @@ __all__ = ["BAKE_MAX", "BUDGET", "DEFAULT_RAM", "EDGES", "EDGES_128", "EDGES_256
            "RUN_ERROR_128",
            "RUN_ERROR_256", "UPPER256_PACK", "UPPER_PACKS", "VANILLA_MAX", "budget_of", "default_budget", "inspect",
            "lines", "lines_for", "lines_ram", "lod_line", "lod_runs", "own_runs", "own_words", "placed_species",
-           "run_line_for", "upper_of"]
+           "run_line_for", "served_alone", "unplaced", "upper_of"]

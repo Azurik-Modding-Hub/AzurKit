@@ -11609,14 +11609,14 @@ def copy_alone(game, body: str) -> bool:
     loads: booblord's town_female_2 (D361; in xemu booblord_high_human's
     and booblord_human's upper heap held booblord_high's and booblord's
     runs to the byte, Step 2.166d's N1).  False where ``game`` reads no
-    image."""
-    from azurkit.tools.characters.lods import wearers
-    from azurkit.tools.characters.model_inspect import placed_species
+    image.  ``model inspect`` reads a built file by the same rule
+    (:func:`~azurkit.tools.characters.model_inspect.served_alone`)."""
+    from azurkit.tools.characters.model_inspect import placed_species, unplaced
 
     iso = getattr(game, "root", None)
     if iso is None:
         return False
-    return not {w.species.casefold() for w in wearers(game.stored("config.xbr"), body)} & placed_species(iso)
+    return unplaced(game.stored("config.xbr"), body, placed_species(iso))
 
 
 def _load_budget(game, body: str, who: str, sounds: bool, ram: int | None, shadow: int = 0, screen: int = 0,

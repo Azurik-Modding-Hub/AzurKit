@@ -5,7 +5,7 @@ resolver, identity gate and output guard as its ``model`` verbs used them.
 (``core.gate.find``: USA's, else Europe's). :func:`stamp` checks it as a
 build's input, every file a build reads its release's (D27, ``gate.verify``
 through the sdk's kept check). :func:`read` reads any image's files, a
-build's too. :func:`swap` gives the swap's modules (``tools.characters``)
+build's too, and :func:`vanilla` the vanilla image a build of one read. :func:`swap` gives the swap's modules (``tools.characters``)
 what they read of the packs and of a release's vanilla ``default.xbe``
 outside a build. :func:`output` refuses a folder a verb may not write."""
 
@@ -46,6 +46,27 @@ def read(path: Path, *names: str) -> list[bytes]:
     any image's."""
     with iso.Reader(path) as r:
         return [r.read(name) for name in names]
+
+
+def vanilla(path: Path):
+    """The vanilla image a build of the image at ``path`` read, as the swap
+    reads one (``ports.Vanilla``: each file checked, D27): ``path`` where its
+    ``default.xbe`` is its release's own, else (a built image) its release's
+    image AzurKit finds, whose levels place what the build's did (Step
+    4.88b: ``model_inspect.placed_species``); ``ValueError`` when that
+    isn't found."""
+    import hashlib
+
+    from azurkit.core import facts
+    from azurkit.tools.characters import ports
+
+    xbe = read(path, "default.xbe")[0]
+    release = ports.xbe_layout(xbe).facts.release
+    if hashlib.sha256(xbe).hexdigest() == facts.of(release).sha256:
+        return ports.Vanilla(release, path)
+    if (found := gate.find(release)) is None:
+        raise ValueError(f"a built image is read against its release's vanilla one: {gate.missing(release)}")
+    return ports.Vanilla(release, found)
 
 
 @contextlib.contextmanager

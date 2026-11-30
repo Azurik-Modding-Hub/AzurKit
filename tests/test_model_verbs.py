@@ -205,6 +205,43 @@ def test_model_inspect_counts_a_body_and_names_what_passes_its_budgets(usa_iso, 
     assert any("group 1" in p and "push buffer" in p for p in report["problems"])
 
 
+def test_model_inspect_counts_a_recoloured_body_the_players_copy_serves_alone_as_its_build_does(usa_iso, tmp_path,
+                                                                                                capsys, monkeypatch):
+    """Step 4.88b (D1368): a recolour of town_child_1, whose body no level
+    places a critter wearing, is served by the player's copy (``v/skin``)
+    alone, so its build counts its own runs without what only the body's
+    own entry reaches (AZ-761); ``model inspect`` on the built file counts
+    the same and says what it left out and why (``--json``: ``left_out``).
+    The vanilla file holds no copy, so nothing is left out there."""
+    from azurkit.tools.characters._player_variants import load_variants
+
+    body = "townspeople/child_1"
+    variant = load_variants(json.dumps({"tinted": {"base": "town_child_1", "colours": [
+        {"ops": [{"op": "hsv", "hue": 120}]}]}}), "test")["tinted"]
+    with monkeypatch.context() as m:
+        m.setattr(model_inspect, "lines_for", lambda budget, tier=64: (1 << 40, 0))   # the build prints its line
+        dressed = dressing.dress(variant, usa_iso)
+    built = bytes(dressed.game["characters.xbr"])
+    line, = [s for s in dressed.log if s.startswith("  Player model budget: ")]
+    (path := tmp_path / "characters.xbr").write_bytes(built)
+    given = ("inspect", "town_child_1", "--characters", str(path), "--iso", str(usa_iso))
+    code, said, _ = _run(capsys, *given, "--json")
+    doc = json.loads(said)
+    assert code == 0 and doc["own_runs"] == model_inspect.own_runs(built, body, body_entry=False)
+    assert line.startswith(f"  Player model budget: its own load runs {doc['own_runs']['bytes'] / model_inspect.MiB:.2f} "
+                           "MiB")
+    assert doc["left_out"] == {"bytes": 229376, "copy": f"{body}/v/skin", "by_tag": {
+        "bmsh": 167936, "body": 28672, "surf": 24576, "gshd": 4096, "sprv": 4096}}
+    assert doc["left_out"]["bytes"] == model_inspect.own_runs(built, body)["bytes"] - doc["own_runs"]["bytes"]
+    code, said, _ = _run(capsys, *given)
+    assert code == 0 and ("own runs leave out 0.22 MiB (bmsh 0.16, body 0.03, surf 0.02, gshd 0.00) that only the "
+                          f"body's own entry reaches: no level places a critter wearing {body}, so the game loads "
+                          f"the player's copy ({body}/v/skin) without it, and a build counts its runs so") in said
+    data, config = image.read(usa_iso, "gamedata/characters.xbr", "gamedata/config.xbr")
+    with image.swap():
+        assert "left_out" not in model_inspect.inspect(data, body, config_xbr=config, placed=frozenset)
+
+
 def _probe() -> dict:
     """G3's probe variant's recipe (``probes.json``'s recipe file): booblord
     v3's mesh with a finer bust and a tail, her arms and her jiggle."""
