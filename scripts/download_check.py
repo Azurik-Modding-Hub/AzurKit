@@ -1,13 +1,17 @@
 """The Windows app as a player gets it from a browser (AZ-860, D1361): its zip marked with Windows' mark of the web
 (a ``Zone.Identifier`` stream, ZoneId 3), extracted into a fresh folder and every file it held marked, as Explorer's
 Extract All leaves it, then ``AzurKit.exe`` in its smoke mode (``azurkit.app.dotnet.SMOKE``: the clearing, .NET's
-load and one JSON line; no window, message or server), three times, each on a fresh marked copy (:data:`RUNS`):
+load and one JSON line; no window, message or server), four times, each on a fresh marked copy (:data:`RUNS`):
 
-1. as shipped: .NET loads, the clearing having taken the mark off its assemblies;
-2. the clearing off (``dotnet.NO_UNBLOCK``), ``AzurKit.exe.config`` kept: .NET loads, by the config alone;
-3. the clearing off and the config gone: .NET is refused, and the app says so in plain words with ``dotnet.FAILED``,
-   never a traceback. The control: it shows this computer refuses a marked assembly as the player's did, so the
-   check never passes without testing anything.
+1. as shipped: .NET loads and the mark is off its assemblies after. What a player gets.
+2. the clearing alone (``AzurKit.exe.config`` and its mark removed): .NET loads, and the mark is off its assemblies.
+   The clearing runs before the first load of .NET and is enough without the config (run 1 would pass on the config
+   alone even had the clearing come after the load).
+3. the config alone (the clearing off, ``dotnet.NO_UNBLOCK``): .NET loads with every mark kept. The config is enough
+   where the clearing can't take a mark off (a read-only or protected install).
+4. neither, the control (the clearing off and the config removed): .NET is refused, and the app says so in plain
+   words with ``dotnet.FAILED``, never a traceback. It shows this computer refuses a marked assembly as the player's
+   did, so runs 2 and 3 test something and the check never passes without testing anything.
 
     uv run --locked python scripts/download_check.py APP_OR_ZIP [--timeout S]
 
@@ -20,6 +24,7 @@ APP_OR_ZIP is the frozen app's folder (``freeze.py``'s ``DIST/AzurKit``), zipped
 from __future__ import annotations
 
 import argparse
+import contextlib
 import dataclasses
 import json
 import os
@@ -52,6 +57,7 @@ class Run:
 
 
 RUNS = (Run("as shipped", True, True, "loaded", 0),
+        Run("the clearing alone", True, False, "loaded", 0),
         Run("the config alone", False, True, "loaded", 0),
         Run("neither, the control", False, False, "failed", dotnet.FAILED))
 
@@ -96,10 +102,14 @@ def downloaded(archive: Path, into: Path) -> Path:
 
 
 def smoked(app: Path, run: Run, timeout: float, runner: Callable[..., subprocess.CompletedProcess]) -> Result:
-    """``run`` on ``app``, a marked copy: its config removed unless it keeps it, ``AzurKit.exe`` in the smoke mode
-    (the clearing off unless it clears), then its line and its assemblies' marks held to what ``run`` wants."""
-    if not run.config:
-        (app / f"{NAME}.exe.config").unlink(missing_ok=True)
+    """``run`` on ``app``, a marked copy: its config removed with its mark unless it keeps it, ``AzurKit.exe`` in the
+    smoke mode (the clearing off unless it clears), then its line and its assemblies' marks held to what ``run``
+    wants."""
+    if not run.config:   # its mark first: off Windows the tests' marks are files of the stream's name
+        config = app / f"{NAME}.exe.config"
+        for path in (f"{config}{dotnet.ZONE}", str(config)):
+            with contextlib.suppress(FileNotFoundError):
+                os.remove(path)
     env = {key: value for key, value in os.environ.items() if key != dotnet.NO_UNBLOCK} | {dotnet.SMOKE: "1"}
     if not run.unblock:
         env[dotnet.NO_UNBLOCK] = "1"

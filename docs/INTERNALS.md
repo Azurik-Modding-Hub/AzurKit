@@ -2356,20 +2356,23 @@ are the Characters section's.
   the default domain pythonnet loads in; it parses the file back, as
   Windows won't start a program whose config is malformed), and the frozen
   Windows app (`azurkit.app.dotnet`), before anything loads .NET or
-  pywebview's platform, clears the mark from every file of its folder once
-  any of its seven .NET assemblies carries it (errors ignored: a read-only
-  or protected install keeps the config), then loads `netfx` and
+  pywebview's platform, clears the mark from its own files (`_internal`,
+  `AzurKit.exe` and its config, never another file beside them) once any
+  of its seven .NET assemblies carries it (errors ignored: a read-only or
+  protected install keeps the config), then loads `netfx` and
   `webview.platforms.winforms` itself in one `try`, so a refusal never
   reaches pywebview's catches or its dead coreclr retry. Refused, it logs
   the traceback, opens the page in the browser and shows `MessageBoxW`
   saying what to do by what it finds (the mark left: unblock the zip; else
-  repair .NET), whose OK quits the app (no console to quit from); never in
+  repair .NET), topmost, as the browser may come up over it, whose OK
+  quits the app (no console to quit from); never in
   the tests' mode or `AZURKIT_WINDOW_SMOKE`, the smoke mode CI's
   `scripts/download_check.py` runs (one JSON line, no window, box or
   server): a download-marked copy of the zip as shipped must load, with
-  `AZURKIT_NO_UNBLOCK` the config alone must load, and with neither it must
-  be refused in plain words, the control that shows the runner reproduces
-  the refusal.
+  the config removed the clearing alone must load (so it runs before the
+  load), with `AZURKIT_NO_UNBLOCK` the config alone must load, and with
+  neither it must be refused in plain words, the control that shows the
+  runner reproduces the refusal.
 - **The icon** (D891, D892) is original art that code draws, no game pixel
   (D886, D890): in `assets/icon/`, `mark.py` draws the mark (`AzurKit.svg`)
   and `tile.py` sets it on the Mac app's azure tile; `render.py` writes

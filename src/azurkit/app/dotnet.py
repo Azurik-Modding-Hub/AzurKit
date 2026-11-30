@@ -9,9 +9,10 @@ never helps, as pythonnet keeps the runtime that failed: the app stopped with a 
 
 - ``scripts/freeze.py`` writes ``AzurKit.exe.config`` beside the program, which allows those loads
   (``loadFromRemoteSources``) in the process's default domain, the one pythonnet loads in;
-- before anything loads .NET, the frozen Windows app clears the mark from its own files (:func:`unblock`): from every
-  file of its folder once one of its .NET assemblies (:data:`DOTNET`) carries it, ignoring a file it can't clear (a
-  read-only or protected install, where the config still answers);
+- before anything loads .NET, the frozen Windows app clears the mark from its own files (:func:`unblock`: its
+  ``_internal`` folder and :data:`TOP`, never another file beside them) once one of its .NET assemblies
+  (:data:`DOTNET`) carries it, ignoring a file it can't clear (a read-only or protected install, where the config
+  still answers);
 - then it loads .NET and pywebview's Windows platform itself (:func:`preload`), so a refusal is caught here, once,
   never inside pywebview: :func:`advice` says in plain words what to do, by what it finds, and the app opens in the
   browser, held open by the message until its OK quits it (``azurkit.app._window``).
@@ -36,6 +37,8 @@ ZONE = ":Zone.Identifier"
 DOTNET = ("pythonnet/runtime/Python.Runtime.dll", "clr_loader/ffi/dlls/*/ClrLoader.dll", "webview/lib/*.dll")
 """The .NET assemblies the window loads, in the app's ``_internal`` folder (``sys._MEIPASS``): pythonnet's runtime,
 clr_loader's two loaders, and pywebview's WebView2 and WebBrowser interop assemblies, seven in all."""
+TOP = ("AzurKit.exe", "AzurKit.exe.config")
+"""The app's own files beside its ``_internal`` folder: the program and its config (``scripts/freeze.py``'s)."""
 SMOKE = "AZURKIT_WINDOW_SMOKE"
 """Set: the app clears the mark and loads .NET as its window would, prints :func:`smoke`'s line and exits (CI's;
 before the tests' no-window mode, as it opens nothing)."""
@@ -53,8 +56,9 @@ REPAIR = ("Install or repair .NET Framework 4.8 from Microsoft's website. If Win
 BROWSER = ("AzurKit is open in your browser instead. Keep this message open while you use it there; click OK to "
            "quit AzurKit.")
 LOG = "app.log"   # azurkit.__main__.LOG, in the build logs' folder: the windowed app's stdout and stderr
-BOX = 0x30 | 0x10000
-"""The message's style: MB_ICONWARNING, MB_SETFOREGROUND (it comes to the front as it opens; OK its one button)."""
+BOX = 0x30 | 0x10000 | 0x40000
+"""The message's style: MB_ICONWARNING, MB_SETFOREGROUND (it comes to the front as it opens) and MB_TOPMOST (it
+stays above the browser the app opens just before it, which may come to the front after it); OK its one button."""
 
 
 def bundle() -> tuple[Path, Path] | None:
@@ -81,20 +85,21 @@ def marked(path: Path | str) -> bool:
 
 
 def unblock(folder: Path, root: Path, remove: Callable[[str], None] = os.remove) -> int:
-    """Clear the mark of the web from every file under ``folder`` (the app's), once one of ``root``'s
-    :data:`DOTNET` assemblies carries it (pywebview's alone too: a player who unblocked pythonnet's by hand), and
-    from nothing elsewhere; a file whose mark won't go (a read-only or protected install) or that has none is left
-    as it is. How many it cleared."""
+    """Clear the mark of the web from the app's own files, every file under ``root`` (its ``_internal`` folder) and
+    :data:`TOP` in ``folder`` (the program's), once one of ``root``'s :data:`DOTNET` assemblies carries it
+    (pywebview's alone too: a player who unblocked pythonnet's by hand); never from another file of ``folder``, where
+    a player may have put the app's files straight in Downloads or on the Desktop. A file whose mark won't go (a
+    read-only or protected install) or that has none is left as it is. How many it cleared."""
     if not any(map(marked, dlls(root))):
         return 0
     cleared = 0
-    for top, _folders, files in os.walk(folder):
-        for name in files:
-            try:
-                remove(os.path.join(top, name) + ZONE)
-            except OSError:   # none there (FileNotFoundError), or one that won't go
-                continue
-            cleared += 1
+    for path in (*(os.path.join(folder, name) for name in TOP),
+                 *(os.path.join(top, name) for top, _folders, files in os.walk(root) for name in files)):
+        try:
+            remove(path + ZONE)
+        except OSError:   # none there (FileNotFoundError), or one that won't go
+            continue
+        cleared += 1
     return cleared
 
 
