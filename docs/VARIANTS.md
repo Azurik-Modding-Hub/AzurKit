@@ -72,7 +72,8 @@ attack column.
   the ring that plays shields and beams (`false` turns it off). They are expert fields: copy Beamlord's.
 
 **Shape:** `mesh` sculpts the body (`ops`: `scale`, `push`, `taper`, `tuck` …) or takes an edited glTF of it
-(`{"gltf": {"file": "body.glb", "sha256": "…"}}`); `shapes` names sliders over its ops
+(`{"gltf": {"file": "body.glb", "sha256": "…"}}`), and its `joints` move the body's joints (a shorter or longer
+body), its own clips re-fitted on them; `shapes` names sliders over its ops
 (`{"hips": {"title": "Hips", "ops": ["pelvis"], "value": 1.2}}`); `jiggle` frees bones and hangs springs on them;
 `places` (New from this writes it) hangs them where another body's build does.
 
@@ -123,6 +124,7 @@ then. Lengths are model units (about a metre), in the body's frame: x right, y f
   "sfx": {"<sound>": {"generator": "whoosh", "length": 0.4, "swells": 4, "seed": 1, "takes": 3,
                       "columns": ["<attacks_anims column>"]}},
   "mesh": {"gltf": {"file": "<edit.glb beside the recipe>", "sha256": "<64 hex>"},
+           "joints": {"<bone>": [0.0, 0.05, 0.9]},
            "keep": ["<bone>"],
            "ops": [{"op": "scale", "bone": "<bone>", "offset": [0, 0, 0], "radius": [0.1, 0.1, 0.1],
                     "factors": [1.5, 1.5, 1.5], "mirror": true, "only": ["<bone>"], "profile": "smooth"},
@@ -241,8 +243,9 @@ then. Lengths are model units (about a metre), in the body's frame: x right, y f
 ### Shape
 
 - `mesh`: `gltf` {`file`, `sha256`; `import` `positions` (the default), `topology` or `weights`} (an edited copy of
-  `model export`'s file, yours only: a built-in takes none), `keep` (bones no op moves), `ops` and `drop`. At least
-  one of `gltf`, `ops` or `drop`. The glTF's positions come first, then the ops. Each op is centred on its `bone`'s
+  `model export`'s file, yours only: a built-in takes none), `keep` (bones no op moves), `ops`, `drop` and `joints`
+  (below). At least one of `gltf`, `ops`, `drop` or `joints`. The joints move first, then the glTF's positions come,
+  then the ops. Each op is centred on its `bone`'s
   rest origin plus `offset`, and most take `mirror` (both sides), `only` (bones), `groups` (mesh groups) and `name`
   (what `shapes` and `jiggle` refer to). The ops and the keys each needs:
   - `scale` (`bone`, `radius`, `factors`; `profile`, `late`): scales inside an ellipsoid, full at its centre,
@@ -271,6 +274,19 @@ then. Lengths are model units (about a metre), in the body's frame: x right, y f
     ponytail), of at most 256 sides, 512 rings, (sides + 1) x rings 32,768 points and as many segments as rings;
   - `cut` (`bone`, `normal`, `radius`, `groups`; `under`, `press`, `trim`, `uv`, `snap`, `corner`): the mesh cut
     across a plane.
+- `mesh.joints`: `{"<bone>": [x, y, z]}`, where each bone it lists sits at rest (its bind origin, in the body's
+  frame), moved there without turning before the ops, so each op centres on the moved joints; a bone it doesn't
+  list keeps its offset from its parent. Refused by name: a table that isn't bones to three finite numbers, an empty
+  one, `joints` beside `places`, on Garret's own body, a bone the body lacks, or one whose parent's bind
+  carries a scale. A `gltf` file is checked against the moved joints within 1e-3, and a joint it turned is refused
+  (move bones, don't turn them): `python -m devkit models model check` prints the `joints` row a file whose bones you
+  moved asks. The body's own clips are re-fitted on the moved joints: each rotation key as it was, each moved bone's
+  place keys moved with its rest, and the root's height keys scaled about its rest by the hip ratio (the moved
+  thighs' height over the old), as Garret's clips baked onto a shorter body already are. Where a level places a
+  creature wearing the body, the player plays re-fitted copies and the creatures keep theirs. A `gltf` clip (a
+  `.glb`) made on the vanilla joints is re-rested onto the moved ones as it is read (`python -m devkit models
+  clip-rest` writes it so once), and one made on the moved joints is read as it is. A recipe `from` another keeps
+  that one's joints.
 - `shapes`: `{name: {"title", "ops"; "below", "value", "turns"}}`, a slider each, sizing the `round` and `scale`
   ops it names (an op by one shape; `below` ops only under 1) by `value` (above 0, 1 by default); `turns`
   `[{"bone", "axis", "deg"}]` turn a bone `deg` times (value - 1) above 1. A build's character sizes them too:

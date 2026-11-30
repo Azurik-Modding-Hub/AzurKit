@@ -1294,6 +1294,33 @@ are the Characters section's.
       works them out, first where no host's `pool.LATER` runs them in a
       child, so the preparation `mesh_edit` keeps is its own plan's, the
       one its rig asks again.
+- **Moved joints** (Step 4.88a, D1364): a recipe's `mesh.joints` ({bone:
+  bind origin}) moves the body's joints without turning them
+  (`skeleton.move_joints`: parents first, each listed bone's rest
+  translation in its parent's bind frame, every inverse bind whose origin
+  moves rewritten with its rotation kept; a bone it doesn't list keeps its
+  offset from its parent). The joint orients, the rest rotations and the
+  scales stay, so each rotation key means the same on the moved joints, and
+  a translation key keeps its motion about its rest when it moves with it.
+  W24 moves them before the ops (an import's skin is checked against them
+  at 1e-3) and writes the records whole; in the same part it re-fits the
+  body's own clips in place (`clip_refit.refit_own`: each moved bone's place
+  keys by its rest's move, the root's height keys about its rest by the hip
+  ratio, the moved thighs' bind height over vanilla's, their tangents with
+  them), each checked (D35: world rotations and posed origins within 1e-5 of
+  the rule at its keys and the export's samples, every other track byte for
+  byte), so every reader after W24 (B's bake, which reads the moved records
+  and scales garret4's root by the same ratio, W7's stride, the gait and
+  move checks, the copies later stages take) plays them on the moved
+  joints. Where a level places a creature wearing the body (P2), the
+  re-fitted clips become the player's copies `j/<clip>`, which X11's table
+  and W3's strings name, and the body's own entries go back to vanilla's
+  bytes for its creatures. A recipe's glTF clip on vanilla's joints (a
+  `.glb`) is re-rested in memory as it is read (`clip_refit.on_rests`, the
+  rule devkit's `clip-rest` writes into a file), one on the moved joints
+  read as it is. The table lives in `mesh`, so the recipe's sha and W24's
+  part key hold it and `from` keeps the parent's; it is refused beside
+  `places` and on garret4's own body.
 - **What a swap writes with** (Step 4.3a1): `core/xbr/append.py`
   (`append_resources`: new resources on pages after the last payload, their
   named rows, names and relocation rows; `rewrite_payloads`: a payload

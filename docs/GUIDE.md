@@ -191,6 +191,8 @@ In the page's Characters tab, or from the command line (`azurkit build --charact
   defaults comes with her download, so their first Build is quicker.
 - **Effects of its own:** a recipe can give its attacks a fireball, ice shard, arrow, bubble, dome, barrier, stream,
   bolts or laser, made from the game's own effects.
+- **Moved joints:** a recipe can move its body's joints (`mesh.joints`), for a shorter or longer body; its own moves
+  are fitted to them, and the creatures a level places in that body keep theirs.
 - **Works with every pack and the randomizer:** a seed can wear a character, made at the movement difficulty the
   body's walk and roll play like, and the verdict says what the body changes (its height, its attacks).
 - **In links and recipes:** a share link and a build's recipe carry the character, by name and numbers; a variant
