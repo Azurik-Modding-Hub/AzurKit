@@ -288,6 +288,9 @@ In the page's Tools tab, in the browser and the app alike, or from the command l
 - **No console window on Windows:** the app opens its window alone; what it would print goes to `app.log` in its
   log folder, which the Tools tab opens, and its commands print in the terminal you run them from (to wait for one
   and get its exit code, run it with `start /wait` in cmd or `Start-Process -Wait -PassThru` in PowerShell).
+- **Downloaded on Windows:** the app clears Windows' download block from its own files when it starts. If Windows
+  still won't load .NET for its window, a message says what to do, and AzurKit opens in your browser instead until
+  you click its OK.
 - **Apps:** for Apple Silicon Macs, Windows and Linux ([Download and check it](#download-and-check-it), below).
 - **Intel Macs:** use AzurKit in your browser, or AzurKit 1.3.0's app from Releases
   (`AzurKit-1.3.0-macos-x86_64.zip`), the last one built for them.
@@ -340,7 +343,9 @@ A build never writes over its game image, nor beside a vanilla image named `usa.
   `-windows-x86_64.zip` and `-linux-x86_64.tar.gz`, the wheel and sdist, and `SHA256SUMS`.
 - **The command line alone:** install it from PyPI ([The command line](#the-command-line)).
 - **Opening it the first time:** the apps are unsigned. On a Mac, open it, then choose Open Anyway in System Settings ›
-  Privacy & Security; never turn Gatekeeper off. On Windows, choose More info › Run anyway.
+  Privacy & Security; never turn Gatekeeper off. On Windows, choose More info › Run anyway; the app clears Windows'
+  download block from its own files, and if Windows still blocks .NET, a message says what to do and AzurKit opens
+  in your browser.
 - **Checking it:** GitHub signed a record of the run that built each file, so this says it came from this repository's
   own release job ([GitHub CLI](https://cli.github.com)):
 

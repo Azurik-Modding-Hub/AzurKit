@@ -13,6 +13,7 @@ from __future__ import annotations
 import base64
 import collections
 import contextlib
+import ctypes
 import dataclasses
 import faulthandler
 import hashlib
@@ -37,6 +38,7 @@ import sys
 import textwrap
 import threading
 import time
+import traceback
 import types
 import urllib.error
 import urllib.parse
@@ -51,7 +53,7 @@ import pytest
 import azurkit
 from azurkit import __main__ as _entry  # the frozen app's entry (fullsuite picks this file for it)
 from azurkit import _stacks, app, cli, sdk
-from azurkit.app import engine
+from azurkit.app import dotnet, engine
 from azurkit.core import gate, iso, native, progress
 from azurkit.core.progress import record as progress_record
 from azurkit.edits import manifest as edits
@@ -61,7 +63,7 @@ from azurkit.tools.characters import pool
 from azurkit.tools.randomizer import tracking
 from azurkit.tools.randomizer.planner import fill as planner_fill
 from azurkit.tools.randomizer.planner import loader
-from scripts import freeze, record_goldens
+from scripts import download_check, freeze, record_goldens
 from devkit.xemu import queue
 from tests import _g1, _page, _perf, _speed
 from tests._xiso import fill, image
@@ -69,7 +71,7 @@ from tests.test_randomizer import BROWSED, TRACKER, _profile, shows_gems, tracke
 
 ROOT = Path(__file__).resolve().parent.parent
 NEVER = ("unicorn", "capstone", "zig", "cryptography", "tkinter", "_tkinter", "_gdbm", "_dbm")
-OURS = {"azurkit", "__main__", "web", freeze.ICON.name}
+OURS = {"azurkit", "__main__", "web", freeze.ICON.name, f"{freeze.NAME}.exe.config"}
 # The bootloader is under PyInstaller's Bootloader Exception; the loader and runtime hooks it bundles are Apache-2.0.
 PYINSTALLER_RUNTIME = ("pyimod", "pyiboot", "pyi_rth_", "_pyi_rth_utils")
 # The libraries beside the app with no distribution's name, by how their lowercased names start (a wheel's carry a hash),
@@ -138,6 +140,8 @@ def _owners(app_path: Path) -> dict[str, str]:
     with zipfile.ZipFile(next(f / "base_library.zip" for f in folders if (f / "base_library.zip").exists())) as zf:
         names |= {name.split("/")[0].removesuffix(".pyc") for name in zf.namelist()}
     names |= {path.name for folder in folders for path in folder.iterdir()} - {"base_library.zip"}
+    if app_path.suffix != ".app":   # the onedir's top: its program, its _internal and, on Windows, its .exe.config
+        names |= {path.name for path in app_path.iterdir()} - {freeze.executable(app_path).name, *(f.name for f in folders)}
     dists = importlib.metadata.packages_distributions()
     owners = {}
     for name in names:
@@ -631,6 +635,203 @@ def test_the_windows_app_opens_no_console_and_what_it_prints_reaches_its_termina
     assert exited.value.code == 1 and given is not None
     given.close()
     assert log.read_text(encoding="utf-8").endswith(f"no window while {app.NO_WINDOW} is set (the tests' mode)\n")
+
+
+DOTNET_DLLS = ("pythonnet/runtime/Python.Runtime.dll", "clr_loader/ffi/dlls/amd64/ClrLoader.dll",
+               "clr_loader/ffi/dlls/x86/ClrLoader.dll", "webview/lib/Microsoft.Web.WebView2.Core.dll",
+               "webview/lib/Microsoft.Web.WebView2.WinForms.dll", "webview/lib/WebBrowserInterop.x64.dll",
+               "webview/lib/WebBrowserInterop.x86.dll")
+"""The Windows app's seven .NET assemblies, in its ``_internal`` folder (``dotnet.DOTNET``'s, as 1.5.1's zip holds)."""
+
+
+def _windows_app(folder: Path) -> Path:
+    """A stand-in for the frozen Windows app in ``folder``: its program, its config (``freeze.configure``'s), Python's
+    library, its base library and :data:`DOTNET_DLLS`, a few bytes each (nothing runs them); its ``_internal``."""
+    for rel in ("AzurKit.exe", "_internal/python314.dll", "_internal/base_library.zip",
+                *(f"_internal/{dll}" for dll in DOTNET_DLLS)):
+        (folder / rel).parent.mkdir(parents=True, exist_ok=True)
+        (folder / rel).write_bytes(b"MZ")
+    freeze.configure(folder, "win32")
+    return folder / "_internal"
+
+
+def _marks(folder: Path) -> list[str]:
+    """The files under ``folder`` that carry the mark of the web (off Windows the marks are files of the stream's
+    name, which this leaves out)."""
+    return sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*")
+                  if p.is_file() and not p.name.endswith(dotnet.ZONE) and dotnet.marked(p))
+
+
+EVERY = ("AzurKit.exe", "AzurKit.exe.config", "_internal/base_library.zip", "_internal/python314.dll",
+         *(f"_internal/{dll}" for dll in DOTNET_DLLS))
+
+
+@pytest.mark.parametrize(("marked", "refused", "cleared", "left"), [
+    pytest.param((), (), 0, [], id="nothing_marked_clears_nothing"),
+    pytest.param(("AzurKit.exe", "_internal/python314.dll"), (), 0, ["AzurKit.exe", "_internal/python314.dll"],
+                 id="marks_on_no_dotnet_assembly_walk_nothing"),
+    pytest.param(("AzurKit.exe", "_internal/webview/lib/Microsoft.Web.WebView2.Core.dll"), (), 2, [],
+                 id="pywebviews_assembly_alone_marked_clears_every_file"),
+    pytest.param(EVERY, ("_internal/python314.dll",), len(EVERY) - 1, ["_internal/python314.dll"],
+                 id="a_mark_that_wont_go_stays_and_the_rest_are_cleared")])
+def test_the_windows_app_clears_the_download_block_from_its_own_files_once_a_dotnet_assembly_carries_it(
+        tmp_path, marked, refused, cleared, left):
+    """AZ-860 (D1361): a zip a browser downloads carries Windows' mark of the web, Extract All copies it onto each
+    file, and .NET Framework refuses a marked assembly, which stopped the Windows app before its window. Before
+    anything loads .NET, the frozen Windows app clears the mark (``dotnet.unblock``): from every file of its folder
+    once any of its seven .NET assemblies carries it (pywebview's alone too: a player who unblocked pythonnet's by
+    hand), never when none does, and a mark that won't go (a read-only or protected install) or a file with none is
+    passed over. Real marks on Windows' NTFS (CI's pure tier), files of the stream's name elsewhere."""
+    folder = tmp_path / "AzurKit"
+    root = _windows_app(folder)
+    for rel in marked:
+        download_check.mark(folder / rel)
+
+    def remove(path: str) -> None:
+        if Path(path.removesuffix(dotnet.ZONE)).relative_to(folder).as_posix() in refused:
+            raise PermissionError(13, "Access is denied", path)
+        os.remove(path)
+
+    assert (dotnet.unblock(folder, root, remove), _marks(folder)) == (cleared, left)
+
+
+@pytest.mark.parametrize(("marks", "env", "loads", "shown"), [
+    pytest.param(True, {}, False, ["browser", "box"], id="a_mark_left_says_unblock_the_zip_in_a_box"),
+    pytest.param(False, {}, False, ["browser", "box"], id="no_mark_says_repair_dotnet_in_a_box"),
+    pytest.param(True, {app.NO_WINDOW: "1"}, False, ["browser"], id="the_tests_mode_shows_no_box"),
+    pytest.param(True, {dotnet.SMOKE: "1"}, False, ["browser"], id="the_smoke_mode_shows_no_box"),
+    pytest.param(False, {}, True, ["window"], id="dotnet_loaded_opens_the_window")])
+def test_where_windows_refuses_dotnet_the_app_opens_in_the_browser_says_what_to_do_and_quits_on_ok(
+        tmp_path, monkeypatch, capsys, marks, env, loads, shown):
+    """AZ-860 (D1361): the frozen Windows app loads .NET and pywebview's Windows platform itself, after clearing
+    the mark (``dotnet.ready``), so a refusal (pythonnet's or a WebView2 assembly's) is caught there, never through
+    pywebview's catches as a traceback. Refused: the traceback goes to the log, the page opens in the browser, and
+    Windows' message box (``MessageBoxW``, titled AzurKit, a warning) says what to do by what it finds (the mark still
+    on an assembly: unblock the zip and extract it again; else repair .NET, or look in Windows Security's
+    Protection history), that AzurKit is in the browser until its OK, the log's path and the exception's first line;
+    then ``_window`` is done, so ``main`` closes the server and quits (no console to quit from on Windows). Never a
+    box in the tests' mode or the smoke mode (it would hold a runner): the text goes to the log. Loaded, the window
+    opens as before. Stand-ins for the frozen app, its load, the browser, user32 and pywebview: nothing opens (D839).
+    """
+    root = _windows_app(tmp_path / "AzurKit")
+    for path in dotnet.dlls(root) if marks else ():
+        download_check.mark(path)
+    refusal = RuntimeError(f"Failed to resolve Python.Runtime.Loader.Initialize from {root / DOTNET_DLLS[0]}\n(more)")
+    events = []
+
+    def preload() -> None:
+        if not loads:
+            raise refusal
+
+    class Closing:
+        def __iadd__(self, handler):
+            return self
+
+    webview, errors = types.ModuleType("webview"), types.ModuleType("webview.errors")
+    errors.WebViewException = type("WebViewException", (Exception,), {})
+    webview.errors = errors
+    webview.create_window = lambda **window: events.append("window") or types.SimpleNamespace(
+        events=types.SimpleNamespace(closing=Closing()))
+    webview.start = lambda **options: None
+    monkeypatch.setitem(sys.modules, "webview", webview)
+    monkeypatch.setitem(sys.modules, "webview.errors", errors)
+    monkeypatch.setattr(app, "_kept", dict)
+    monkeypatch.setattr(dotnet, "bundle", lambda: (tmp_path / "AzurKit", root))
+    monkeypatch.setattr(dotnet, "unblock", lambda folder, root: 0)   # a mark it couldn't clear stays
+    monkeypatch.setattr(dotnet, "preload", preload)
+    monkeypatch.setattr(app.webbrowser, "open", lambda url: events.append("browser" if url == server.url else url))
+    boxes, system = [], getattr(ctypes, "WinDLL", None)   # Windows' own for any other library (platformdirs' shell32)
+    monkeypatch.setattr(ctypes, "WinDLL", lambda name: system(name) if name != "user32" else types.SimpleNamespace(
+        MessageBoxW=lambda *shown: events.append("box") or boxes.append(shown)), raising=False)
+    monkeypatch.setattr(os, "environ", {k: v for k, v in os.environ.items() if k not in (app.NO_WINDOW, dotnet.SMOKE)}
+                        | env)
+    server = types.SimpleNamespace(url="http://127.0.0.1:1/?t=launch", closing=None, window=None)
+    said = "\n\n".join((dotnet.WHY, dotnet.MARKED if marks else dotnet.REPAIR, dotnet.BROWSER,
+                        f"The details are in {app.logs.folder() / _entry.LOG}:\n"
+                        f"RuntimeError: Failed to resolve Python.Runtime.Loader.Initialize from {root / DOTNET_DLLS[0]}"))
+    assert (app._window(server), events) == (True, shown)
+    assert boxes == ([(None, said, "AzurKit", 0x30 | 0x10000)] if "box" in shown else [])
+    logged = "" if loads else "".join(traceback.format_exception(refusal)) + ("" if "box" in shown else f"{said}\n")
+    assert capsys.readouterr() == ("AzurKit: Windows' download block cleared from 0 files\n", logged)
+
+
+def test_the_download_check_marks_a_zip_as_a_browser_and_extract_all_do_and_misses_where_the_config_or_control_fail(
+        tmp_path, monkeypatch, capsys):
+    """AZ-860 (D1361): ``scripts/download_check.py``, which CI's Windows legs run on the zip they just made and the
+    frozen app's test on its app, marks a copy of the zip and every file extracted from it as a download, reads a
+    mark back, and runs the app's smoke mode three times, each on a fresh copy: as shipped it must load .NET, the
+    clearing having taken the mark off its assemblies; with the clearing off and its config kept it must load (the
+    config alone); with neither it must be refused, saying so in plain words with ``dotnet.FAILED`` (the control:
+    the computer refuses a marked assembly, so the check never passes without testing anything). The smoke mode
+    is ``app.main``'s before the tests' no-window mode, and serves nothing. Here the program is ``app.main`` on a
+    stand-in app, its .NET as each computer's: one that refuses a marked assembly but with the config passes; one
+    whose config does nothing, or that refuses nothing, misses. ``freeze.configure`` writes the config for the
+    Windows kind alone and refuses one that doesn't parse (Windows wouldn't start the program)."""
+    app_folder = tmp_path / "dist" / "AzurKit"
+    _windows_app(app_folder)
+    assert ((app_folder / "AzurKit.exe.config").read_bytes(), freeze.configure(tmp_path, "darwin"),
+            freeze.configure(tmp_path, "linux")) == (freeze.CONFIG, None, None)
+    with monkeypatch.context() as m:
+        m.setattr(freeze, "CONFIG", freeze.CONFIG.removesuffix(b"</configuration>\n"))
+        with pytest.raises(SystemExit, match="not well-formed"):
+            freeze.configure(tmp_path, "win32")
+
+    def refused() -> None:
+        raise AssertionError("the smoke mode served")
+    computers = {"refuses_a_marked_assembly": lambda held, configured: held and not configured,
+                 "ignores_the_config": lambda held, configured: held, "refuses_none": lambda held, configured: False}
+    plain = "its message isn't the plain one for a download Windows blocked"
+    for computer, missed in (("refuses_a_marked_assembly", [[], [], []]),
+                             ("ignores_the_config", [[], ["wanted .NET loaded and exit 0"], []]),
+                             ("refuses_none", [[], [], ["wanted .NET failed and exit 3", plain]])):
+        def emulated(argv, *, env, cwd, timeout, **popen):   # AzurKit.exe in the smoke mode, .NET as the computer's
+            folder = Path(argv[0]).parent
+
+            def preload() -> None:
+                if computers[computer](any(map(dotnet.marked, dotnet.dlls(folder / "_internal"))),
+                                       (folder / "AzurKit.exe.config").is_file()):
+                    raise RuntimeError(f"Failed to resolve Python.Runtime.Loader.Initialize from {folder}")
+            with (monkeypatch.context() as m, contextlib.redirect_stdout(io.StringIO()) as out,
+                  contextlib.redirect_stderr(io.StringIO()) as err):
+                m.setattr(os, "environ", env)
+                m.setattr(dotnet, "bundle", lambda: (folder, folder / "_internal"))
+                m.setattr(dotnet, "preload", preload)
+                m.setattr(app, "serve", refused)
+                code = app.main([])
+            return subprocess.CompletedProcess(argv, code, out.getvalue(), err.getvalue())
+
+        assert os.environ.get(app.NO_WINDOW)   # the check's runs inherit the tests' mode
+        got = download_check.check(app_folder, tmp_path / computer, timeout=30, runner=emulated)
+        assert [(r.run.name, r.code, r.line["dotnet"], r.line["unblocked"], r.missed) for r in got] == [
+            ("as shipped", 0, "loaded", len(EVERY), missed[0]),
+            ("the config alone", *((dotnet.FAILED, "failed") if missed[1] else (0, "loaded")), 0, missed[1]),
+            ("neither, the control", *((0, "loaded") if missed[2] else (dotnet.FAILED, "failed")), 0, missed[2])], computer
+        assert [line.partition(":")[0] for line in capsys.readouterr().out.splitlines() if not line.startswith(" ")] == [
+            run.name for run in download_check.RUNS]
+
+
+def test_the_frozen_windows_app_loads_dotnet_from_its_zip_marked_as_a_download_and_says_why_where_it_cant(
+        frozen_app, tmp_path, monkeypatch):
+    """AZ-860 (D1361): on Windows the frozen app holds ``AzurKit.exe.config`` (``freeze.CONFIG``) and the seven .NET
+    assemblies, and ``scripts/download_check.py`` passes on it: .NET loads from its zip marked as a browser download
+    as shipped and by the config alone, and is refused, saying so in plain words, with neither (the control). Its
+    smoke mode reaches past the tests' no-window mode, and leaves the app as it was. Elsewhere the app holds no such
+    config and its smoke mode says there is no .NET of its own to load."""
+    app_path, before = frozen_app
+    box = Sandbox(tmp_path, monkeypatch)
+    box.env[dotnet.SMOKE] = "1"
+    smoked = box.run(app_path, timeout=180)
+    configs = sorted(p.relative_to(app_path).as_posix() for p in app_path.rglob("*.exe.config"))
+    if sys.platform == "win32":
+        assert (configs, (app_path / "AzurKit.exe.config").read_bytes()) == (["AzurKit.exe.config"], freeze.CONFIG)
+        assert [p.relative_to(app_path / "_internal").as_posix() for p in dotnet.dlls(app_path / "_internal")] == list(
+            DOTNET_DLLS)
+        assert (smoked["code"], json.loads(smoked["stdout"])) == (0, {"dotnet": "loaded", "unblocked": 0})
+        results = download_check.check(app_path, tmp_path / "check", timeout=240)
+        assert [r.missed for r in results] == [[], [], []], [(r.run.name, r.code, r.line) for r in results]
+    else:
+        assert (configs, smoked) == ([], {"code": 0, "stdout": '{"dotnet": "none", "unblocked": 0}\n', "stderr": ""})
+    assert (_tree(app_path) == before, box.left()) == (True, [])
 
 
 def test_a_default_save_beside_an_image_named_usa_iso_in_downloads_goes_into_its_azurkit_folder(tmp_path, monkeypatch):

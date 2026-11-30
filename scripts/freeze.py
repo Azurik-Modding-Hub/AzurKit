@@ -25,8 +25,11 @@ From a git checkout it carries the commit it was frozen from
 (``azurkit.STAMP``), which its About shows. It carries Live's macOS admin
 helper as a file (``azurkit/app/live_helper.py``: the attach copies it for
 root to run, and nothing imports it, so ``--collect-data`` leaves it out).
-``--check`` then runs the app (``serve``: no window, in this user's folders,
-so a CI runner's) and refuses one whose report says the library didn't load.
+On Windows it writes ``AzurKit.exe.config`` beside the program (:func:`configure`),
+which lets .NET load the window's assemblies from a folder Windows marked as a
+download (``azurkit.app.dotnet``). ``--check`` then runs the app (``serve``: no
+window, in this user's folders, so a CI runner's) and refuses one whose report
+says the library didn't load.
 """
 
 from __future__ import annotations
@@ -41,6 +44,7 @@ import tempfile
 import urllib.parse
 import urllib.request
 from pathlib import Path
+from xml.etree import ElementTree
 
 ROOT = Path(__file__).resolve().parent.parent
 NAME = "AzurKit"
@@ -53,6 +57,11 @@ console window beside the app, which closing quits it. PyInstaller ignores the f
 terminal of its own."""
 EXCLUDE = ("tkinter", "_tkinter", "unicorn", "capstone", "ziglang", "cryptography", "readline", "dbm", "_dbm",
            "_gdbm", "win32pdh", "win32api", "win32con", "win32job", "pywintypes", "pythoncom", "win32com")
+CONFIG = (b'<?xml version="1.0" encoding="utf-8"?>\n<configuration>\n  <runtime>\n'
+          b'    <loadFromRemoteSources enabled="true"/>\n  </runtime>\n</configuration>\n')
+"""The Windows program's ``AzurKit.exe.config``: .NET Framework reads it for the process's default domain, where
+pythonnet loads, and lets it load assemblies Windows marked as a download (a zip a browser saved, extracted by
+Explorer), which it refuses otherwise (AZ-860)."""
 # cryptography: devkit's mcp brings it, and pywebview imports it when it is installed. pywin32's modules: mcp brings
 # pywin32 on Windows, where numpy.testing's memusage imports win32pdh (in a function the app never calls), which put
 # pywin32's win32/ and pywin32_system32/ in the app with a licence its own check can't name.
@@ -91,6 +100,7 @@ def freeze(dist: Path, work: Path, check: bool = False) -> Path:
     if MACOS:
         shutil.rmtree(dist / NAME)   # the onedir the bundle was made from: the bundle holds all of it
     app = dist / f"{NAME}.app" if MACOS else dist / NAME
+    configure(app, sys.platform)
     data = next(d for f in folders(app) if (d := f / "azurkit/tools/randomizer/data").is_dir())
     if dbcache.entry(data, None).name != shipped.stem:
         raise SystemExit(f"the app's randomizer data isn't what its shipped database {shipped.name} was made from")
@@ -106,6 +116,22 @@ def kind(system: str) -> tuple[str, ...]:
     and on macOS a bundle with AzurKit's id and icon."""
     return ((("--windowed",) if system in WINDOWED else ())
             + (("--osx-bundle-identifier", BUNDLE_ID, "--icon", str(ICON)) if system == "darwin" else ()))
+
+
+def configure(app: Path, system: str) -> Path | None:
+    """On Windows (``system``, ``sys.platform``'s), write :data:`CONFIG` beside the program in ``app`` (the onedir's
+    top: PyInstaller's ``--add-data`` puts files in ``_internal``) and parse it back, as Windows' side-by-side loader
+    parses it before Python runs, where a malformed one stops the program; its path. Nothing elsewhere: None."""
+    if system != "win32":
+        return None
+    (path := app / f"{NAME}.exe.config").write_bytes(CONFIG)
+    try:   # our own bytes, just written: no untrusted input
+        nodes = [(node.tag, node.attrib) for node in ElementTree.parse(path).getroot().iter()]
+    except ElementTree.ParseError as exc:
+        raise SystemExit(f"{path}: not well-formed ({exc}), so Windows wouldn't start the program") from None
+    if nodes != [("configuration", {}), ("runtime", {}), ("loadFromRemoteSources", {"enabled": "true"})]:
+        raise SystemExit(f"{path}: not the configuration .NET reads (loadFromRemoteSources)")
+    return path
 
 
 def executable(app: Path) -> Path:

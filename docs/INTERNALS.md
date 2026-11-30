@@ -2341,11 +2341,35 @@ are the Characters section's.
   with `faulthandler`'s stacks; with the shipped
   database, its key checked against the bundle's data); pyinstaller and
   pywebview are the `app` dependency group, never the wheel's. The bundle is
-  read-only: every write goes through platformdirs, or to the path the
+  read-only (but for the Windows app clearing the download mark from its
+  own files, below): every write goes through platformdirs, or to the path the
   player saves to. It carries no Unicorn, zig, capstone or GPL code;
   `tests/test_hosts.py` checks each name in it and its licence, and builds
   the packs' G1 cases and a save through its page (`AzurKit serve` in
   headless Chromium, WebKit and Firefox).
+  On Windows the window runs in .NET Framework 4 (pythonnet's `netfx`),
+  which refuses an assembly Windows marked as a download (a browser's zip
+  extracted by Explorer: a `Zone.Identifier` stream on every file), and
+  clr_loader swallowed that as "Failed to resolve
+  Python.Runtime.Loader.Initialize" (AZ-860, D1361). So `freeze.py` writes
+  `AzurKit.exe.config` beside the program (`loadFromRemoteSources`, read for
+  the default domain pythonnet loads in; it parses the file back, as
+  Windows won't start a program whose config is malformed), and the frozen
+  Windows app (`azurkit.app.dotnet`), before anything loads .NET or
+  pywebview's platform, clears the mark from every file of its folder once
+  any of its seven .NET assemblies carries it (errors ignored: a read-only
+  or protected install keeps the config), then loads `netfx` and
+  `webview.platforms.winforms` itself in one `try`, so a refusal never
+  reaches pywebview's catches or its dead coreclr retry. Refused, it logs
+  the traceback, opens the page in the browser and shows `MessageBoxW`
+  saying what to do by what it finds (the mark left: unblock the zip; else
+  repair .NET), whose OK quits the app (no console to quit from); never in
+  the tests' mode or `AZURKIT_WINDOW_SMOKE`, the smoke mode CI's
+  `scripts/download_check.py` runs (one JSON line, no window, box or
+  server): a download-marked copy of the zip as shipped must load, with
+  `AZURKIT_NO_UNBLOCK` the config alone must load, and with neither it must
+  be refused in plain words, the control that shows the runner reproduces
+  the refusal.
 - **The icon** (D891, D892) is original art that code draws, no game pixel
   (D886, D890): in `assets/icon/`, `mark.py` draws the mark (`AzurKit.svg`)
   and `tile.py` sets it on the Mac app's azure tile; `render.py` writes
@@ -2838,7 +2862,8 @@ are the Characters section's.
   --check` on macOS, Windows and Linux (D1019). `apps.yml` freezes the three
   apps (`scripts/freeze.py --check`, which refuses one whose compiled library
   doesn't load) on a push to `main`, each a 14-day workflow
-  artifact with its sha256. `pins.yml` (Step 4.24c) runs on a push to
+  artifact with its sha256; its Windows leg and `release.yml`'s then run
+  `scripts/download_check.py` on the zip they made (The two hosts' app). `pins.yml` (Step 4.24c) runs on a push to
   `main` or a lane branch (Step 4.46a; never cancelled) and a pull request
   that changes `devkit/re/tools.toml` or `bootstrap.py`: each tools.toml
   asset the change adds or alters against the push's previous commit (a new

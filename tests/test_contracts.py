@@ -85,9 +85,9 @@ def test_the_sdk_api_is_its_snapshot():
 RECORDERS = ("gen_facts", "record_goldens", "record_shipped", "sdk_api", "slider_tiers", "spot_needs", "web_tables")
 """The scripts that write this checkout's files from its engine (the facts, the goldens and shipped pictures, the
 shipped answers, the sdk's snapshot, the slider tiers, the spot tips, the site's table pages)."""
-OWN_VENV = ("ci_resources", "freeze", "perf", "web_tools")
-"""The scripts that import the engine and run in the worktree's own environment (CI's, the frozen app's build, the
-perf gate's ``uv run`` there, the wheel's), never a recorder of its files."""
+OWN_VENV = ("ci_resources", "download_check", "freeze", "perf", "web_tools")
+"""The scripts that import the engine and run in the worktree's own environment (CI's, the frozen app's build and its
+download check, the perf gate's ``uv run`` there, the wheel's), never a recorder of its files."""
 
 
 def test_each_recorder_imports_the_engine_of_its_own_checkout():

@@ -186,6 +186,7 @@ import socket
 import sys
 import threading
 import time
+import traceback
 import urllib.parse
 import webbrowser
 from collections.abc import Callable
@@ -202,7 +203,7 @@ from azurkit.tools.mods import community as communal
 from azurkit.tools.randomizer import dbcache, tracking
 from azurkit.tools.randomizer.live import link
 
-from . import ahead, live, logs, play, swapcache, warm, xemu
+from . import ahead, dotnet, live, logs, play, swapcache, warm, xemu
 from . import art as pictures
 from . import engine as engines
 from .engine import Cancelled
@@ -1528,7 +1529,11 @@ def serve(page: Path = PAGE, engine: engines.Here | engines.Spawned | None = Non
 
 def _window(server: Server) -> bool:
     """Show the page in a pywebview window until it closes; ``False`` when
-    there is no webview here."""
+    there is no webview here. The frozen Windows app readies .NET first
+    (:func:`_dotnet`); where Windows refuses it, the page is in the browser
+    until the message that says why is closed, and the window path is done."""
+    if (where := dotnet.bundle()) is not None and not _dotnet(server, *where):
+        return True
     try:
         import webview
         from webview.errors import WebViewException
@@ -1543,6 +1548,24 @@ def _window(server: Server) -> bool:
         server.window = None
         return False
     return True
+
+
+def _dotnet(server: Server, folder: Path, root: Path) -> bool:
+    """Before anything loads .NET or pywebview's platform, clear Windows' mark
+    of the web from the app's files and load them (``dotnet.ready``, AZ-860),
+    the count in the log; ``True`` once they loaded. Else the traceback goes
+    to the log, the page opens in the browser, and the message says what to
+    do (``dotnet.advice``) and holds the app until its OK quits it (on
+    Windows the browser's app has no console to quit from), so that this
+    process never imports pywebview's platform again: ``False``."""
+    cleared, refused = dotnet.ready(folder, root, os.environ)
+    print(f"AzurKit: Windows' download block cleared from {cleared} files", flush=True)
+    if refused is None:
+        return True
+    traceback.print_exception(refused, file=sys.stderr)
+    webbrowser.open(server.url)
+    dotnet.tell(dotnet.advice(refused, root), os.environ)
+    return False
 
 
 def _input_kept_to_serve() -> BinaryIO:
@@ -1568,13 +1591,16 @@ def _input_kept_to_serve() -> BinaryIO:
 
 def main(argv: list[str] | None = None) -> int:
     """Open the page: in a window, else in the default browser (served until
-    Ctrl-C); exit 1 at once when :data:`NO_WINDOW` is set. ``["serve"]``
-    opens neither: it prints the page's address and serves until its input
-    ends (Ctrl-D) or Ctrl-C."""
+    Ctrl-C); exit 1 at once when :data:`NO_WINDOW` is set (``dotnet.SMOKE``
+    first: its line, and nothing opened). ``["serve"]`` opens neither: it
+    prints the page's address and serves until its input ends (Ctrl-D) or
+    Ctrl-C."""
     argv = list(argv or [])
     if argv not in ([], ["serve"]):
         print("usage: AzurKit [serve]", file=sys.stderr)
         return 2
+    if not argv and os.environ.get(dotnet.SMOKE):   # CI's: .NET as the window loads it, and nothing opened
+        return dotnet.smoke(os.environ)
     if not argv and os.environ.get(NO_WINDOW):
         print(f"azurkit: no window while {NO_WINDOW} is set (the tests' mode)", file=sys.stderr)
         return 1

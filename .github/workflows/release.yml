@@ -152,6 +152,11 @@ jobs:
               uv run --locked python -I -c 'import shutil, sys; shutil.make_archive(sys.argv[1], "zip", sys.argv[2], "AzurKit")' \
                 "$out/$NAME" "$dist" ;;
           esac
+      - name: Check the Windows app loads .NET from its zip marked as a browser download, as a player extracts it
+        if: runner.os == 'Windows'
+        env:
+          ZIP: ${{ runner.temp }}/app/AzurKit-${{ needs.check.outputs.version }}-${{ matrix.label }}.zip
+        run: uv run --locked python scripts/download_check.py "$ZIP"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: release-app-${{ matrix.label }}

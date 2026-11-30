@@ -453,7 +453,8 @@ The how-to is [`docs/SHIMS.md`](docs/SHIMS.md).
   save and never leaves a part file (AZ-823, D35). What it keeps across
   launches is signed under the install's own key, and a file not this
   install's is a miss, never unpickled (SEC-4). The bundle is read-only
-  (every write through platformdirs or the player's path) and carries no
+  (every write through platformdirs or the player's path; on Windows it
+  clears only the download mark from its own files, AZ-860) and carries no
   Unicorn, zig, capstone or GPL code (`tests/test_hosts.py` checks each
   name and licence); pyinstaller and pywebview are the `app` group, never
   the wheel's. The window sets pywebview's `text_select`. A script that
