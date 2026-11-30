@@ -695,12 +695,12 @@ def test_clip_rest_moves_each_moved_bones_rest_and_its_keyed_places_by_as_much_a
 
     scale = {"op": "scale", "bone": "spine_2", "radius": [0.1, 0.1, 0.1], "factors": [1.1, 1.1, 1.1]}
     for mesh in ({"joints": {"spine_2": [0, 0.1, 1]}}, {"joints": {"spine_2": [0, 0.1, 1]}, "ops": [scale]}):
-        moved = _variant("moved", {"base": "town_female_2", "mesh": mesh}, "test")
+        moved = _variant("moved", {"base": "town_child_1", "mesh": mesh}, "test")
         old, own = clip_rest.dresses(moved)
         assert (own.mesh, own.places) == (moved.mesh, None) and (old.mesh is None if "ops" not in mesh else
                                  (old.mesh.joints, old.mesh.ops) == ((), moved.mesh.ops)), mesh
     with pytest.raises(ValueError, match="plain has no jiggle and no mesh.joints"):
-        clip_rest.dresses(_variant("plain", {"base": "town_female_2", "mesh": {"ops": [scale]}}, "test"))
+        clip_rest.dresses(_variant("plain", {"base": "town_child_1", "mesh": {"ops": [scale]}}, "test"))
 
     def clip(*tracks):
         return SimpleNamespace(clip=SimpleNamespace(bones=tuple(Track(b, c, ((0.0, v, 0.0, 0.0),)) for b, c, v in

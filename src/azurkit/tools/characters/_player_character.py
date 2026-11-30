@@ -1850,15 +1850,18 @@ def write_anims(anims, plan: tuple[dict[int, str], list[tuple[int, int]]]) -> No
         point_keyed_string(anims, columns[i], "Anim", columns[h], "Anim", col=i, src_col=h, src_cell=held[h])
 
 
-def _refit_plan(anims, named: tuple[str, ...], refitted: tuple[str, ...], plan):
+def _refit_plan(anims, named: tuple[str, ...], refitted: tuple[str, ...], plan, kept: int = 0):
     """W3's ``plan`` again with each column that plays one of the body's
     re-fitted clips (``refitted``: W24's, Step 4.88a, D1364) naming its
     player copy (:data:`~azurkit.tools.characters.clip_refit.REFIT_DIR`),
     ``named`` the names W3's plan left each column; ``plan`` itself where
-    none plays one. :class:`ValueError` names the clips no string can hold,
-    or a plan that would move a column to another clip (D35)."""
+    none plays one. A column a borrowing weapon keeps (``kept``, W3's mask)
+    keeps its vanilla string, which X12 and X44 resolve to garret4's baked
+    clip before the body's own, so it plays no copy. :class:`ValueError`
+    names the clips no string can hold, or a plan that would move a column
+    to another clip (D35)."""
     refit = {n.casefold(): clip_refit.REFIT_DIR + n for n in refitted}
-    names = [refit.get(n.casefold(), n) for n in named]
+    names = [n if kept >> i & 1 else refit.get(n.casefold(), n) for i, n in enumerate(named)]
     if names == list(named):
         return plan
     columns, asked = anims.col_names(), list(names)
@@ -8974,6 +8977,8 @@ class _Dressed:
     w3_names: tuple = ()
     """The name each attacks_anims column plays as W3's plan left them (copies', ``g4/`` and the vanilla strings'),
     which a re-fit's player copies name again (Step 4.88a, :func:`_refit_plan`)."""
+    w3_kept: int = 0
+    """W3's mask of the columns a borrowing weapon keeps on their vanilla strings, which no re-fit names again."""
 
 
 def _body_keys(current: bytes, stored: bytes, body: str, variant, folder, parent=None) -> tuple[str, str, str]:
@@ -9566,21 +9571,21 @@ def _dress(game, species: str, mode: str, missing_anims: str | None, size: str =
                     anims, columns, cells, clips, picks, copies, plan, timers, quiets, recipe_picks,
                     rows, reshaped, worn, swim, borrowed, surfaced, styled, rigged, dressed, first,
                     style if styled_clips else None, took.get("take"), lo, bool(owned), spells, cast, tuple(painted),
-                    (before, known), dress, writer, rig_key, mesh_key, meshed, tuple(named) if picks else ())
+                    (before, known), dress, writer, rig_key, mesh_key, meshed, tuple(named) if picks else (),
+                    kept if picks else 0)
 
 
 def _kit_clips(game, style: Style, characters: bytes, body: str, reshaped) -> dict:
     """The style's clips on its source rig (:meth:`Style.clips`), where the
     body wearing it is that source with its joints moved (Step 4.88a,
     D1364) read on the image's vanilla rig, which they are keyed on, and
-    re-fitted on the moved joints as W24 re-fits its own clips
-    (:func:`~azurkit.tools.characters.clip_refit.refit`), so the bake, which
-    lends the body its own moved rig, plays them so."""
+    re-fitted on the moved joints and checked as W24 re-fits and checks its
+    own clips (:func:`~azurkit.tools.characters.clip_refit.refit_kit`), so the
+    bake, which lends the body its own moved rig, plays them so."""
     if not getattr(reshaped, "joints", ()) or style.source.casefold() != body.casefold():
         return style.clips(characters)
     vanilla = game.stored("characters.xbr")
-    moving = clip_refit.rule(vanilla, characters, body)
-    return {name: clip_refit.refit(clip, moving) for name, clip in style.clips(vanilla).items()}
+    return clip_refit.refit_kit(f"{body}/{style.dir}", style.clips(vanilla), vanilla, characters, body)
 
 
 def _given_by(style: Style) -> tuple:
@@ -10165,7 +10170,8 @@ def apply_player_model(game, species: str, *, mode: str = DEFAULT_MODE, size: st
             if own is not None:
                 set_keyed_double(hurt, PLAYER, kind, own, fill_empty=True)
                 fielded[kind] = own
-        write_anims(anims, _refit_plan(anims, d.w3_names, refit_copies, plan) if refit_copies else plan)   # W3
+        write_anims(anims, _refit_plan(anims, d.w3_names, refit_copies, plan, d.w3_kept)   # W3
+                    if refit_copies else plan)
         # X3's columns (installed below; :func:`x3_mask`), own mode's
         # reach test among them, its X10 ring keeping the clips that can
         # hit (Step 2.69); no X10 in garret4's exact, whose columns each

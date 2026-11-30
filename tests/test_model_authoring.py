@@ -42,6 +42,7 @@ import sys
 from collections import Counter
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -2162,11 +2163,12 @@ def test_joints_move_without_turning_carry_their_children_and_a_file_off_them_is
     origin where the table says, a bone it doesn't list keeping its offset
     from its parent, every record skinning as the identity at rest, no
     rotation, scale or orient changed, and moving them back gives vanilla's
-    records; an unknown bone, an origin that isn't three finite numbers and a
-    parent whose bind carries a scale are refused by name, the asset left as
-    it was.  A recipe's glTF is read against the moved joints (A5): one on the
-    table's joints reads, one that turned a joint or keeps it where vanilla
-    had it is refused naming the bone."""
+    records; an unknown bone, an origin that isn't three finite numbers, a
+    parent whose bind carries a scale and a body whose records don't skin as
+    the identity at rest are refused by name, the asset left as it was.  A
+    recipe's glTF is read against the moved joints (A5): one on the table's
+    joints reads, one that turned a joint or keeps it where vanilla had it
+    is refused naming the bone."""
     from azurkit.tools.characters import skeleton
 
     data = usa("gamedata/characters.xbr")
@@ -2204,7 +2206,9 @@ def test_joints_move_without_turning_carry_their_children_and_a_file_off_them_is
     for target, origin, why in ((asset, {"tail": [0, 0, 1]}, f"{CHILD} has no bone 'tail'"),
                                 (asset, {"head": [0, 0, math.nan]}, "joints.head: its origin needs three finite"),
                                 (scaled, {"left_ankle": [0.1, 0.0, 0.1]},
-                                 "the bind of its parent 'left_leg_2' carries a scale")):
+                                 "the bind of its parent 'left_leg_2' carries a scale"),
+                                (bc.read_asset(data, "balthazar_spider"), {"root_joint": [0.0, 0.0, 1.0]},
+                                 "record doesn't skin as the identity at rest")):
         with pytest.raises(ValueError, match=re.escape(why)):
             skeleton.move_joints(target, origin)
     assert [b.record for b in scaled.bones] == held
@@ -2244,7 +2248,8 @@ def test_a_bodys_own_clips_refit_on_its_moved_joints_and_a_gltf_clip_rests_on_th
     the hip ratio (its thighs' moved bind height over vanilla's: A1), every
     other byte of the clip its own and its self-check passing (a clip left
     on vanilla's joints fails it naming the bone); the moved body skins
-    at rest and plays its clips as the export checks them.  A glTF clip on
+    at rest and plays its clips as the export checks them, and a kit keyed
+    on its own rig re-fits as they do, each kit clip checked so.  A glTF clip on
     vanilla's joints re-rests onto the moved ones and plays as the re-fitted
     clip; one on the moved joints reads as it is; one on neither is refused
     naming the bone.  Beside a jiggle (a keyed bone on a region push, W29
@@ -2286,6 +2291,18 @@ def test_a_bodys_own_clips_refit_on_its_moved_joints_and_a_gltf_clip_rests_on_th
     idle = read_clip(data, toc[clip_refit.own_clips(data, CHILD)["idle"]].file_offset)   # left on vanilla's joints
     with pytest.raises(ValueError, match=f"W24: {CHILD}/idle: the re-fit puts root_joint"):
         clip_refit.check(f"{CHILD}/idle", old, idle, new, idle, clip_refit.rule(data, bytes(edited), CHILD))
+
+    def own(xbr: bytes) -> dict:
+        at = parse_toc(xbr)
+        return {n: read_clip(xbr, at[i].file_offset) for n, i in clip_refit.own_clips(xbr, CHILD).items()}
+
+    # a kit keyed on the body's own rig (a style whose source is its wearer): re-fitted as its own, each checked
+    kit, game = SimpleNamespace(source=CHILD, dir="k/", clips=own), SimpleNamespace(stored=lambda name: data)
+    assert pc._kit_clips(game, kit, bytes(edited), CHILD, plan) == own(bytes(edited))
+    with monkeypatch.context() as m:
+        m.setattr(clip_refit, "refit", lambda clip, moving: clip)
+        with pytest.raises(ValueError, match=re.escape(f"W24: {CHILD}/k/") + r"\w+: the re-fit puts"):
+            pc._kit_clips(game, kit, bytes(edited), CHILD, plan)
     export = export_body(bytes(edited), CHILD, tmp_path / "out", list(refitted), source_vanilla=False)
     assert export.checks.rest_m < 1e-5
 

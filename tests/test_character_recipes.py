@@ -179,6 +179,9 @@ _LOAD_REFUSALS = [({n: r}, "test", taken, said) for r, n, taken, said in (
     (_with(mesh={"ops": [NAMED], "joints": {"spine_2": [0, 0.1, 1]}}, jiggle=JIGGLE,
            places={"of": "booblord", "mesh": {"ops": [NAMED]}, "jiggle": JIGGLE}), "booblord", (),
      "places: they pin its jiggle bones where another build put them on its vanilla joints"),
+    (_with(mesh={"ops": [NAMED]}, jiggle=JIGGLE, places={"of": "booblord", "mesh": {
+        "ops": [NAMED], "joints": {"spine_2": [0, 0.1, 1]}}, "jiggle": JIGGLE}), "booblord", (),
+     "places: they pin its jiggle bones where another build put them on its vanilla joints, and its mesh.joints"),
     ({"base": "garret4", "mesh": {"joints": {"spine_2": [0, 0.1, 1]}}}, "booblord", (),
      "mesh.joints: a recipe on garret4's own body can't move his joints"),
     (_with(shapes={"bust": {"title": "Bust size", "ops": ["bust"]}}), "booblord", (),

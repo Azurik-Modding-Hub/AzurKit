@@ -4645,6 +4645,30 @@ def test_w3_builds_each_usable_bodys_picks_in_every_mode():
     assert [plays["balthazar_airship", mode]["roll forward"] for mode in MODES] == ["g4/roll_forward"] * len(MODES)
 
 
+def test_w3_names_a_refit_copy_for_a_column_playing_the_bodys_own_clip_never_for_a_borrowed_one():
+    """Step 4.88a (D1364): where a placed body's NPCs keep vanilla's clips,
+    W3's plan again (``_refit_plan``) names the player's re-fitted copy
+    (``j/``) for each column that plays the body's own re-fitted clip, but
+    a column a borrowing weapon keeps on its vanilla string (X12 and X44
+    play garret4's baked clip by that name) keeps it: a body that owns
+    attack_1 and swings garret4's attacks but for one recipe column playing
+    its own attack_1 writes j/attack_1 for that column alone, basic1 keeps
+    attack_1, and a plan whose every column is kept needs no string."""
+    anims = XbrDocument.from_bytes(_read("gamedata/config.xbr")).keyed_section("attacks_anims")
+    columns, strings = anims.col_names(), anim_strings(anims)
+    vanilla = [s.value for s in strings]
+    named, own = list(vanilla), columns.index("finish2")
+    named[own] = "attack_1"
+    plan = place_anims(columns, strings, list(named))
+    kept = sum(1 << i for i in range(len(columns)) if i != own)
+    again = swapper._refit_plan(anims, tuple(named), ("attack_1",), plan, kept)
+    write_anims(anims, again)
+    assert [anims.find_cell(col, "Anim", i).string_value for i, col in enumerate(columns)] == [
+        "j/attack_1" if i == own else v for i, v in enumerate(vanilla)]
+    every = place_anims(columns, strings, list(vanilla))
+    assert swapper._refit_plan(anims, tuple(vanilla), ("attack_1",), every, (1 << len(columns)) - 1) is every
+
+
 def test_x3_gives_a_hit_box_at_the_action_point_only_to_the_attacks_whose_clip_has_none():
     """D219 (Step 2.64, 2.24f's design 5a): X3 serves only the
     attacks_anims columns whose clip has no damage window (a 24-bit

@@ -225,8 +225,9 @@ def move_joints(asset: BodyAsset, origins: dict[str, Sequence[float]]) -> dict[s
     puts it keeps its record.  Gives each bone whose rest translation moved
     its move (the record's new value less its old, its parent's frame).
     :class:`ValueError` names an unknown bone, an origin that isn't three
-    finite numbers, a parent whose bind isn't rigid, or a record that
-    doesn't compose back (the asset is left as it was)."""
+    finite numbers, a parent whose bind isn't rigid, a record that doesn't
+    skin as the identity at rest, or one that doesn't compose back to the
+    place asked (the asset is left as it was)."""
     index = {b.name: k for k, b in enumerate(asset.bones)}
     asked: dict[int, Vec] = {}
     for name, origin in origins.items():
@@ -280,8 +281,10 @@ def move_joints(asset: BodyAsset, origins: dict[str, Sequence[float]]) -> dict[s
                 struct.pack_into("<3f", rec, 0x90, *(-sum(o[i] * m[4 * i + j] for i in range(3)) for j in range(3)))
                 asset.bones[k] = Bone(b.name, bytes(rec))
             err = _identity_off(new[k], struct.unpack_from("<16f", rec, 0x60))
-            if k in asked:
-                err = max(err, max(abs(new[k][i][3] - asked[k][i]) for i in range(3)))
+            if err > 1e-5:   # a body whose records don't skin as the identity at rest (two vanilla bodies)
+                raise ValueError(f"joints: {b.name}'s record doesn't skin as the identity at rest ({err:.2g} off), "
+                                 "so no joint of it moves exactly")
+            err = max(abs(new[k][i][3] - asked[k][i]) for i in range(3)) if k in asked else 0.0
             if err > 1e-5:
                 raise ValueError(f"joints.{b.name}: its record composes {err:.2g} off the place asked")
     except ValueError:

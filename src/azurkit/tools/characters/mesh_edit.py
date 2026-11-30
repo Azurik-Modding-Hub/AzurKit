@@ -923,7 +923,7 @@ class MeshSpec:
         return f"{type(self).__qualname__}({', '.join(f'{n}={getattr(self, n)!r}' for n in shown)})"
 
 
-SIZES ={RoundOp: "round", ScaleOp: "scale"}
+SIZES = {RoundOp: "round", ScaleOp: "scale"}
 """The op kinds a recipe's ``shapes`` (Step 2.164b, D455: a slider's
 value) can size (:func:`sized`); a shape naming an op of another kind is
 refused by name (the 2.164 critique's B16)."""

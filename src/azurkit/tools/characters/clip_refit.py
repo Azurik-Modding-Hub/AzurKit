@@ -20,7 +20,8 @@ moves with the rest:
   (key - rest)``, its tangents times ``r`` (a held one's kept), as B's
   bake scales garret4's root onto a shorter body; with ``r`` 1 it is the
   move. Written in place: every other byte of the clip is its own.
-- **The self-check** (D35, :func:`check`): every re-fitted clip, at its keys
+- **The self-check** (D35, :func:`check`): every re-fitted clip (a kit's on
+  its own source body too, :func:`refit_kit`), at its keys
   and at :data:`~azurkit.tools.characters.gltf.POSE_SAMPLES` even times, poses
   each bone's world rotation within :data:`TOLERANCE` of the old clip's on
   the old joints and each bone's origin within it of the one the rule gives
@@ -163,22 +164,47 @@ def refit_clip(data: bytearray, at: int, moving: dict) -> bool:
     return done
 
 
-def rule(vanilla: bytes, characters_xbr: bytes, body: str) -> dict:
-    """The re-fit's rule for ``body`` (:func:`refit`'s ``moving``): its
-    joints in ``vanilla`` against the built ``characters_xbr``'s (W24's
-    moved records; bones a build adds after vanilla's play no part)."""
+def rigs(vanilla: bytes, characters_xbr: bytes, body: str) -> tuple[Rig, Rig]:
+    """``body``'s rig in ``vanilla`` and in the built ``characters_xbr``
+    (W24's moved records), the built one holding vanilla's bones alone
+    (bones a build adds after vanilla's play no part)."""
     old, now = Rig.read(vanilla, body), Rig.read(characters_xbr, body)
-    new = Rig(old.name, now.bones[:len(old.bones)], now.positions[:len(old.bones)], old.world, old.markers)
+    return old, Rig(old.name, now.bones[:len(old.bones)], now.positions[:len(old.bones)], old.world, old.markers)
+
+
+def _rule(vanilla: bytes, old: Rig, new: Rig) -> dict:
     deltas = {k: tuple(b - a for a, b in zip(o.t, n.t)) for k, (o, n) in enumerate(zip(old.bones, new.bones))
               if o.t != n.t}
     root, ratio = hips(vanilla, old, new)
     return _moving(old, deltas, root, ratio)
 
 
+def rule(vanilla: bytes, characters_xbr: bytes, body: str) -> dict:
+    """The re-fit's rule for ``body`` (:func:`refit`'s ``moving``): its
+    joints in ``vanilla`` against the built ``characters_xbr``'s
+    (:func:`rigs`)."""
+    return _rule(vanilla, *rigs(vanilla, characters_xbr, body))
+
+
+def refit_kit(where: str, clips: dict[str, Clip], vanilla: bytes, characters_xbr: bytes,
+              body: str) -> dict[str, Clip]:
+    """A kit's ``clips`` on its own source ``body`` (keyed on its vanilla
+    joints) re-fitted on the built ``characters_xbr``'s by :func:`rule`
+    (:func:`refit`), each checked as W24's own are (:func:`check`, named
+    ``where`` and its name). :class:`ValueError` names a clip the check
+    fails (D35)."""
+    old, new = rigs(vanilla, characters_xbr, body)
+    moving, got = _rule(vanilla, old, new), {}
+    for name, clip in clips.items():
+        got[name] = refit(clip, moving)
+        check(f"{where}{name}", old, clip, new, got[name], moving)
+    return got
+
+
 def refit(clip: Clip, moving: dict) -> Clip:
     """``clip`` (keyed on the vanilla joints) re-fitted on the moved ones
     by ``moving`` (:func:`rule`) as :func:`refit_clip` re-fits one in
-    place: a kit's clip on its own source body (Step 4.88a)."""
+    place: a kit's clip on its own source body (Step 4.88a, :func:`refit_kit`)."""
     bones = []
     for tr in clip.bones:
         got = moving.get((tr.target, tr.comp))
