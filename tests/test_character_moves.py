@@ -20,6 +20,7 @@ import struct
 from collections import Counter
 from dataclasses import replace
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from unicorn import UC_HOOK_CODE, UC_HOOK_MEM_WRITE
@@ -755,6 +756,27 @@ def test_a_flagged_attack_column_carries_the_stick_and_turns_the_body():
         built = bytes(_swap(species, sounds="garret4", **kw)["default.xbe"])
         assert (verify_trampoline_patch(built, CARRY_HOOK) == "applied") is (mask is not None), species
         assert mask is None or _param(built, CARRY_HOOK, CARRY_SHIM, "_player_model_carry_columns") == mask
+
+
+def test_garret4s_own_moves_root_a_walker_as_they_root_him():
+    """D1370, AZ-862 (Step 4.87b; the owner: "booblord can move while
+    attacking with the axion. this is correct if she is using the spin
+    weapon, not for the axion though"): the game roots every swing of
+    Garret's, his 360 sweeps too (0x8C630 hands the move code the clip's
+    root motion alone), so X33 at 0x8C728 carries none of his moves on
+    another body: a walker swinging his baked sweep1, sweep2 and sweep
+    ledge (the Axion's and the hoe's moves) carries nothing, nor does an
+    X10 ring of them, while a body's own spin (sleeth_x's attack_1) still
+    carries and a flyer carries every column but the roll."""
+    columns = ["basic1", "sweep1", "sweep2", "sweep ledge", swapper.ROLL]
+    baked = [swapper.BAKED_DIR + clip for clip in ("attack_1", "360_basic_attack", "360_sweep", "360_ledge",
+                                                    "roll_forward")]
+    walker = SimpleNamespace(name="townspeople/female_2")
+    assert swapper.carry_mask("booblord", walker, columns, baked) == 0
+    assert swapper.carry_mask("booblord", walker, columns, baked, ([1, 2, 3], 0b1110)) == 0
+    sleeth = SimpleNamespace(name="water_lizardX")
+    assert swapper.carry_mask("sleeth_x", sleeth, columns, ["attack_1", *baked[1:]]) == 0b1
+    assert swapper.carry_mask("fire_elemental", walker, columns, baked) == 0b1111
 
 
 def test_a_carried_bodys_held_button_jump_and_landing_keep_it_attacking():

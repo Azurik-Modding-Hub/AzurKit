@@ -5115,16 +5115,18 @@ floating in their clips unconfirmed (D115's default: out until a sitting
 sees them float)."""
 SPIN_CLIPS = frozenset({
     ("bosses/air_guardian", "attack_wind"), ("blaze_sentinel", "attack"), ("rock_shard", "attack_3"),
-    ("ice_shard", "attack_3"), ("water_lizardX", "attack_1"),
-    (PLAYER, "360_basic_attack"), (PLAYER, "360_sweep"), (PLAYER, "360_ledge")})
+    ("ice_shard", "attack_3"), ("water_lizardX", "attack_1")})
 """The spin attacks (D351), by body and clip: the clips whose bones turn
 270 degrees or more about the body over the clip (Step 2.132's read, its
 ``spins`` measure: guard_air's attack_wind +364, the blaze sentinel's
-attack -360, the shards' attack_3 +360, the sleeths' attack_1 +424,
-garret4's 360_basic_attack, 360_sweep and 360_ledge, for a baked pick of
-them).  A table, not a build-time measure (D115: a yaw fit reads noisy on
-flat skeletons): barnacle's attack_1-3 and watertentacle_02's attack_l2
-read as spins unsure, so they stay out."""
+attack -360, the shards' attack_3 +360, the sleeths' attack_1 +424).
+garret4's own 360_basic_attack, 360_sweep and 360_ledge are no row (Step
+4.87b, D1370, AZ-862): they are Garret's moves, the Axion's and the hoe's,
+which the game roots on him (0x8C630 hands the move code the clip's root
+motion alone), so a body that swings them baked roots in them as he does.
+A table, not a build-time measure (D115: a yaw fit reads noisy on flat
+skeletons): barnacle's attack_1-3 and watertentacle_02's attack_l2 read as
+spins unsure, so they stay out."""
 
 
 def carry_mask(species: str, body: Body, columns: list[str], picks: list[str],
@@ -5132,9 +5134,10 @@ def carry_mask(species: str, body: Body, columns: list[str], picks: list[str],
     """X33's columns for an own-mode build wearing ``species``' ``body``
     (D351: floaters and spins attack while moving; walkers keep the game's
     stop-and-swing): every attack column but the roll for a :data:`FLYERS`
-    species; else each column whose clip is a spin (:data:`SPIN_CLIPS`,
-    ``picks`` through :func:`source_clip`; a column X10 turns, ``rotate``,
-    only when every clip of its ring is).  0 for a body with no clips."""
+    species; else each column whose clip is one of the body's own spins
+    (:data:`SPIN_CLIPS`; a baked ``g4/`` pick is Garret's move, rooted as
+    on him, D1370; a column X10 turns, ``rotate``, only when every clip of
+    its ring is).  0 for a body with no clips."""
     if not picks:
         return 0
     if species in FLYERS:
@@ -5142,8 +5145,7 @@ def carry_mask(species: str, body: Body, columns: list[str], picks: list[str],
     ring, turns = rotate or ([], 0)
 
     def spins(pick: str) -> bool:
-        owner, clip = (PLAYER, pick[len(BAKED_DIR):]) if pick.startswith(BAKED_DIR) else (body.name, pick)
-        return (owner, clip) in SPIN_CLIPS
+        return (body.name, pick) in SPIN_CLIPS
     return sum(1 << i for i, col in enumerate(columns) if col != ROLL and (
         all(spins(picks[h]) for h in ring) if turns >> i & 1 else spins(picks[i])))
 
