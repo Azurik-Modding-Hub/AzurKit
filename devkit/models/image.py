@@ -5,9 +5,10 @@ resolver, identity gate and output guard as its ``model`` verbs used them.
 (``core.gate.find``: USA's, else Europe's). :func:`stamp` checks it as a
 build's input, every file a build reads its release's (D27, ``gate.verify``
 through the sdk's kept check). :func:`read` reads any image's files, a
-build's too, and :func:`vanilla` the vanilla image a build of one read. :func:`swap` gives the swap's modules (``tools.characters``)
-what they read of the packs and of a release's vanilla ``default.xbe``
-outside a build. :func:`output` refuses a folder a verb may not write."""
+build's too, and :func:`vanilla` the vanilla image a build of one read.
+:func:`swap` gives the swap's modules (``tools.characters``) what they read
+of the packs and of a release's vanilla ``default.xbe`` outside a build.
+:func:`output` refuses a folder a verb may not write."""
 
 from __future__ import annotations
 
