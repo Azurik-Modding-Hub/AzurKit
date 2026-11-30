@@ -284,7 +284,8 @@ def moved_joints(characters: bytes, body: str, path: Path) -> dict[str, list[flo
     origin sits past :data:`JOINT_MOVE` off where the table so far carries
     it (a bone it doesn't list keeps its offset from its parent), at that
     origin in the model's frame (z up, rounded to 1e-6); ``{}`` for a file
-    on the body's own joints. Its rotations are left to the build's check,
+    on the body's own joints, or one whose skin it can't read (the build's
+    read names what is wrong). Its rotations are left to the build's check,
     which refuses a turned joint by name (``mesh_edit.skin_frame``)."""
     import struct
 
@@ -294,17 +295,20 @@ def moved_joints(characters: bytes, body: str, path: Path) -> dict[str, list[flo
     asset = body_codec.read_asset(characters, body)
     names = [b.name for b in asset.bones]
     binds = [mesh_edit._inverse(mesh_edit._matrix(struct.unpack_from("<16f", b.record, 0x60))) for b in asset.bones]
-    doc, buffers, _ = mesh_edit._load(Path(path))
     frames: dict[int, list] = {}   # each bone's file-to-model frames, a joint each (its scale helper's too)
-    for skin in doc.get("skins", []):
-        if "inverseBindMatrices" not in skin:
-            continue
-        ibm = mesh_edit._values(doc, buffers, skin["inverseBindMatrices"])
-        for j, m in zip(skin["joints"], ibm):
-            bone = str(doc["nodes"][j].get("name", "")).removesuffix(HELPER)
-            if bone in names:
-                k = names.index(bone)
-                frames.setdefault(k, []).append(mesh_edit._mul(binds[k], mesh_edit._matrix(m)))
+    try:
+        doc, buffers, _ = mesh_edit._load(Path(path))
+        for skin in doc.get("skins", []):
+            if "inverseBindMatrices" not in skin:
+                continue
+            ibm = mesh_edit._values(doc, buffers, skin["inverseBindMatrices"])
+            for j, m in zip(skin["joints"], ibm):
+                bone = str(doc["nodes"][j].get("name", "")).removesuffix(HELPER)
+                if bone in names:
+                    k = names.index(bone)
+                    frames.setdefault(k, []).append(mesh_edit._mul(binds[k], mesh_edit._matrix(m)))
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError, struct.error, UnicodeDecodeError):
+        return {}
     origins = {k: [binds[k][r][3] - sum(f[r][3] for f in fs) / len(fs) for r in range(3)] for k, fs in frames.items()}
     table: dict[str, list[float]] = {}
     carried: list[list[float]] = []   # each bone's move as the table so far carries it

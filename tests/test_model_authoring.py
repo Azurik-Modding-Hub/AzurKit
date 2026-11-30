@@ -2348,7 +2348,7 @@ def test_the_model_verbs_take_a_file_on_moved_joints_and_print_or_take_its_joint
     without them, is refused naming a joint's place; ``model rest`` prepares
     on the moved joints (an op on the moved knee), an item without joints
     taking the variant's and one naming others refused by name."""
-    from azurkit.tools.characters import skeleton
+    from azurkit.tools.characters import clip_refit, skeleton
     from azurkit.tools.characters._player_variants import _mesh
     from devkit.models import edit
 
@@ -2364,6 +2364,10 @@ def test_the_model_verbs_take_a_file_on_moved_joints_and_print_or_take_its_joint
     row = _row(said)["joints"]
     assert code == 0 and "its joints moved: 2 in the row's mesh.joints" in said and sorted(row) == sorted(table)
     assert max(abs(a - b) for n in table for a, b in zip(row[n], table[n])) < 1e-5
+    doc, blob = clip_refit.read_glb(moved.read_bytes())
+    doc["skins"][0]["joints"][0] = 10 ** 6   # a skin no derivation reads: no row, the build's read names it
+    (torn := tmp_path / "torn.glb").write_bytes(clip_refit.write_glb(doc, blob))
+    assert model.moved_joints(data, CHILD, torn) == {}
     turned = _on_joints(data, export, tmp_path / "turned.glb", table, turn="left_arm_2")
     code, _, err = _run(capsys, "check", "town_child_1", str(turned), "--iso", str(usa_iso))
     assert code == 1 and "left_arm_2 by" in err and "(it turned" in err
