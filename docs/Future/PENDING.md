@@ -1246,8 +1246,9 @@ memory peaks stay strict. The gate writes both kinds of row to
 1. ~~A src import cycle~~: fixed by 4.37l (610da473), its test in
    `test_contracts.py`.
 2. **The real Blender:** `python -m devkit models blender-check` (4.15a4)
-   and `model edit`'s Blender session (4.15a5) have never run on Blender
-   5.2.2. lldb can't attach to the hardened Blender.app, so run it under a
+   passes 7 of 7 on Blender 5.3.0, the machine's since 2026-11-30;
+   `model edit`'s Blender session (4.15a5) has no recorded run on it.
+   lldb can't attach to the hardened Blender.app, so run it under a
    caught SIGSEGV (no crash dialog), or leave it to a seat allowed to run
    it bare.
 3. ~~impact.py's `Ctx.fill` tries only 20 attempts~~: fixed by Step 4.75d.

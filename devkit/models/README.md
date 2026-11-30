@@ -335,12 +335,13 @@ player clone (X40), or an `effect` record naming its key.
 
 Blender is a machine tool, never a dependency, and never ships: `preview`,
 the batch (`devkit/models/blender/batch.py`) and `blender-check` run it, and
-the scripts in `devkit/models/blender/` run inside it. Blender 5.2.2 is the
-one they were measured on. Each run is headless (`--background
---factory-startup`: no window, the user's preferences untouched), and is
-found as `--blender` (`blender=`), else `$AZURIK_BLENDER`, else `blender` on
-`PATH`, else `/Applications/Blender.app`'s. No test runs a real Blender: the
-suite's stand-ins write what it would (`tests/test_blender.py`).
+the scripts in `devkit/models/blender/` run inside it. Blender 5.3.0 is the
+one they are checked on (`blender-check` passes 7 of 7). Each run is
+headless (`--background --factory-startup`: no window, the user's
+preferences untouched), and is found as `--blender` (`blender=`), else
+`$AZURIK_BLENDER`, else `blender` on `PATH`, else
+`/Applications/Blender.app`'s. No test runs a real Blender: the suite's
+stand-ins write what it would (`tests/test_blender.py`).
 
 **Many pictures from one Blender** (a clip's strip or MP4, a sculpt round's
 sheets) go through the batch:
