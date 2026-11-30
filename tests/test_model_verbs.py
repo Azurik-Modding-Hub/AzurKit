@@ -469,6 +469,46 @@ def test_model_chains_lists_her_sash_and_hair_with_rows_x41_builds(usa_iso, caps
     assert code == 1 and err.startswith("model chains: ")
 
 
+def test_model_chains_finds_hair_by_its_common_names_or_as_given_and_refuses_a_kind_that_is_none(usa_iso, tmp_path,
+                                                                                                 capsys):
+    """Step 4.88b (D1368): town_child_1's hair chain (hair_1-3 and its tip)
+    renamed: pigtail, twintail, tress, lock and strand name hair (in any
+    letter case, a plural too), a lookalike (block, stress) no chain; a
+    chain whose names match none is one of the kind ``--chain BONE=KIND``
+    gives from its first bone (any letter case), every bone under it in it;
+    a kind that is none, a bone the body lacks and a spec with no kind are
+    refused by name."""
+    from azurkit.tools.characters import model_chains
+
+    body = "townspeople/child_1"
+    data = image.read(usa_iso, "gamedata/characters.xbr")[0]
+
+    def renamed(word: str) -> bytes:
+        asset = body_codec.read_asset(data, body)
+        asset.bones = [dataclasses.replace(b, name=b.name.replace("hair", word)) for b in asset.bones]
+        payload, lods = body_codec.encode_body(asset)
+        return rewrite_payloads(data, {asset.index: payload}, relocated={asset.index: lods})
+
+    for word, kind in (("pigtail", "hair"), ("twintail", "hair"), ("Tress", "hair"), ("Locks", "hair"),
+                       ("strand", "hair"), ("block", None), ("stress", None)):
+        assert [(c["kind"], [li["bone"] for li in c["links"]]) for c in model_chains.chains(renamed(word), body)[
+            "chains"]] == ([(kind, [f"{word}_1", f"{word}_2", f"{word}_3", f"{word}_tip"])] if kind else []), word
+    (path := tmp_path / "characters.xbr").write_bytes(renamed("wisp"))
+    given = ("chains", "town_child_1", "--characters", str(path), "--iso", str(usa_iso))
+    code, said, _ = _run(capsys, *given)
+    assert code == 0 and "no hair or cloth chain by its bones' names (--chain BONE=KIND gives one its first bone " \
+        "and kind)" in said
+    for chain, want in (("WISP_1=hair", [("hair", "wisp_1", 4)]), ("wisp_2=cloth", [("cloth", "wisp_2", 3)]),
+                        ("wisp_1=tail", "wisp_1=tail: no chain kind 'tail' (the kinds: hair, cloth)"),
+                        ("nobone=hair", f"nobone=hair: {body} has no bone 'nobone'"),
+                        ("wisp_1", "--chain 'wisp_1': give a chain's first bone and its kind, BONE=KIND")):
+        code, said, err = _run(capsys, *given, "--chain", chain, "--json")
+        if isinstance(want, str):
+            assert (code, err.strip()) == (1, f"model chains: {want}"), chain
+        else:
+            assert (code, [(c["kind"], c["root"], len(c["links"])) for c in json.loads(said)["chains"]]) == (0, want)
+
+
 def _fx(capsys, *argv: str) -> tuple[int, str]:
     """``python -m devkit models fx ARGV``, in this process: (exit code, stdout and stderr)."""
     code = fx.main(list(argv))

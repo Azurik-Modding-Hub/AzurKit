@@ -485,13 +485,21 @@ def _chains(args) -> int:
     ``args.body`` (a body or a species) in the image's characters.xbr or
     ``--characters``: its hair and cloth chains, each link's length and
     mass, the clips keying each chain and the ``jiggle.springs`` rows a
-    recipe would need (``--json``: one object, the species too)."""
+    recipe would need (``--json``: one object, the species too); each
+    ``--chain BONE=KIND`` (Step 4.88b) a chain its names don't show, from
+    its first bone, of that kind."""
     from azurkit.tools.characters import gltf, model_chains
 
     try:
+        given = {}
+        for spec in args.chain or ():
+            bone, sep, kind = spec.rpartition("=")
+            if not (sep and bone and kind):
+                raise ValueError(f"--chain {spec!r}: give a chain's first bone and its kind, BONE=KIND")
+            given[bone] = kind
         characters, config, _ = _characters(args)
         body, species = gltf.resolve_body(characters, config, args.body)
-        report = model_chains.chains(characters, body)
+        report = model_chains.chains(characters, body, given)
     except (OSError, ValueError) as exc:
         return _refused("chains", exc)
     if args.json:
@@ -778,7 +786,9 @@ read."""
 CHAINS = """\
 Lists BODY's bone chains a variant's jiggle.springs rows could swing on X41
 (D536): its hair and its cloth (loincloth panels, booblord's sash and
-tabard, straps), found by their bones' names. Per chain: its links (each
+tabard, straps), found by their bones' names (hair: hair, braid, ponytail,
+pigtail, twintail, tress, lock or strand), or from the first bone and kind
+each --chain BONE=KIND gives (hair or cloth). Per chain: its links (each
 one's length, to its child or its vertices' reach, and mass: the LOD-0
 vertices it weighs at 0.25 or more and its weights' sum), its tip, and the
 clips keying its first link (one that doesn't shows the link unhung under a
@@ -930,6 +940,9 @@ def parser() -> argparse.ArgumentParser:
     v.add_argument("body", help="a body (townspeople/female_2) or a species (town_female_2)")
     characters(v)
     v.add_argument("--json", action="store_true", help="the report as JSON")
+
+    v.add_argument("--chain", action="append", default=None, metavar="BONE=KIND",   # Step 4.88b
+                   help="a chain its bones' names don't show: its first bone and its kind (hair or cloth); repeatable")
 
     def springy(v: argparse.ArgumentParser, recipe: bool = True) -> None:
         v.add_argument("variant", help="a variant: a built-in (booblord) or one of --variant-file's")

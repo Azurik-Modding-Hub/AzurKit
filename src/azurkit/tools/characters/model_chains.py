@@ -6,8 +6,9 @@ the body's own bones, their skin and children as they are).
 
 :func:`chains` finds them by name (:data:`KINDS`: a bone whose name
 names hair or cloth, its parent's doesn't, or its parent holds more
-than one such child) and follows each while the bone has exactly one
-such child, so a hub with several locks (balthazar_airship's
+than one such child), or as ``given`` (Step 4.88b: a chain's first bone
+and its kind, for names that match none), and follows each while the
+bone has exactly one such child, so a hub with several locks (balthazar_airship's
 ``hair_base_joint``) is a chain of its own and each lock another under
 it.  A tail or tentacle isn't listed: its critter's clips key it.  Per
 link: its length (to its child, else the reach of its vertices along
@@ -49,9 +50,14 @@ from azurkit.tools.characters.characters import read_body
 from azurkit.tools.characters.retarget import read_clip
 from azurkit.core.xbr.nodes import named_resources, parse_toc
 
-KINDS = {"hair": re.compile(r"hair|braid|ponytail", re.I),
+KINDS = {"hair": re.compile(r"hair|braid|ponytail|pigtail|twintail|(?<![a-z])(?:tress|lock|strand)(?:e?s)?(?![a-z])",
+                           re.I),
          "cloth": re.compile(r"loincloth|sash|tabard|cape|skirt|strap", re.I)}
-"""A chain's kind by its bones' names."""
+"""A chain's kind by its bones' names: hair by its common names (Step
+4.88b, D1368: pigtail and twintail too, and tress, lock and strand as
+words of their own, so a block, a clock or a stress is none), none a
+creature's tail or a cloth part; a chain named otherwise is given its
+kind (:func:`chains`' ``given``)."""
 HEAVY = 0.25
 """The weight at which a vertex counts as a link's (the design's chainscan)."""
 STARTS = {
@@ -122,7 +128,7 @@ def _ease(pair: tuple[float, float], k: int, n: int) -> float:
     return pair[0] if n < 2 else pair[0] + (pair[1] - pair[0]) * k / (n - 1)
 
 
-def chains(characters_xbr: bytes, body: str) -> dict:
+def chains(characters_xbr: bytes, body: str, given: dict[str, str] | None = None) -> dict:
     """The report (module docstring) on the body ``characters/<body>`` as a
     JSON-able dict: ``body``, ``bones``, ``clips``, ``x41_rows`` (the rows
     X41 holds), ``rows`` (all the chains need) and ``chains``, each
@@ -132,14 +138,28 @@ def chains(characters_xbr: bytes, body: str) -> dict:
     node, or None), ``hub`` (the locks under its last link when it is a
     hub, else 0), ``length``, ``vertices``, ``weight``, ``keyed`` (the
     clips keying its first link), ``unkeyed`` (the clips that don't) and
-    ``rows`` (recipe ``jiggle.springs`` rows).  :class:`ValueError` when
-    there is no such body or it doesn't parse."""
+    ``rows`` (recipe ``jiggle.springs`` rows).  ``given`` (Step 4.88b):
+    ``{bone: kind}``, each bone (in any letter case) and every bone under
+    it a chain of that kind (:data:`KINDS`' names) whatever their names.
+    :class:`ValueError` when there is no such body, it doesn't parse, or
+    ``given`` names a kind that is none or a bone the body lacks."""
     asset = body_codec.read_asset(characters_xbr, body)
     info = read_body(characters_xbr, asset.name)
     names = asset.bone_names
     parents = [b.parent for b in asset.bones]
     origin = [p for _, p in info.bones]
     kind = [_kind(n) for n in names]
+    for bone, k in (given or {}).items():
+        if k not in KINDS:
+            raise ValueError(f"{bone}={k}: no chain kind {k!r} (the kinds: {', '.join(KINDS)})")
+        first = next((i for i, n in enumerate(names) if n.casefold() == bone.casefold()), None)
+        if first is None:
+            raise ValueError(f"{bone}={k}: {asset.name} has no bone {bone!r}")
+        under = [first]
+        for i in under:   # the bone and every bone under it
+            under += [c for c, p in enumerate(parents) if p == i and c not in under]
+        for i in under:
+            kind[i] = k
     kids = [[c for c, p in enumerate(parents) if p == k and kind[c]] for k in range(len(names))]
     children = [sum(1 for p in parents if p == k) for k in range(len(names))]
     masses = _masses(asset)
@@ -213,7 +233,8 @@ def lines(report: dict) -> list[str]:
     by = ", ".join(f"{sum(1 for c in cs if c['kind'] == k)} {k}" for k in KINDS if any(c["kind"] == k for c in cs))
     out = [f"{report['body']}: {report['bones']} bones, {report['clips']} clips; "
            + (f"{_n(len(cs), 'chain')} ({by}) X41's springs could drive, {_n(report['rows'], 'spring row')} "
-              f"(X41 holds {report['x41_rows']})" if cs else "no hair or cloth chain")]
+              f"(X41 holds {report['x41_rows']})" if cs else
+              "no hair or cloth chain by its bones' names (--chain BONE=KIND gives one its first bone and kind)")]
     for c in cs:
         tip = f" to {c['tip']}" if c["tip"] else ""
         unkeyed = (f" (not by {', '.join(c['unkeyed'][:6])}{', ...' if len(c['unkeyed']) > 6 else ''}: "
