@@ -282,7 +282,7 @@ import re
 import struct
 import urllib.parse
 from collections import Counter
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 from pathlib import Path
 
 import numpy as np
@@ -909,9 +909,21 @@ class MeshSpec:
     (:mod:`azurik_mod.assets.gltf_import`)."""
     drop: tuple[str, ...] = ()
     """The bone subtrees whose vertices leave LOD 0 (the module docstring's drop, :func:`_drop`)."""
+    joints: tuple[tuple[str, tuple[float, float, float]], ...] = ()
+    """The joints moved (Step 4.88a, D1364): (bone, its bind origin in the
+    model's frame), by name; every other bone keeps its offset from its
+    parent (:func:`~azurkit.tools.characters.skeleton.move_joints`, run
+    before the ops, so they centre on the moved joints)."""
+
+    def __repr__(self) -> str:
+        """The dataclass's own, ``joints`` only where it moves one: a spec
+        without them reads as before them (the parts' and shipped rows' keys
+        are its ``repr``)."""
+        shown = [f.name for f in fields(self) if f.name != "joints" or self.joints]
+        return f"{type(self).__qualname__}({', '.join(f'{n}={getattr(self, n)!r}' for n in shown)})"
 
 
-SIZES = {RoundOp: "round", ScaleOp: "scale"}
+SIZES ={RoundOp: "round", ScaleOp: "scale"}
 """The op kinds a recipe's ``shapes`` (Step 2.164b, D455: a slider's
 value) can size (:func:`sized`); a shape naming an op of another kind is
 refused by name (the 2.164 critique's B16)."""
@@ -1019,6 +1031,14 @@ class MeshPlan:
     bones (:func:`~azurik_mod.assets.jiggle.rig`'s ``late``)."""
     dropped: tuple[int, ...] = ()
     """The LOD-0 groups the drop took off (Step 4.3: :func:`_drop`), which :func:`assemble` leaves out."""
+    joints: tuple = ()
+    """The bone records the spec's joints changed (Step 4.88a, D1364), ((index, name, record), ...), which
+    :func:`assemble` writes."""
+    moves: tuple = ()
+    """Each bone whose rest translation the joints moved, ((name, its move in its parent's frame), ...)."""
+    refitted: tuple[str, ...] = ()
+    """The body's own clips W24 re-fitted on the moved joints (:func:`~azurkit.tools.characters.clip_refit.refit_own`,
+    set by the dress after its write)."""
 
 
 # --------------------------------------------------------------------------- the body
@@ -2420,12 +2440,14 @@ ones nest 6 deep; ``core.jsondepth``: the parser's own limit is each
 platform's, a ``RecursionError`` no refusal names)."""
 
 
-def _load(path: Path) -> tuple[dict, list[bytes], str]:
+def _load(path: Path, data: bytes | None = None) -> tuple[dict, list[bytes], str]:
     """The document, its buffers and the file's sha256 (``.glb``: its
-    bytes; ``.gltf``: its bytes, then each external buffer's in order).
+    bytes; ``.gltf``: its bytes, then each external buffer's in order);
+    ``data``: the file's bytes as read already (a clip re-rested in memory,
+    Step 4.88a), its buffers still beside ``path``.
     JSON nested past :data:`GLTF_NESTING`, or an ``asset`` that isn't
     glTF 2.0's object, raises :class:`ValueError` (a handed file's)."""
-    data = path.read_bytes()
+    data = path.read_bytes() if data is None else data
     sha = hashlib.sha256(data)
     chunk = None
     if data[:4] == _GLB:
@@ -2574,8 +2596,11 @@ def skin_frame(doc: dict, buffers: list[bytes], skin: dict, names, binds, body: 
     off = [max(abs(x[r][c] - mean[r][c]) for r in range(3) for c in range(4)) for x in frames]
     worst = max(range(len(off)), key=off.__getitem__)
     if off[worst] > FRAME:
-        raise ValueError(f"the skeleton's bind pose changed: {names[known[worst][0]]} by {off[worst]:.2g}: "
-                         "move vertices, not bones")
+        turned = max(abs(frames[worst][r][c] - mean[r][c]) for r in range(3) for c in range(3)) > FRAME
+        raise ValueError(f"the skeleton's bind pose changed: {names[known[worst][0]]} by {off[worst]:.2g}"
+                         + (" (it turned: a recipe's mesh.joints moves a joint, never turns one)" if turned else
+                            " (its place: a recipe's mesh.joints moves a joint)")
+                         + ": move vertices, not bones")
     snap = [[float(round(mean[r][c])) for c in range(3)] for r in range(3)]
     permutation = (all(abs(x) in (0.0, 1.0) for row in snap for x in row)
                    and all(sum(abs(x) for x in row) == 1 for row in snap)
@@ -5752,16 +5777,35 @@ def _mesh_of(asset) -> _Mesh:
             heavy.append(top)
         tris += [(first + a, first + b, first + c) for a, b, c in grp.triangles]
         groups.append(MeshGroup(0, g, tuple(grp.palette), 0, 0, len(grp.vertices)))
-    names = tuple(b.name for b in asset.bones)
-    parents = tuple(b.parent for b in asset.bones)
+    names, parents, origins, binds = _frames(asset)
+    return _Mesh(asset.name, len(asset.lods), tuple(groups), tuple(ids), tuple(keys), tuple(pos), tuple(nrm),
+                 tuple(uvs), tuple(skins), tuple(heavy), tuple(tris), names, parents, origins, binds)
+
+
+def _frames(asset) -> tuple[tuple[str, ...], tuple[int, ...], tuple[Vec, ...], tuple[tuple[float, ...], ...]]:
+    """A decoded body's bone names, parents, bind origins (each inverse
+    bind's, as ``characters._bones`` reads a stored one) and inverse binds."""
     binds = tuple(struct.unpack_from("<16f", b.record, 0x60) for b in asset.bones)
     origins = []
     for m in binds:
         r0, r1, r2, t = m[0:3], m[4:7], m[8:11], m[12:15]
         det = _dot(r2, _cross(r0, r1))
         origins.append(tuple(-_dot(t, _cross(u, v)) / det for u, v in ((r1, r2), (r2, r0), (r0, r1))))
-    return _Mesh(asset.name, len(asset.lods), tuple(groups), tuple(ids), tuple(keys), tuple(pos), tuple(nrm),
-                 tuple(uvs), tuple(skins), tuple(heavy), tuple(tris), names, parents, tuple(origins), binds)
+    return tuple(b.name for b in asset.bones), tuple(b.parent for b in asset.bones), tuple(origins), binds
+
+
+def moved_body(characters_xbr: bytes, body: str, spec: MeshSpec):
+    """``characters/<body>`` decoded with ``spec``'s joints moved (Step
+    4.88a, D1364: :func:`~azurkit.tools.characters.skeleton.move_joints`),
+    each moved bone's move and the records that changed, ((index, name,
+    record), ...)."""
+    from azurkit.tools.characters import body_codec, skeleton
+
+    asset = body_codec.read_asset(characters_xbr, body)
+    before = [b.record for b in asset.bones]
+    moves = skeleton.move_joints(asset, dict(spec.joints))
+    return asset, tuple(sorted(moves.items())), tuple(
+        (k, b.name, b.record) for k, b in enumerate(asset.bones) if b.record != before[k])
 
 
 def _code_entry(code: int) -> int:
@@ -5808,7 +5852,7 @@ def _prepare(characters_xbr: bytes, body: str, spec: MeshSpec, base_dir: Path | 
         path = Path(base_dir or ".") / file
         if not path.is_file():
             raise ValueError(f"mesh.gltf.file {file!r}: no such file ({path})")
-        imported = gltf_import.read(characters_xbr, body, path, spec.gltf_import)
+        imported = gltf_import.read(characters_xbr, body, path, spec.gltf_import, joints=dict(spec.joints))
         if imported.sha256 != sha:
             raise ValueError(f"mesh.gltf.file {file!r}: its sha256 is {imported.sha256}, not the recipe's {sha} "
                              "(`python -m devkit models model import` prints the row)")
@@ -5816,6 +5860,9 @@ def _prepare(characters_xbr: bytes, body: str, spec: MeshSpec, base_dir: Path | 
         base = list(mesh.positions)
     else:
         mesh = _read_mesh(characters_xbr, body)
+        if spec.joints:   # Step 4.88a (D1364): the ops centre on the moved joints, a glTF edit is read against them
+            _, _, origins, binds = _frames(moved_body(characters_xbr, body, spec)[0])
+            mesh = replace(mesh, origins=origins, binds=binds)
         base, edit = _base(mesh, spec, base_dir)
     mesh, base = _drop(mesh, spec, base)
     count = len(mesh.ids)
@@ -6259,15 +6306,19 @@ def plan(characters_xbr: bytes, body: str, spec: MeshSpec, base_dir: Path | None
         stored = len(imported.asset.lods[0].groups) if imported is not None else \
             sum(1 for g in mesh_groups(characters_xbr, body) if g.lod == 0)
         dropped = tuple(g for g in range(stored) if g not in held)
+    joints = moves = ()
+    if spec.joints:   # Step 4.88a (D1364): the records written whole, the moves the clips' re-fit reads
+        _, moves, joints = (moved_body(characters_xbr, body, spec) if imported is None
+                            else (None, imported.moves, imported.joints))
     every = ()
-    whole = bool(added) or imported is not None or bool(remapped) or bool(bound) or bool(dropped)
+    whole = bool(added) or imported is not None or bool(remapped) or bool(bound) or bool(dropped) or bool(joints)
     if whole:
         every = tuple(by_index.get(k) or (mesh.normals[k] if k < vanilla_count else
                                           _f32(_unit(mesh.normals[k]) or (0.0, 0.0, 1.0))) for k in range(len(mesh.ids)))
     return MeshPlan(mesh.body, len(mesh.positions), at, normals, largest, len(spec.ops), placed, turned,
                     det_min, edit, tucked, added, mesh if whole else None, tuple(after) if whole else (), every,
                     imported, rounded, remapped, bound, repaint, {mesh.ids[k]: d for k, d in sorted(late.items())},
-                    dropped)
+                    dropped, joints, moves)
 
 
 def _vanilla_here(before: bytes, plan: MeshPlan, vanilla_xbr: bytes) -> None:
@@ -6298,6 +6349,10 @@ def assemble(characters: bytes, plan: MeshPlan, vanilla_xbr: bytes):
         asset = copy.deepcopy(plan.imported.asset)
     else:
         asset = body_codec.read_asset(before, plan.body)
+    for k, name, record in plan.joints:   # Step 4.88a (D1364): the moved joints' records (an import's has them)
+        if k >= len(asset.bones) or asset.bones[k].name != name:
+            raise ValueError(f"W24: {plan.body} has no bone {name!r} at {k} for its moved joint")
+        asset.bones[k] = body_codec.Bone(name, record)
     mesh = plan.mesh
     groups = {g: grp for g, grp in enumerate(asset.lods[0].groups)}
     local = {}

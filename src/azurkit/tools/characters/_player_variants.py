@@ -56,7 +56,11 @@ variant as it measures any build.
   by default, or ``topology`` or ``weights``, Step 2.154}, an edited glTF of the
   base's body, user recipes only; ``keep``, bones whose vertices the ops
   leave; ``drop``, bones whose vertices leave the mesh, Step 4.3; ``ops``,
-  deform ops: :mod:`azurik_mod.assets.mesh_edit`) and
+  deform ops: :mod:`azurik_mod.assets.mesh_edit`; ``joints``, {bone: [x, y,
+  z]} bind origins in the model's frame, the bones it lists moved there
+  before the ops, every other keeping its offset from its parent, and the
+  clips re-fitted on them, Step 4.88a, D1364: :mod:`.clip_refit`; never
+  beside ``places`` or on garret4's own body) and
   ``arms`` ({``out_deg``}: both ``*_arm_1`` turned out in every clip the
   body plays but the recipe's own, W28, Step 2.143: :func:`restyled`)
   and ``jiggle`` (leaf bones on springs baked into every clip but its
@@ -1434,7 +1438,7 @@ def clip_folder(variant) -> Path:
 
 
 def gltf_clip(characters: bytes, body: Body, p: dict, markers: dict[str, int], *, folder: Path,
-              builtin: bool = False, lent: bool = False) -> Clip:
+              builtin: bool = False, lent: bool = False, moved: tuple | None = None) -> Clip:
     """A clip made in Blender (Step 2.158, D465): the animation
     ``animation`` of the glTF ``file`` in ``folder``, its sha256 checked,
     read as a clip of ``body`` as the build has it here (after W24 and
@@ -1448,7 +1452,11 @@ def gltf_clip(characters: bytes, body: Body, p: dict, markers: dict[str, int], *
     :data:`ROOT_TRAVEL_MAX` of the body's height is refused, and so is a
     built-in's file that carries a mesh or an image.  ``lent`` (a clip
     another body's recipe bakes, :func:`baked_clip`): its keys on nodes
-    that are no bone of ``body`` dropped.  A read is a part kept by its
+    that are no bone of ``body`` dropped.  ``moved`` (Step 4.88a, D1364:
+    the recipe's joints moved, :func:`~azurkit.tools.characters.clip_refit.moved_rests`):
+    a file on vanilla's joints is re-rested onto the moved ones in memory,
+    one on the moved ones read as it is, any other refused naming the bone
+    (:func:`~azurkit.tools.characters.clip_refit.on_rests`).  A read is a part kept by its
     inputs' content (:mod:`~azurkit.tools.characters.parts`, Step 4.6o;
     the file's sha256, the animation and
     :func:`~azurik_mod.assets.clip_import.read_key`: what it reads of the
@@ -1469,12 +1477,23 @@ def gltf_clip(characters: bytes, body: Body, p: dict, markers: dict[str, int], *
         if doc.get("meshes") or doc.get("images"):
             raise ValueError(f"gltf: file {p['file']!r}: a built-in's clip file holds bones and keys only, no mesh "
                              "or image")
+    data = None
+    if moved is not None:   # Step 4.88a (D1364): authored on vanilla's joints, re-rested on the moved ones
+        from azurkit.tools.characters import clip_refit
+
+        raw = path.read_bytes()
+        try:
+            data = clip_refit.on_rests(raw, moved)
+        except (ValueError, UnicodeDecodeError, KeyError, TypeError, struct.error) as exc:
+            raise ValueError(f"gltf: file {p['file']!r}: {exc}") from None
+        data = None if data is raw else data
     read = clip_import.read_key(characters, body.name, [p["animation"]])
-    key = parts.key("clip", read, sha, p["animation"], lent) if read is not None else None
+    key = parts.key("clip", read, sha, p["animation"], lent, repr(moved) if moved else None) \
+        if read is not None else None
     if key is not None and (kept := parts.get(key, "clip")) is not None:
         got = parts.load(kept)
     else:
-        got = clip_import.read_clips(characters, body.name, path, [p["animation"]], bones_only=lent)[0]
+        got = clip_import.read_clips(characters, body.name, path, [p["animation"]], bones_only=lent, data=data)[0]
         if key is not None:
             kept = parts.dump(got)
             parts.put(key, kept, len(kept))
@@ -2285,7 +2304,14 @@ def _mesh(where: str, mesh, builtin: bool) -> MeshSpec:
     """The recipe's ``mesh`` (W24, Step 2.142), checked with no game data:
     the body's bones, the glTF and the folds are the build's to check."""
     where = f"{where}: mesh"
-    _keys(where, mesh, (), ("gltf", "keep", "ops", "drop"))
+    _keys(where, mesh, (), ("gltf", "keep", "ops", "drop", "joints"))
+    joints = ()
+    if "joints" in mesh:   # Step 4.88a (D1364): bind origins in the model's frame, by bone
+        table = mesh["joints"]
+        if not isinstance(table, dict) or not table:
+            raise ValueError(f"{where}.joints: {table!r} is not an object of {{bone: [x, y, z]}} (one bone at least)")
+        joints = tuple(sorted((_string(f"{where}.joints", bone), _vec(f"{where}.joints.{bone}", origin, 3))
+                              for bone, origin in table.items()))
     gltf = None
     if "gltf" in mesh:
         if builtin:
@@ -2306,10 +2332,10 @@ def _mesh(where: str, mesh, builtin: bool) -> MeshSpec:
     for i, op in enumerate(ops):
         parsed.append(_mesh_op(f"{where}.ops[{i}]", op))
     drop = _names(f"{where}.drop", mesh.get("drop", []))
-    if gltf is None and not parsed and not drop:
-        raise ValueError(f"{where}: neither a gltf, ops nor a drop")
+    if gltf is None and not parsed and not drop and not joints:
+        raise ValueError(f"{where}: neither a gltf, ops, a drop nor joints")
     return MeshSpec(gltf, _names(f"{where}.keep", mesh.get("keep", [])), tuple(parsed),
-                    mesh["gltf"].get("import", "positions") if gltf else "positions", drop)
+                    mesh["gltf"].get("import", "positions") if gltf else "positions", drop, joints)
 
 
 _OP_KEYS = {
@@ -3013,6 +3039,9 @@ def _variant(name: str, recipe, source: str, files: str = "") -> Variant:
                 raise ValueError(f"{where}: {key} {value}: a recipe on garret4's own body can't ask it: {why}")
         if "fx_ring" in recipe:
             raise ValueError(f"{where}: fx_ring: a recipe on garret4's own body can't ask it: {G4_NO_RING}")
+        if isinstance(recipe.get("mesh"), dict) and "joints" in recipe["mesh"]:   # Step 4.88a (D1364)
+            raise ValueError(f"{where}: mesh.joints: a recipe on garret4's own body can't move his joints: every "
+                             "clip B bakes for another body reads his records")
     mode = recipe.get("mode", "own")
     if mode in RETIRED_MODES:
         raise ValueError(f"{where}: mode {RETIRED_MODES[mode]}")
@@ -3134,6 +3163,9 @@ def _variant(name: str, recipe, source: str, files: str = "") -> Variant:
         raise ValueError(f"{where}: jiggle: its shapes are mesh ops by name, and the recipe has no mesh")
     places = _places(f"{where}: places", recipe["places"], jiggle, source == "built-in") \
         if "places" in recipe else None
+    if places is not None and (mesh is not None and mesh.joints or places[1].joints):   # Step 4.88a (D1364)
+        raise ValueError(f"{where}: places: they pin its jiggle bones where another build put them on its "
+                         "vanilla joints, and its mesh.joints moves them: re-rest its clips instead")
     ring = check_fx_ring(f"{where}: fx_ring", recipe.get("fx_ring", {}))
     weapon = recipe.get("weapon")
     if weapon is not None and not (isinstance(weapon, str) and _NAME.match(weapon)):
@@ -4210,7 +4242,7 @@ def clip_rate(variant: Variant, column: str) -> float | None:
 
 
 def grow(characters: bytes, index_xbr: bytes | None, body: Body, variant: Variant, xbe: bytes | None = None,
-         fx_xbr: bytes | None = None) -> tuple[bytes, bytes | None]:
+         fx_xbr: bytes | None = None, stored: bytes | None = None) -> tuple[bytes, bytes | None]:
     """W22: ``characters.xbr`` and ``index.xbr`` with ``variant``'s
     markers grown on ``body`` (after B: each with its ``marker_source``'s
     record defaults, garret4's at rest off, so no clip without a track
@@ -4225,7 +4257,9 @@ def grow(characters: bytes, index_xbr: bytes | None, body: Body, variant: Varian
     made on a clone of the stand's graph added as ``characters/<body>/v/fx/
     fx_stand``, which X38 spawns in its place (Step 2.155b, D501).
     With ``index_xbr`` ``None`` (the attack listing's scratch copy, Step
-    2.198) no index.xbr comes back.  :class:`ValueError` names what blocks it."""
+    2.198) no index.xbr comes back.  ``stored``, the image's characters.xbr: a
+    recipe's glTF clip on vanilla's joints re-rested onto its ``mesh.joints``
+    (Step 4.88a, :func:`gltf_clip`'s ``moved``).  :class:`ValueError` names what blocks it."""
     source = variant.marker_source
     try:
         records = {name: values for name, values in marker_records(characters, source)}
@@ -4242,8 +4276,14 @@ def grow(characters: bytes, index_xbr: bytes | None, body: Body, variant: Varian
         have.add(m.casefold())
     markers = {name: i for i, name in enumerate([*body.markers, *(n for n, _ in added)])}
     new = []
+    moved = None
+    if stored is not None and variant.mesh is not None and variant.mesh.joints and any(
+            p["generator"] == "gltf" for p in variant.clips.values()):
+        from azurkit.tools.characters import clip_refit
+
+        moved = clip_refit.moved_rests(stored, characters, body.name)
     for clip, params in sorted(variant.clips.items()):
-        where = {"folder": clip_folder(variant), "builtin": files_shipped(variant)} \
+        where = {"folder": clip_folder(variant), "builtin": files_shipped(variant), "moved": moved} \
             if params["generator"] == "gltf" else {}
         made = GENERATORS[params["generator"]].make(characters, body, params, markers, **where)
         new.append(NewResource(f"characters/{body.name}/{VARIANT_DIR}{clip}".casefold(), "banm", write_clip(made)))

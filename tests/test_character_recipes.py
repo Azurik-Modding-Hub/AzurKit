@@ -172,6 +172,15 @@ _LOAD_REFUSALS = [({n: r}, "test", taken, said) for r, n, taken, said in (
     (_with(mesh={"ops": [TAPER | {"factors": [1.2, 0.9]}]}), "booblord", (),
      "mesh.ops[0].factors[0]: 1.2 must be above 0 and at most 1 (a taper narrows"),
     (_with(mesh={"ops": [TUCK | {"margin": -1}]}), "booblord", (), "mesh.ops[0].margin: -1 must be at least 0"),
+    (_with(mesh={"joints": {}}), "booblord", (), "mesh.joints: {} is not an object of {bone: [x, y, z]}"),
+    (_with(mesh={"joints": {"spine_2": [0, 1]}}), "booblord", (), "mesh.joints.spine_2: [0, 1] is not a list of 3"),
+    (_with(mesh={"joints": {"spine_2": [0, 1, float("nan")]}}), "booblord", (),
+     "mesh.joints.spine_2[2]: nan is not a finite number"),
+    (_with(mesh={"ops": [NAMED], "joints": {"spine_2": [0, 0.1, 1]}}, jiggle=JIGGLE,
+           places={"of": "booblord", "mesh": {"ops": [NAMED]}, "jiggle": JIGGLE}), "booblord", (),
+     "places: they pin its jiggle bones where another build put them on its vanilla joints"),
+    ({"base": "garret4", "mesh": {"joints": {"spine_2": [0, 0.1, 1]}}}, "booblord", (),
+     "mesh.joints: a recipe on garret4's own body can't move his joints"),
     (_with(shapes={"bust": {"title": "Bust size", "ops": ["bust"]}}), "booblord", (),
      "shapes: a shape sizes the recipe's mesh ops, and it has no mesh"),
     (_with(mesh={"ops": [NAMED]}, shapes={"bust": {"title": "Bust size", "ops": ["chest"], "value": 1.2}}),
@@ -325,6 +334,8 @@ def test_a_recipe_that_cant_build_fails_by_name(recipes, source, taken, said):
     an fx edit's inherit, anchor, blend or ramp; its sounds, WAVs, mesh ops,
     shapes, jiggle, LODs, fx ring, weapon, effects rows, idles, slots,
     texture scale, colours and victory cancel each out of what they hold;
+    a mesh's joints that aren't bones to three finite numbers, beside
+    places, or on garret4's own body (Step 4.88a);
     and a ``from`` that names no recipe, chains, lays over more than its
     labels, or adds what its parent can't take. A built-in (``built-in``)
     takes no glTF."""
@@ -445,7 +456,9 @@ _BUILD_REFUSALS = (
     (_with(slots={"run": "idle", "run_backwards": "idle"}), "tspin", {},
      "slots.run: idle plants no foot that moves back (at least 0.05 of its height a second)"),
     (_with(slots={"victory_1": "spin"}), "tspin", {},
-     "slots.victory_1: v/spin keys m_damage above 0, which a victory never"))
+     "slots.victory_1: v/spin keys m_damage above 0, which a victory never"),
+    ({"base": "town_child_1", "mesh": {"joints": {"tail": [0, 0, 1]}}}, "tspin", {},
+     "(a variant of town_child_1): joints: townspeople/child_1 has no bone 'tail'"))
 
 
 @pytest.mark.parametrize("recipe, name, given, said", _BUILD_REFUSALS, ids=[_id(said) for *_, said in _BUILD_REFUSALS])
@@ -467,8 +480,9 @@ def test_a_recipe_that_cant_build_fails_by_name_at_build(usa_iso, tmp_path, reci
     starts, a ring edit or stand trigger its graph lacks, a weapon that
     isn't one, an effects row beside the kit's throw, on no column, of size
     0, on a ring turned off or fading past 16 bits of ms, an idle, gait or
-    victory clip that doesn't loop, plant or stay harmless, and a bake from
-    a clip its body lacks or onto a body it doesn't serve."""
+    victory clip that doesn't loop, plant or stay harmless, a bake from
+    a clip its body lacks or onto a body it doesn't serve, and a joint moved
+    on a bone the body lacks (Step 4.88a)."""
     with pytest.raises(ValueError) as caught:
         _planned(usa_iso, tmp_path, recipe, name, **given)
     assert said in str(caught.value)
@@ -1629,6 +1643,57 @@ def _clips(data: bytes, body: str) -> dict:
     return {k: (data[toc[i].file_offset:toc[i].file_offset + toc[i].size], read_clip(data, toc[i].file_offset))
             for i, name in named_resources(data).items()
             if (k := name.casefold()).startswith(prefix) and toc[i].tag == "banm"}
+
+
+def test_moved_joints_bake_garret4s_clips_at_the_hip_ratio_and_a_placed_bodys_npcs_keep_its_clips(usa_iso):
+    """Step 4.88a (D1364): a recipe's ``mesh.joints`` on a body a level
+    places (a shorter body: every joint's height x 0.9, a synthetic table)
+    dresses, the moved records in the player's copy of the body: B's baked
+    clips ride the moved rig, each root height key over
+    garret4's ``m_feet`` the hip ratio times the vanilla bake's; its own clips
+    stay vanilla's bytes for its NPCs (P2 gives them vanilla's records), the
+    player playing copies re-fitted on the moved joints (``j/``: the root's
+    height about its rest by the hip ratio, every other track its own), which
+    X11 names in the slots that played them."""
+    from azurkit.tools.characters import body_codec, clip_refit, skeleton
+    from azurkit.tools.characters._player_slots import BASE_CLIPS
+    from azurkit.tools.characters.retarget import Retarget, bake_clip
+
+    body = "townspeople/girlchild_1"
+    vanilla = _vanilla_file(usa_iso, CHARACTERS)
+    asset = body_codec.read_asset(vanilla, body)
+    table = {b.name: [w[0][3], w[1][3], 0.9 * w[2][3]] for b, w in zip(asset.bones, skeleton.rest_worlds(asset))}
+    worn = load_variants(json.dumps({"shorter": {"base": "town_girlchild_1", "mesh": {"joints": table}}}), "test",
+                         ())["shorter"]
+    staging, lines = _dress(usa_iso, worn)
+    out = bytes(staging["characters.xbr"])
+    assert any("of its joints moved (mesh.joints)" in line and "as the player's copies (j/)" in line for line in lines)
+    old, new = Rig.read(vanilla, body), Rig.read(out, f"{body}/v/skin")   # the player's copy of the body (P2)
+    assert Rig.read(out, body).bones == old.bones   # its NPCs' records: vanilla's
+    thighs = [k for k, b in enumerate(old.bones) if b.name in ("left_leg_1", "right_leg_1")]
+    r = sum(new.positions[k][2] for k in thighs) / sum(old.positions[k][2] for k in thighs)
+    assert abs(r - 0.9) < 1e-6
+    rt, have, mine = Retarget(vanilla, body), _clips(out, body), _clips(vanilla, body)
+    for name in ("jump", "superjump", "hoist"):
+        his = named_clip(vanilla, "garret4", name)
+        feet = next((tr.keys for tr in his.markers if tr.target == rt.feet and tr.comp == 2), None)
+        was = next(tr for tr in bake_clip(rt, his).bones if tr.target == rt.root and tr.comp == 2)
+        now = next(tr for tr in have[f"characters/{body}/g4/{name}"][1].bones if tr.target == rt.root and tr.comp == 2)
+        f = (lambda t: evaluate(feet, t)) if feet else (lambda t: 0.0)
+        assert len(now.keys) == len(was.keys) and max(abs(n[1] - f(n[0]) - r * (w[1] - f(w[0])))
+                                                      for n, w in zip(now.keys, was.keys)) < 1e-5, name
+    own = clip_refit.own_clips(vanilla, body)
+    for name in own:
+        key = f"characters/{body}/{name}"
+        assert have[key][0] == mine[key][0], name   # the NPCs' clip: vanilla's bytes
+        a, b = mine[key][1], have[f"characters/{body}/j/{name}"][1]
+        assert [tr for tr in a.bones if (tr.target, tr.comp) != (0, 2)] == \
+            [tr for tr in b.bones if (tr.target, tr.comp) != (0, 2)] and a.markers == b.markers, name
+        for x, y in zip(*(next(tr.keys for tr in c.bones if (tr.target, tr.comp) == (0, 2)) for c in (a, b))):
+            assert abs(y[1] - (new.bones[0].t[2] + r * (x[1] - old.bones[0].t[2]))) < 1e-5, name
+    with _building(usa_iso):
+        played, _ = _slots(bytes(staging["default.xbe"]), [BASE_CLIPS.index(s) for s in ("idle", "run")])
+    assert played == ["j/idle", "j/run"]
 
 
 def test_a_variants_arms_hang_wider_in_every_clip_but_its_own(usa_iso, booblord):

@@ -1,5 +1,6 @@
 """A body's skeleton edited (Step 2.154, D443, D444): a bone added with
-its name, parent and bind pose, or a bone renamed, in a
+its name, parent and bind pose, or a bone renamed, or (Step 4.88a, D1364:
+:func:`move_joints`) its joints moved without turning, in a
 :class:`~azurik_mod.assets.body_codec.BodyAsset` that
 :func:`~azurik_mod.assets.body_codec.write_asset` then writes.
 
@@ -89,6 +90,12 @@ def _mul(a: Matrix, b: Matrix) -> Matrix:
 def rest_worlds(asset: BodyAsset) -> list[Matrix]:
     """Each bone's rest world (4x4, column vectors, the model's frame) by
     the engine model (module docstring)."""
+    return _worlds(asset)[0]
+
+
+def _worlds(asset: BodyAsset) -> tuple[list[Matrix], list[Matrix]]:
+    """:func:`rest_worlds`, and each bone's world before its own rest scale
+    (the frame a compensated child composes with)."""
     unscaled: list[Matrix] = []
     world: list[Matrix] = []
     for b in asset.bones:
@@ -104,7 +111,7 @@ def rest_worlds(asset: BodyAsset) -> list[Matrix]:
             local = _mul(world[p], local)
         unscaled.append(local)
         world.append(_mat([row[:3] for row in local[:3]], [row[3] for row in local[:3]], f["s"]))
-    return world
+    return world, unscaled
 
 
 def _world_rotation(asset: BodyAsset, k: int) -> Quat:
@@ -190,6 +197,99 @@ def add_bone(asset: BodyAsset, name: str, parent: str | None, origin: Sequence[f
     return k
 
 
+KEEP = 1e-6
+"""How far (model units) a listed bone's origin may sit from where its kept
+rest puts it and still keep its record (a table that lists every bone moves
+only the ones it moves)."""
+
+
+def _identity_off(world: Matrix, bind) -> float:
+    """How far ``world`` times the inverse bind ``bind`` (D3D rows) sits
+    from the identity, an entry's most."""
+    inv = [[bind[4 * c + r] for c in range(4)] for r in range(4)]
+    return max(abs(sum(world[i][j] * inv[j][k] for j in range(4)) - (1.0 if i == k else 0.0))
+               for i in range(4) for k in range(4))
+
+
+def move_joints(asset: BodyAsset, origins: dict[str, Sequence[float]]) -> dict[str, Vec]:
+    """Each bone ``origins`` names (bone name -> its bind origin, the
+    model's frame) moved there without turning (Step 4.88a, D1364), in
+    place: parents first, its rest translation the origin in its parent's
+    bind frame (a compensated child's divided by its parent's rest scale),
+    and every bone whose bind origin moves with it (the bones under it keep
+    their offsets from their parents) its inverse bind's translation
+    rewritten, its rotation rows kept, so each skins as the identity at
+    rest (within 1e-5, as :func:`add_bone` checks).  JO, RA, the rest
+    rotation and scale stay, so a clip's rotation keys mean the same on the
+    moved joints.  A listed bone within :data:`KEEP` of where its kept rest
+    puts it keeps its record.  Gives each bone whose rest translation moved
+    its move (the record's new value less its old, its parent's frame).
+    :class:`ValueError` names an unknown bone, an origin that isn't three
+    finite numbers, a parent whose bind isn't rigid, or a record that
+    doesn't compose back (the asset is left as it was)."""
+    index = {b.name: k for k, b in enumerate(asset.bones)}
+    asked: dict[int, Vec] = {}
+    for name, origin in origins.items():
+        if name not in index:
+            raise ValueError(f"joints: {asset.name} has no bone {name!r}")
+        o = tuple(float(c) for c in origin)
+        if len(o) != 3 or not all(math.isfinite(c) for c in o):
+            raise ValueError(f"joints.{name}: its origin needs three finite numbers")
+        asked[index[name]] = o
+    if any(b.parent >= k for k, b in enumerate(asset.bones)):
+        raise ValueError(f"joints: {asset.name}'s bones aren't each after their parent")
+    before = list(asset.bones)
+    old, _ = _worlds(asset)
+    moved: dict[str, Vec] = {}
+    try:
+        for k in sorted(asked):
+            world, unscaled = _worlds(asset)
+            f = fields(asset.bones[k])
+            p = f["parent"]
+            o = asked[k]
+            if max(abs(o[i] - world[k][i][3]) for i in range(3)) <= KEEP:
+                continue
+            if p < 0:
+                t = o
+            else:
+                frame = unscaled[p] if f["compensate"] else world[p]
+                if not _rigid(frame):
+                    raise ValueError(f"joints.{asset.bones[k].name}: the bind of its parent {asset.bones[p].name!r} "
+                                     "carries a scale, so no place under it is exact")
+                r = [row[:3] for row in frame[:3]]
+                d = [o[i] - frame[i][3] for i in range(3)]
+                t = tuple(sum(r[j][i] * d[j] for j in range(3)) for i in range(3))
+                if f["compensate"]:
+                    ps = fields(asset.bones[p])["s"]
+                    if any(not s for s in ps):
+                        raise ValueError(f"joints.{asset.bones[k].name}: its parent's rest scale is 0")
+                    t = tuple(t[i] / ps[i] for i in range(3))
+            rec = bytearray(asset.bones[k].record)
+            struct.pack_into("<3f", rec, 0x30, *t)
+            asset.bones[k] = Bone(asset.bones[k].name, bytes(rec))
+            new_t = struct.unpack_from("<3f", rec, 0x30)
+            moved[asset.bones[k].name] = tuple(a - b for a, b in zip(new_t, f["t"]))
+        new, _ = _worlds(asset)
+        for k, b in enumerate(asset.bones):
+            if old[k] == new[k] and k not in asked:
+                continue
+            rec = bytearray(b.record)
+            m = struct.unpack_from("<16f", rec, 0x60)
+            if any(abs(new[k][i][3] - old[k][i][3]) > 0.0 for i in range(3)):
+                o = [new[k][i][3] for i in range(3)]
+                struct.pack_into("<3f", rec, 0x90, *(-sum(o[i] * m[4 * i + j] for i in range(3)) for j in range(3)))
+                asset.bones[k] = Bone(b.name, bytes(rec))
+            err = _identity_off(new[k], struct.unpack_from("<16f", rec, 0x60))
+            if k in asked:
+                err = max(err, max(abs(new[k][i][3] - asked[k][i]) for i in range(3)))
+            if err > 1e-5:
+                raise ValueError(f"joints.{b.name}: its record composes {err:.2g} off the place asked")
+    except ValueError:
+        asset.bones[:] = before
+        raise
+    return moved
+
+
 def rename_bone(asset: BodyAsset, old: str, new: str) -> None:
     """Bone ``old`` renamed ``new``; :class:`ValueError` for an unknown
     bone or a taken or bad name."""
@@ -200,4 +300,4 @@ def rename_bone(asset: BodyAsset, old: str, new: str) -> None:
     asset.bones[k] = Bone(new, asset.bones[k].record)
 
 
-__all__ = ["PARENT_MAX", "add_bone", "fields", "rename_bone", "rest_worlds"]
+__all__ = ["KEEP", "PARENT_MAX", "add_bone", "fields", "move_joints", "rename_bone", "rest_worlds"]

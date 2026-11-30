@@ -579,7 +579,7 @@ from azurkit.tools.characters import CHAINS, DEFAULT_CHAIN
 from azurkit.tools.characters import fx_edit, fx_templates
 from azurkit.tools.characters import jiggle as jiggles
 from azurkit.tools.characters import jiggle_rt
-from azurkit.tools.characters import mesh_edit
+from azurkit.tools.characters import clip_refit, mesh_edit
 from azurkit.tools.characters.grades import load_grades
 from azurkit.tools.characters.model_chains import KINDS as CHAIN_KINDS
 from azurkit.tools.characters.paint import located, npc_body, skin_key, write_colours
@@ -1848,6 +1848,28 @@ def write_anims(anims, plan: tuple[dict[int, str], list[tuple[int, int]]]) -> No
     held = {h: anims.find_cell(columns[h], "Anim", h) for _, h in points}   # before any moves
     for i, h in points:
         point_keyed_string(anims, columns[i], "Anim", columns[h], "Anim", col=i, src_col=h, src_cell=held[h])
+
+
+def _refit_plan(anims, named: tuple[str, ...], refitted: tuple[str, ...], plan):
+    """W3's ``plan`` again with each column that plays one of the body's
+    re-fitted clips (``refitted``: W24's, Step 4.88a, D1364) naming its
+    player copy (:data:`~azurkit.tools.characters.clip_refit.REFIT_DIR`),
+    ``named`` the names W3's plan left each column; ``plan`` itself where
+    none plays one. :class:`ValueError` names the clips no string can hold,
+    or a plan that would move a column to another clip (D35)."""
+    refit = {n.casefold(): clip_refit.REFIT_DIR + n for n in refitted}
+    names = [refit.get(n.casefold(), n) for n in named]
+    if names == list(named):
+        return plan
+    columns, asked = anims.col_names(), list(names)
+    try:
+        again = place_anims(columns, anim_strings(anims), names)
+    except ValueError as exc:
+        raise ValueError(f"mesh.joints: W3 can't name the re-fitted copies its attacks play: {exc}") from None
+    moved = [columns[i] for i, (a, b) in enumerate(zip(asked, names)) if a != b]
+    if moved:
+        raise ValueError(f"mesh.joints: W3 would move {', '.join(moved)} to another clip to name the re-fitted copies")
+    return again
 
 
 def x3_columns(columns: list[str], picks: list[str], body: Body) -> int:
@@ -8949,6 +8971,9 @@ class _Dressed:
     """What wrote the body's mesh (W29's key, or the staged file's digest), for the LOD cuts' names (:func:`_mesh`)."""
     meshed: bool = False
     """Whether a prop's write (W26, W31) may have changed the body's LOD 0 since then."""
+    w3_names: tuple = ()
+    """The name each attacks_anims column plays as W3's plan left them (copies', ``g4/`` and the vanilla strings'),
+    which a re-fit's player copies name again (Step 4.88a, :func:`_refit_plan`)."""
 
 
 def _body_keys(current: bytes, stored: bytes, body: str, variant, folder, parent=None) -> tuple[str, str, str]:
@@ -9093,6 +9118,9 @@ def _variant_body(current: bytes, stored: bytes, body: str, variant
                     assembled = mesh_edit.assemble(edited, reshaped, stored)   # writes
                 else:
                     mesh_edit.write(edited, reshaped, stored)
+                if getattr(reshaped, "joints", ()):   # Step 4.88a (D1364): its own clips re-fitted on the moved joints
+                    reshaped = replace(reshaped, refitted=clip_refit.refit_own(edited, stored, body, reshaped.joints,
+                                                                               reshaped.moves))
         except ValueError:
             if placing is not None:   # the parent's refusal first, as when its places came first
                 placing.result()
@@ -9403,7 +9431,8 @@ def _dress(game, species: str, mode: str, missing_anims: str | None, size: str =
             grown, index, filed = bake_kept(bytes(game["characters.xbr"]), bytes(game["index.xbr"]), body.name,
                                             styled_clips, grow=False, drawn=drawn, lender=style.source,
                                             into=style.dir, quiet_markers=DAMAGE_MARKERS,
-                                            given=style.clips(characters), post=styled_on, known=filed,
+                                            given=_kit_clips(game, style, characters, body.name, reshaped),
+                                            post=styled_on, known=filed,
                                             drawn_by=drawn_by, given_by=_given_by(style))
         except ValueError as exc:
             raise ValueError(f"--player-character {species!r}: {exc}") from None
@@ -9487,7 +9516,8 @@ def _dress(game, species: str, mode: str, missing_anims: str | None, size: str =
     if worn is not None:   # W22 (Step 2.137): its markers grown after B (C5), its clips under v/
         try:
             grown, index = variants.grow(bytes(game["characters.xbr"]), bytes(game["index.xbr"]), body, worn,
-                                         game.stored("default.xbe"), game.stored("fx.xbr"))
+                                         game.stored("default.xbe"), game.stored("fx.xbr"),
+                                         game.stored("characters.xbr"))
         except ValueError as exc:
             raise ValueError(f"--player-character {who}: {exc}") from None
         game["characters.xbr"], game["index.xbr"] = bytearray(grown), bytearray(index)
@@ -9536,7 +9566,21 @@ def _dress(game, species: str, mode: str, missing_anims: str | None, size: str =
                     anims, columns, cells, clips, picks, copies, plan, timers, quiets, recipe_picks,
                     rows, reshaped, worn, swim, borrowed, surfaced, styled, rigged, dressed, first,
                     style if styled_clips else None, took.get("take"), lo, bool(owned), spells, cast, tuple(painted),
-                    (before, known), dress, writer, rig_key, mesh_key, meshed)
+                    (before, known), dress, writer, rig_key, mesh_key, meshed, tuple(named) if picks else ())
+
+
+def _kit_clips(game, style: Style, characters: bytes, body: str, reshaped) -> dict:
+    """The style's clips on its source rig (:meth:`Style.clips`), where the
+    body wearing it is that source with its joints moved (Step 4.88a,
+    D1364) read on the image's vanilla rig, which they are keyed on, and
+    re-fitted on the moved joints as W24 re-fits its own clips
+    (:func:`~azurkit.tools.characters.clip_refit.refit`), so the bake, which
+    lends the body its own moved rig, plays them so."""
+    if not getattr(reshaped, "joints", ()) or style.source.casefold() != body.casefold():
+        return style.clips(characters)
+    vanilla = game.stored("characters.xbr")
+    moving = clip_refit.rule(vanilla, characters, body)
+    return {name: clip_refit.refit(clip, moving) for name, clip in style.clips(vanilla).items()}
 
 
 def _given_by(style: Style) -> tuple:
@@ -9788,9 +9832,12 @@ def _reshaped_line(plan, variant, rows: dict, species: str, restored: bool = Fal
                     and (row["body"] or "").casefold() == plan.body.casefold())
     grown = (f"{plan.added} vertices added by its subdivide ops ({plan.vertices} now, {len(plan.mesh.triangles)} "
              f"triangles), " if plan.added else "")
+    moved = (f"; {len(plan.moves)} of its joints moved (mesh.joints), {len(plan.refitted)} of its own clips "
+             f"re-fitted on them" + (" as the player's copies (j/), its NPCs playing vanilla's" if restored and
+                                     plan.refitted else "") if getattr(plan, "joints", ()) else "")
     return (f"its mesh: {grown}{len(plan.positions)} of {plan.body}'s {plan.vertices} vertices moved by {' and '.join(by)}, "
             f"up to {plan.largest:.3f} model units, normals recomputed on {len(plan.normals)}, "
-            f"{plan.turned} triangles turned over (W24)"
+            f"{plan.turned} triangles turned over (W24){moved}"
             + (f"; {', '.join(others)} wear the same body: their NPCs "
                + ("keep vanilla's mesh (P2)" if restored else "change too") if others else ""))
 
@@ -10053,6 +10100,10 @@ def apply_player_model(game, species: str, *, mode: str = DEFAULT_MODE, size: st
         d.recipe_picks, d.rows, d.reshaped, d.worn, d.swim, d.borrowed, d.surfaced, d.styled)
     rigged, peaks, style, lo, painted = d.rigged, {}, d.style, d.loadout, d.painted
     himself = species == PLAYER   # Step 2.161d: his own rig wearing a style; his body's parts stay his build's
+    # Step 4.88a (D1364, A4): where P2 gives a placed body's NPCs vanilla's records back (below), the clips W24
+    # re-fitted on the moved joints are the player's copies (j/), named by X11 and W3, the NPCs' kept vanilla's
+    refit_copies = (reshaped.refitted if getattr(reshaped, "refitted", ()) and player_only
+                    and body.name.casefold() != PLAYER and not copy_alone(game, body.name) else ())
     if lo.lent and variant is None:   # Step 2.161g (D592): a moveset brings its recipe's sliders (booblord spin's
         # damage 0.6, balance off, ground on), a variant's its options' (_player_variants.options)
         m = lo.recipe
@@ -10114,7 +10165,7 @@ def apply_player_model(game, species: str, *, mode: str = DEFAULT_MODE, size: st
             if own is not None:
                 set_keyed_double(hurt, PLAYER, kind, own, fill_empty=True)
                 fielded[kind] = own
-        write_anims(anims, plan)   # W3
+        write_anims(anims, _refit_plan(anims, d.w3_names, refit_copies, plan) if refit_copies else plan)   # W3
         # X3's columns (installed below; :func:`x3_mask`), own mode's
         # reach test among them, its X10 ring keeping the clips that can
         # hit (Step 2.69); no X10 in garret4's exact, whose columns each
@@ -10443,9 +10494,11 @@ def apply_player_model(game, species: str, *, mode: str = DEFAULT_MODE, size: st
             install_hit_shim(game["default.xbe"])
         except ValueError as exc:
             raise ValueError(f"--player-character {species!r}: {exc}") from None
-    if fills or victory or quiets:   # X11 (Step 2.66; the victories, Step 2.121; W22's, Step 2.131)
-        try:
-            install_slots_shim(game["default.xbe"], fills | victory | quiets)
+    if fills or victory or quiets or refit_copies:   # X11 (Step 2.66; the victories, Step 2.121; W22's, Step 2.131;
+        try:   # a re-fit's player copies, Step 4.88a)
+            slotted = fills | victory | quiets
+            install_slots_shim(game["default.xbe"], clip_refit.player_names(slotted, body.clips, refit_copies, BASE_CLIPS)
+                               if refit_copies else slotted)
         except ValueError as exc:
             raise ValueError(f"--player-character {species!r}: {exc}") from None
     fidgets = fidget_mask(variant.idle_clips()) if variant is not None else 0
@@ -10881,6 +10934,11 @@ def apply_player_model(game, species: str, *, mode: str = DEFAULT_MODE, size: st
                                                        if tinted else ())
                 if restored:
                     grown = npc_body(grown, game.stored("characters.xbr"), body.name)
+                if refit_copies:   # Step 4.88a (A4): the player's re-fitted clips as j/ copies, its NPCs' vanilla's
+                    if not restored:
+                        raise ValueError("W24's re-fitted clips are named as the player's copies, and P2 makes none")
+                    grown, index = clip_refit.player_copies(grown, index, game.stored("characters.xbr"), body.name,
+                                                            refit_copies)
                 install_body_key_shim(game["default.xbe"], grown, index, body.name)
         except ValueError as exc:
             raise ValueError(f"--player-character {variant.name if variant is not None else species!r}: {exc}"

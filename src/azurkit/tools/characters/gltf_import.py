@@ -58,7 +58,7 @@ import math
 import re
 import struct
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from azurkit.core import fdlibm
@@ -96,6 +96,10 @@ class Imported:
     new_bones: tuple[str, ...]
     ignored: tuple[str, ...]
     swapped: bool
+    moves: tuple = ()
+    """Each bone whose rest translation the recipe's joints moved (Step 4.88a, D1364), ((name, move), ...)."""
+    joints: tuple = ()
+    """The bone records those joints changed, ((index, name, record), ...)."""
 
 
 def _binds(asset: BodyAsset) -> list[tuple[float, ...]]:
@@ -226,23 +230,38 @@ def _skin_of(js, ws, joints, bones) -> dict[int, float]:
     return out
 
 
-def read(characters_xbr: bytes, body: str, path: Path, mode: str = "topology") -> Imported:
+def read(characters_xbr: bytes, body: str, path: Path, mode: str = "topology", *,
+         joints: dict | None = None) -> Imported:
     """The glTF ``path`` imported onto the body ``characters/<body>`` of
-    ``characters_xbr`` in ``mode`` (:data:`MODES`; module docstring).
-    :class:`ValueError` names the file and the first rule broken."""
+    ``characters_xbr`` in ``mode`` (:data:`MODES`; module docstring), with
+    ``joints`` (Step 4.88a, D1364: bone -> bind origin) moved first
+    (:func:`~azurkit.tools.characters.skeleton.move_joints`), so the file's
+    joints are checked against them (each within ``mesh_edit.FRAME``, its
+    rotation the body's).  :class:`ValueError` names the file and the first
+    rule broken."""
     path = Path(path)
     try:
-        return _read(characters_xbr, body, path, mode)
+        return _read(characters_xbr, body, path, mode, joints or {})
     except ValueError as exc:
         raise ValueError(f"{path.name}: {exc}") from None
     except (KeyError, IndexError, TypeError, AttributeError, struct.error, UnicodeDecodeError, OSError) as exc:
         raise ValueError(f"{path.name}: not a glTF this import reads ({type(exc).__name__}: {exc})") from None
 
 
-def _read(characters_xbr: bytes, body: str, path: Path, mode: str) -> Imported:
+def _read(characters_xbr: bytes, body: str, path: Path, mode: str, joints: dict) -> Imported:
     if mode not in MODES:
         raise ValueError(f"import mode {mode!r} is not one of {', '.join(MODES)}")
     asset = body_codec.read_asset(characters_xbr, body)
+    moved = ()
+    if joints:   # Step 4.88a (D1364): the body's joints moved before the file's skin is read against them
+        before = [b.record for b in asset.bones]
+        moves = tuple(sorted(skeleton.move_joints(asset, joints).items()))
+        moved = (moves, tuple((k, b.name, b.record) for k, b in enumerate(asset.bones) if b.record != before[k]))
+    got = _imported(characters_xbr, body, path, mode, asset)
+    return replace(got, moves=moved[0], joints=moved[1]) if moved else got
+
+
+def _imported(characters_xbr: bytes, body: str, path: Path, mode: str, asset: BodyAsset) -> Imported:
     if len(asset.lods) > 1:
         raise ValueError(f"{asset.name} has {len(asset.lods)} LODs; an import writes LOD 0 only")
     doc, buffers, sha = mesh_edit._load(path)

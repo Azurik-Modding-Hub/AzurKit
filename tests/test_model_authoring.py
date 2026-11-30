@@ -35,6 +35,7 @@ import json
 import math
 import os
 import random
+import re
 import struct
 import subprocess
 import sys
@@ -2116,6 +2117,175 @@ def test_a_bone_added_and_one_renamed_keep_every_clip_palette_and_marker_index(u
     # the export's checks pass on it: the rest pose skins and every clip poses through the new bone
     export = export_body(out, BODY, tmp_path / "out", ["idle", "walk"], source_vanilla=False)
     assert export.bones == 94 and export.checks.rest_m < 1e-5
+
+CHILD = "townspeople/child_1"
+
+
+def _shorter(characters: bytes, body: str = CHILD, share: float = 0.9) -> dict[str, list[float]]:
+    """A synthetic joints table for a shorter ``body``: every bone at its bind origin, its height times ``share``."""
+    from azurkit.tools.characters import skeleton
+
+    asset = bc.read_asset(characters, body)
+    return {b.name: [w[0][3], w[1][3], share * w[2][3]] for b, w in zip(asset.bones, skeleton.rest_worlds(asset))}
+
+
+def _column(record: bytes) -> np.ndarray:
+    """A bone record's inverse bind (D3D rows at +0x60) as a column-vector 4x4."""
+    return np.array(struct.unpack_from("<16f", record, 0x60), float).reshape(4, 4).T
+
+
+def test_joints_move_without_turning_carry_their_children_and_a_file_off_them_is_refused_by_name(usa, tmp_path):
+    """Step 4.88a (D1364): ``move_joints`` puts each listed bone's bind
+    origin where the table says, a bone it doesn't list keeping its offset
+    from its parent, every record skinning as the identity at rest, no
+    rotation, scale or orient changed, and moving them back gives vanilla's
+    records; an unknown bone, an origin that isn't three finite numbers and a
+    parent whose bind carries a scale are refused by name, the asset left as
+    it was.  A recipe's glTF is read against the moved joints (A5): one on the
+    table's joints reads, one that turned a joint or keeps it where vanilla
+    had it is refused naming the bone."""
+    from azurkit.tools.characters import skeleton
+
+    data = usa("gamedata/characters.xbr")
+    asset = bc.read_asset(data, CHILD)
+    vanilla = [b.record for b in asset.bones]
+    names = [b.name for b in asset.bones]
+    before = skeleton.rest_worlds(asset)
+    knee, ankle = names.index("left_leg_2"), names.index("left_ankle")
+    assert asset.bones[ankle].parent == knee
+    table = {"root_joint": [0.0, 0.01, 0.6], "left_leg_2": [before[knee][0][3] + 0.02, before[knee][1][3],
+                                                             before[knee][2][3] + 0.05]}
+    moves = skeleton.move_joints(asset, table)
+    after = skeleton.rest_worlds(asset)
+    assert sorted(moves) == ["left_leg_2", "root_joint"]
+    for name, origin in table.items():
+        assert max(abs(after[names.index(name)][i][3] - origin[i]) for i in range(3)) < 1e-5
+    step = [after[knee][i][3] - before[knee][i][3] for i in range(3)]   # the ankle rides the knee, its rest kept
+    assert asset.bones[ankle].record[0x30:0x3C] == vanilla[ankle][0x30:0x3C]
+    assert max(abs(after[ankle][i][3] - before[ankle][i][3] - step[i]) for i in range(3)) < 1e-5
+    for k, b in enumerate(asset.bones):
+        assert np.abs(np.array(after[k]) @ _column(b.record) - np.eye(4)).max() < 1e-5, b.name
+        assert b.record[:0x30] == vanilla[k][:0x30] and b.record[0x3C:0x90] == vanilla[k][0x3C:0x90], b.name
+    skeleton.move_joints(asset, {n: [w[i][3] for i in range(3)] for n, w in zip(names, before)})
+    assert max(max(abs(x - y) for x, y in zip(struct.unpack_from("<36f", a.record, 0x10),
+                                               struct.unpack_from("<36f", v, 0x10)))
+               for a, v in zip(asset.bones, vanilla)) < 1e-6
+    scaled = bc.read_asset(data, CHILD)
+    rec = bytearray(scaled.bones[ankle].record)
+    rec[0xB] = 0   # an uncompensated child under a parent with a rest scale
+    scaled.bones[ankle] = bc.Bone(scaled.bones[ankle].name, bytes(rec))
+    rec = bytearray(scaled.bones[knee].record)
+    struct.pack_into("<3f", rec, 0x4C, 2.0, 2.0, 2.0)
+    scaled.bones[knee] = bc.Bone(scaled.bones[knee].name, bytes(rec))
+    held = [b.record for b in scaled.bones]
+    for target, origin, why in ((asset, {"tail": [0, 0, 1]}, f"{CHILD} has no bone 'tail'"),
+                                (asset, {"head": [0, 0, math.nan]}, "joints.head: its origin needs three finite"),
+                                (scaled, {"left_ankle": [0.1, 0.0, 0.1]},
+                                 "the bind of its parent 'left_leg_2' carries a scale")):
+        with pytest.raises(ValueError, match=re.escape(why)):
+            skeleton.move_joints(target, origin)
+    assert [b.record for b in scaled.bones] == held
+
+    # the import: the file's joints against the table's, at 1e-3, their rotations as today's
+    gltf = export_body(data, CHILD, tmp_path / "export", []).gltf
+    shorter = _shorter(data)
+    moved = bc.read_asset(data, CHILD)
+    skeleton.move_joints(moved, shorter)
+    spec = mesh_edit.MeshSpec(joints=tuple(sorted((n, tuple(o)) for n, o in shorter.items())))
+    joint_names = json.loads(gltf.read_text(encoding="utf-8"))["nodes"]
+
+    def written(name: str, turn: str | None = None, keep: bool = False) -> Path:
+        shape = _shaped(gltf, move=0.0)
+        for j, (node, bind) in enumerate(zip(shape["joints"], shape["binds"])):
+            k = names.index(joint_names[node]["name"])
+            frame = np.linalg.inv(_column(vanilla[k])) @ bind     # file point -> model point
+            new = _column(vanilla[k] if keep else moved.bones[k].record)
+            if names[k] == turn:
+                c, s = math.cos(math.radians(3)), math.sin(math.radians(3))
+                new = np.array([[1, 0, 0, 0], [0, c, -s, 0], [0, s, c, 0], [0, 0, 0, 1.0]]) @ new
+            shape["binds"][j] = new @ frame
+        return _glb(shape, tmp_path / name)
+
+    path = written("moved.glb")
+    plan = mesh_edit.plan(data, CHILD, replace(spec, gltf=(path.name, hashlib.sha256(path.read_bytes()).hexdigest())),
+                          path.parent)
+    assert plan.mesh is not None and {n for _, n, _ in plan.joints} >= {"root_joint", "left_leg_2"}
+    for path, said in ((written("turned.glb", "left_arm_2"), "left_arm_2 by"), (written("kept.glb", keep=True), "")):
+        with pytest.raises(ValueError, match="the skeleton's bind pose changed") as caught:
+            mesh_edit.plan(data, CHILD, replace(spec, gltf=(path.name, hashlib.sha256(path.read_bytes()).hexdigest())),
+                           path.parent)
+        assert ("(it turned" if said else "(its place") in str(caught.value) and said in str(caught.value)
+
+
+def _glb_of(gltf: Path) -> bytes:
+    """``model export``'s .gltf (its buffer beside it) as one .glb."""
+    from azurkit.tools.characters import clip_refit
+
+    doc = json.loads(gltf.read_text(encoding="utf-8"))
+    blob = (gltf.parent / doc["buffers"][0].pop("uri")).read_bytes()
+    return clip_refit.write_glb(doc, blob)
+
+
+def test_a_bodys_own_clips_refit_on_its_moved_joints_and_a_gltf_clip_rests_on_them(usa, tmp_path):
+    """Step 4.88a (D1364): W24's re-fit moves each own clip's translation
+    keys of a moved bone with its rest, the root's height about its rest by
+    the hip ratio (its thighs' moved bind height over vanilla's: A1), every
+    other byte of the clip its own and its self-check passing (a clip left
+    on vanilla's joints fails it naming the bone); the moved body skins
+    at rest and plays its clips as the export checks them.  A glTF clip on
+    vanilla's joints re-rests onto the moved ones and plays as the re-fitted
+    clip; one on the moved joints reads as it is; one on neither is refused
+    naming the bone."""
+    from azurkit.tools.characters import clip_import, clip_refit
+    from azurkit.tools.characters.retarget import origins_at
+
+    data = usa("gamedata/characters.xbr")
+    table = _shorter(data)
+    spec = mesh_edit.MeshSpec(joints=tuple(sorted((n, tuple(o)) for n, o in table.items())))
+    plan = mesh_edit.plan(data, CHILD, spec)
+    edited = bytearray(data)
+    mesh_edit.write(edited, plan, data)
+    refitted = clip_refit.refit_own(edited, data, CHILD, plan.joints, plan.moves)
+    assert refitted == ("idle", "jump", "run", "talk")
+    old, new = Rig.read(data, CHILD), Rig.read(bytes(edited), CHILD)
+    thighs = [k for k, b in enumerate(old.bones) if b.name in ("left_leg_1", "right_leg_1")]
+    r = sum(new.positions[k][2] for k in thighs) / sum(old.positions[k][2] for k in thighs)
+    assert abs(r - 0.9) < 1e-6
+    toc, toc2 = parse_toc(data), parse_toc(bytes(edited))
+    for name, i in clip_refit.own_clips(data, CHILD).items():
+        a, b = data[toc[i].file_offset:][:toc[i].size], bytes(edited[toc2[i].file_offset:][:toc2[i].size])
+        root = [(t, c, at, n) for t, c, at, n in clip_refit._tracks_at(b, 0) if t == 0 and c <= 2]
+        keyed = {j for _, _, at, n in root for j in range(at, at + 16 * n)}
+        assert len(a) == len(b) and all(a[j] == b[j] for j in range(len(a)) if j not in keyed), name
+        for _, c, at, n in root:
+            for j in range(n):
+                was, now = struct.unpack_from("<4f", a, at + 16 * j), struct.unpack_from("<4f", b, at + 16 * j)
+                s = r if c == 2 else 1.0
+                assert abs(now[1] - (new.bones[0].t[c] + s * (was[1] - old.bones[0].t[c]))) < 1e-6, (name, c)
+                assert all(n == w if not abs(w) <= FLT_MAX else abs(n - s * w) < 1e-6
+                           for n, w in zip(now[2:], was[2:])), (name, c)
+    idle = read_clip(data, toc[clip_refit.own_clips(data, CHILD)["idle"]].file_offset)   # left on vanilla's joints
+    with pytest.raises(ValueError, match=f"W24: {CHILD}/idle: the re-fit puts root_joint"):
+        clip_refit.check(f"{CHILD}/idle", old, idle, new, idle, clip_refit.rule(data, bytes(edited), CHILD))
+    export = export_body(bytes(edited), CHILD, tmp_path / "out", list(refitted), source_vanilla=False)
+    assert export.checks.rest_m < 1e-5
+
+    # a recipe's glTF clip: on vanilla's joints, re-rested onto the moved ones
+    vanilla_file = _glb_of(export_body(data, CHILD, tmp_path / "vanilla", ["idle"]).gltf)
+    moved_file = _glb_of(export_body(bytes(edited), CHILD, tmp_path / "moved", ["idle"], source_vanilla=False).gltf)
+    rests = clip_refit.moved_rests(data, bytes(edited), CHILD)
+    assert clip_refit.on_rests(moved_file, rests) is moved_file
+    rested = clip_refit.on_rests(vanilla_file, rests)
+    (path := tmp_path / "idle.glb").write_bytes(vanilla_file)
+    got = clip_import.read_clips(bytes(edited), CHILD, path, ["idle"], data=rested)[0].clip
+    want = read_clip(bytes(edited), toc2[clip_refit.own_clips(data, CHILD)["idle"]].file_offset)
+    times = [want.length * i / 15 for i in range(16)]
+    assert max(abs(x - y) for p, q in zip(origins_at(new, got, times), origins_at(new, want, times))
+               for a, b in zip(p, q) for x, y in zip(a, b)) < clip_import.THIN_TOLERANCE
+    doc, blob = clip_refit.read_glb(vanilla_file)
+    next(n for n in doc["nodes"] if n.get("name") == "left_leg_2")["translation"][2] += 0.05
+    with pytest.raises(ValueError, match="node left_leg_2: its rest is neither the moved joints' nor vanilla's"):
+        clip_refit.on_rests(clip_refit.write_glb(doc, blob), rests)
 
 def test_a_body_subset_keeps_only_the_named_groups_and_their_bones(usa):
     """Step 2.159b (G-a): female_0_base cut to LOD0's vase group (the

@@ -206,16 +206,17 @@ def _same(got, want) -> bool:
 
 
 def read_clips(characters_xbr: bytes, body: str, path: Path, names=None, *,
-               bones_only: bool = False) -> list[ImportedClip]:
+               bones_only: bool = False, data: bytes | None = None) -> list[ImportedClip]:
     """The animations of ``path`` (``names``: those, by name; all by
     default) as clips of the body ``characters/<body>`` (module
     docstring); :class:`ValueError` names the file, clip and rule.  With
     ``bones_only`` a channel on a node that is no bone of the body is
     dropped, not refused (another body's clip lent through the bake, Step
-    2.164c: the bones its own mesh added play no role)."""
+    2.164c: the bones its own mesh added play no role). ``data``: the
+    file's bytes as read already (Step 4.88a: re-rested on moved joints)."""
     path = Path(path)
     try:
-        return _read(characters_xbr, body, path, names, bones_only)
+        return _read(characters_xbr, body, path, names, bones_only, data)
     except ValueError as exc:
         raise ValueError(f"{path.name}: {exc}") from None
     except (KeyError, IndexError, TypeError, AttributeError, struct.error, UnicodeDecodeError, OSError) as exc:
@@ -242,9 +243,10 @@ def read_key(characters_xbr: bytes, body: str, names=None) -> str | None:
                                        pickle.HIGHEST_PROTOCOL)).hexdigest()
 
 
-def _read(characters_xbr: bytes, body: str, path: Path, names, bones_only: bool = False) -> list[ImportedClip]:
+def _read(characters_xbr: bytes, body: str, path: Path, names, bones_only: bool = False,
+          data: bytes | None = None) -> list[ImportedClip]:
     info = gx._read(characters_xbr, body)
-    doc, buffers, _ = mesh_edit._load(path)
+    doc, buffers, _ = mesh_edit._load(path, data)
     bone_of = {b.name: k for k, b in enumerate(info.bones)}
     nodes = {}
     for i, n in enumerate(doc.get("nodes", [])):
