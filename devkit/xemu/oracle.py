@@ -9434,7 +9434,9 @@ def selftest() -> int:
         # background sandbox finishes), its reply split across a slice kept; a frame that stops moving, or a watch
         # that doesn't answer, is a hang after STALL_S; the held connection serves the next command after a reply.
         # Step X.94: one carrying timeout-ms whose frame stopped under a watch that answers gets xemu's timed-out
-        # reply at its bound (sitting s94's t03b: the watch's stall had dropped it); a mute watch is still a hang
+        # reply at its bound (sitting s94's t03b: the watch's stall had dropped it); a mute watch is still a hang.
+        # Its reply is read in the slice begun before its grace (1.5 + 0.3 s), so by 2.1 s; a busy box's scheduling
+        # adds to that (1.84 s and 1.88 s at a 5-min load of about 70, the reply right), hence < 2.5 s, as `slow`'s
         frame = {"n": 100, "moving": True}
 
         def advance_after(delay: float):
@@ -9504,7 +9506,7 @@ def selftest() -> int:
               and isinstance(stuck, TimeoutError) and "no frame moved in 0 s" in str(stuck)
               and "frame 1" in str(stuck) and isinstance(mute, TimeoutError) and "watch monitor: no answer" in str(mute)
               and isinstance(bounded, dict) and bounded.get("return", {}).get("timed-out") is True
-              and 1.5 <= bounded_s < 1.8
+              and 1.5 <= bounded_s < 2.5
               and isinstance(queued_rt, dict) and queued_rt.get("return", {}).get("frame") == 160,
               f"{slow} {slow_s:.2f} {then} | {stuck} | {bounded} {bounded_s:.2f} | {mute} | {queued_rt}")
         runlog.write_text("xemu_version: 0.14-138-g3bf46c731e\n", encoding="utf-8")   # no readiness lines
