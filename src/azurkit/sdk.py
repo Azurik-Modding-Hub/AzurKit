@@ -1154,7 +1154,7 @@ def variant_check(given: Mapping, *, progress: Callable[[dict], object] | None =
         body, worn, stamp = picker.worn_body(files["config.xbr"]), files["characters.xbr"], _stamp(given["iso"])
         vanilla = ports.Vanilla(stamp.release, stamp.path, stamped=stamp)
         # AZ-863: the build's count (AZ-761): where the game loads the player's copy alone, the body's own entry isn't
-        # loaded (the levels' placements: read once a release, a recolour's dress read them first)
+        # loaded (the levels' placements: read once a release, here if no dress of this process read them)
         alone = mi.served_alone(worn, files["config.xbr"], body, lambda: mi.placed_species(vanilla))
         xbe, own = files["default.xbe"], mi.own_runs(worn, body, files["fx.xbr"], body_entry=not alone)
         with ports.building(ports.Build(vanilla,
