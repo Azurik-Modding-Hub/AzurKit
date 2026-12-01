@@ -471,9 +471,13 @@ class RSP:
 
     stepover = xread = False   # until the stub offers them (an RSP made without __init__, the selftest's, too)
     writes = 0   # memory writes sent (``M`` packets): a fork request's call sequence counts them (Step X.96)
+    # the ``Z0`` breakpoints this client armed (the stub answered OK) and has not lifted since (``z0``; ``?`` lifts
+    # them all): what a call made through the guest needs at the PC it returns to (AZ-865, the kit's floor cast)
+    armed: frozenset = frozenset()
 
     def __init__(self, port: int, host: str = "127.0.0.1"):
         self.addr = (port, host)
+        self.armed = frozenset()   # attached again: none known
         self.s = socket.create_connection((host, port), timeout=10.0)
         self.buf = b""
         self._send(b"qSupported:swbreak+;hwbreak+;xemu.stepover+")
@@ -508,6 +512,8 @@ class RSP:
 
     def cmd(self, payload: bytes | str) -> bytes:
         payload = payload.encode() if isinstance(payload, str) else payload
+        if payload == b"?":
+            self.armed = frozenset()
         self._send(payload)
         while True:
             r = self._recv()
@@ -601,9 +607,11 @@ class RSP:
             self.s.settimeout(10.0)
 
     def set_bp(self, va: int) -> None:
-        self.cmd(b"Z0,%x,1" % va)
+        if self.cmd(b"Z0,%x,1" % va) == b"OK":
+            self.armed |= {va}
 
     def clear_bp(self, va: int) -> None:
+        self.armed -= {va}
         self.cmd(b"z0,%x,1" % va)
 
 

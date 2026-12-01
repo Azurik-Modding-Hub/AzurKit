@@ -403,6 +403,97 @@ def test_the_kit_never_names_or_writes_a_block_that_is_no_longer_a_critter():
 
 
 @pytest.mark.xemu
+def test_the_kit_refuses_a_floor_cast_outside_a_capture_by_name():
+    """AZ-865, AZ-871 (4.88a's guest bugcheck 0x1e at 0x8CCC9, twice: a driver's floor cast after its capture had
+    returned): the kit's floor cast calls the game's collision_sweep through the guest and returns to the halted
+    player tick, where only that tick's breakpoint stops it. On a stand-in gdbstub (synthetic registers and memory,
+    a continue that runs the call's RET 0x24): inside a capture's tick, the breakpoint armed as a capture arms it,
+    sweep_down and floor_tick cast and put every register back; once the capture has lifted its breakpoints, or
+    halted anywhere but the tick, each refuses by its name, having written nothing."""
+    from devkit.xemu import oracle as xo   # macOS's own calls: imported here, as the harness
+    from devkit.xemu import sitting as xs
+    from devkit.xemu.sittings import model_kit as mk
+
+    tick, esp0, crit, ent = xo.PLAYER_TICK, 0xD0001000, 0xA00000, 0xB00000
+
+    class Wire(xo.RSP):   # the gdbstub's side, no socket: each packet answered as the guest would
+        stepover = True   # a v0.15+ stub: arm() sets Z0 alone
+
+        def __init__(self):
+            self.mem, self.q, self.touched = {}, [], []
+            self.r = dict.fromkeys(xo._REGS, 0) | {"eip": tick, "esp": esp0}
+
+        def put(self, va, data):
+            self.mem.update((va + i, b) for i, b in enumerate(data))
+
+        def get(self, va, n):
+            return bytes(self.mem.get(va + i, 0) for i in range(n))
+
+        def _send(self, p):
+            reply, k = b"OK", p[:1]
+            if p == b"g":
+                reply = struct.pack("<16I", *(self.r[x] for x in xo._REGS)).ljust(344, b"\0").hex().encode()
+            elif p == b"?":
+                reply = b"S05"
+            elif k in (b"M", b"P", b"G", b"c"):   # a write, a register set or a continue: the guest touched
+                self.touched.append(k.decode())
+                if k == b"M":
+                    head, data = p[1:].split(b":", 1)
+                    self.put(int(head.split(b",")[0], 16), bytes.fromhex(data.decode()))
+                elif k == b"P":
+                    i, v = p[1:].split(b"=")
+                    self.r[xo._REGS[int(i, 16)]] = struct.unpack("<I", bytes.fromhex(v.decode()))[0]
+                elif k == b"G":
+                    self.r = dict(zip(xo._REGS, struct.unpack_from("<16I", bytes.fromhex(p[1:].decode()))))
+                else:   # the sweep: AL 1, its record's fraction 0.25, RET 0x24 to the address it was called from
+                    sp = self.r["esp"]
+                    self.put(struct.unpack("<I", self.get(sp + 36, 4))[0] + 0x18, struct.pack("<f", 0.25))
+                    self.r |= {"eax": 1, "eip": struct.unpack("<I", self.get(sp, 4))[0], "esp": sp + 40}
+                    reply = b"T05"
+            self.q.append(reply)
+
+        def _recv(self):
+            return self.q.pop(0)
+
+        def wait_stop(self, timeout):
+            return self._recv()
+
+    class Box:   # the sandbox: its reads from the same memory
+        st: dict = {}
+
+        def __init__(self):
+            self.g = Wire()
+
+        def read(self, va, n):
+            return self.g.get(va, n)
+
+        def read_u32(self, va):
+            return struct.unpack("<I", self.read(va, 4))[0]
+
+    sb, sit = Box(), xs.Sitting.__new__(xs.Sitting)
+    g, sit.sb = sb.g, sb
+    g.put(ent + 0x20, struct.pack("<I", crit))
+    g.put(crit + 0x15C, struct.pack("<3f", 1.0, 2.0, 3.0))
+    kit, row = mk.Kit(sit), {"k": 0, "ent": ent}
+    floor = kit.floor_tick()
+    xo.arm(g, [tick])   # a capture's tick
+    assert kit.sweep_down(sb, crit) == {"al": 1, "frac": 0.25, "nz": 0.0, "fl": 0}
+    floor(sb, row, [])
+    assert kit.floor[0]["frac"] == 0.25 and (g.r["eip"], g.r["esp"]) == (tick, esp0) and "c" in g.touched
+    g.cmd("?")   # the capture returned (leave="halt": halted at the tick, every breakpoint lifted)
+    g.touched.clear()
+    for verb, cast in (("sweep_down", lambda: kit.sweep_down(sb, crit)), ("floor_tick", lambda: floor(sb, row, []))):
+        with pytest.raises(RuntimeError, match=rf"^{verb}: a floor cast runs only inside a capture's tick .*"
+                                               "no breakpoint is armed there"):
+            cast()
+    xo.arm(g, [tick])
+    g.r["eip"] = 0x1000   # halted at another breakpoint
+    with pytest.raises(RuntimeError, match=r"^sweep_down: .* halted at 0x1000"):
+        kit.sweep_down(sb, crit)
+    assert g.touched == []
+
+
+@pytest.mark.xemu
 def test_a_links_clip_pictures_each_replayed_tick_once_fresh_never_advancing_and_keeps_only_a_try_equal_to_its_check(
         tmp_path, monkeypatch):
     """Step 4.78c (D1312), on stand-ins (no xemu, no ffmpeg run): ``Sandbox.replay(on_tick=)`` calls its callable at

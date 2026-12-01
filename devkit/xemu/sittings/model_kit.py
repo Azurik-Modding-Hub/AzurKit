@@ -1676,14 +1676,32 @@ class Kit:
         return out
 
     # -- the floor under the centre (a guest call per tick) -----------------------------------------------------------
-    def sweep_down(self, sb, crit: int, length: float = 8.0) -> dict:
+    @staticmethod
+    def cast_needs(sb, verb: str) -> int:
+        """AZ-865, AZ-871: what a floor cast needs, checked before it writes the guest, else raised naming ``verb``:
+        the guest halted at the player tick (the game's thread at the state machine's entry, the stack below ESP
+        free) with that tick's breakpoint armed, as inside a capture's tick (``Sandbox.capture`` arms it with its
+        own; leaving, it lifts them all). The call returns there by its RET 0x24: with no breakpoint the tick runs
+        on the call's stack, its entity a stale word, and faults at 0x8CCC9 (4.88a's bugcheck 0x1e, read of 0x23).
+        Returns the registers read at the tick."""
+        g, tick = sb.g, xo.PLAYER_TICK
+        need = (f"{verb}: a floor cast runs only inside a capture's tick (an on_tick or field of a capture: the "
+                f"guest halted at the player tick {tick:#x} with its breakpoint armed, which stops the call's return)")
+        if tick not in getattr(g, "armed", ()):
+            raise RuntimeError(f"{need}; no breakpoint is armed there (a capture lifts them all as it returns)")
+        if (r := g.regs())["eip"] != tick:
+            raise RuntimeError(f"{need}; the guest is halted at {r['eip']:#x}")
+        return r
+
+    def sweep_down(self, sb, crit: int, length: float = 8.0, *, verb: str = "sweep_down") -> dict:
         """collision_sweep (0x60870, stdcall 36) called at the halted player tick as 0x8AE10 calls it (the world's
         tree [[critter+0x154]+0xAC], the critter as self, 0, radii 0, mask 0x10, its hit record pre-set as 0x8AE10's)
         from the critter's centre +0x15C straight down ``length`` m, returning to the tick's own breakpoint; every
-        register put back (the whole 'g' packet). Returns AL and the hit's fraction +0x18, or an error."""
+        register put back (the whole 'g' packet). Returns AL and the hit's fraction +0x18, or an error. Only inside
+        a capture's tick (``cast_needs``: refused by ``verb``'s name before any write)."""
         g = sb.g
+        r0 = self.cast_needs(sb, verb)
         raw0 = g.cmd("g")
-        r0 = g.regs()
         esp0, eip0 = r0["esp"], r0["eip"]
         rec, frm, top = (esp0 - 0x200) & ~0xF, (esp0 - 0x80) & ~0xF, (esp0 - 0x300) & ~0xF
         to = frm + 0x10
@@ -1720,12 +1738,13 @@ class Kit:
         return res
 
     def floor_tick(self, length: float = 8.0):
-        """An on_tick: per tick the cast ``length`` m down and the clock [critter+0xE4]+0x10 (a double), kept by k."""
+        """An on_tick: per tick the cast ``length`` m down and the clock [critter+0xE4]+0x10 (a double), kept by k;
+        called outside a capture's tick it is refused by name (``cast_needs``)."""
         self.floor, self.floor_len = {}, length
 
         def f(sb, row, rows):
             c = sb.read_u32(row["ent"] + 0x20)
-            o = self.sweep_down(sb, c, length)
+            o = self.sweep_down(sb, c, length, verb="floor_tick")
             with _suppressed():
                 o["clk"] = round(struct.unpack("<d", sb.read(sb.read_u32(c + 0xE4) + 0x10, 8))[0], 4)
             self.floor[row["k"]] = o
