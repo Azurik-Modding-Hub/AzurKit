@@ -1035,10 +1035,11 @@ text did not: WHITE/BACK is not the roll, and the 3.0 at
    `tests/test_player_character.py::test_a_flagged_attack_column_carries_the_stick_and_turns_the_body`;
    in game: booblord's spins move 0.2333 m a tick (7.0 m/s) with the
    stick, facing where she moves, and stop within 3 ticks of a release,
-   USA and Europe].  Garret's own moves stay rooted on every body that
+   USA and Europe].  Garret's own moves stay rooted on every walker that
    swings them (the Axion's and the hoe's, his 360 sweeps among them):
    X33 carries a flyer's columns, a body's own spins and a recipe's
-   `carry` columns, never a baked `g4/` pick (Step 4.87b, D1370, AZ-862)
+   `carry` columns, never a walker's baked `g4/` pick (Step 4.87b, D1370,
+   AZ-862)
    [verified static: those builds keep 0x8C728's vanilla CALL; in game
    unverified until the step's sitting].
    0x8C7D0's other branch (0x8C801–0x8C835, taken when PlayerControl

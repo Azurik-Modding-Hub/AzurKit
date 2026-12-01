@@ -5123,7 +5123,8 @@ attack -360, the shards' attack_3 +360, the sleeths' attack_1 +424).
 garret4's own 360_basic_attack, 360_sweep and 360_ledge are no row (Step
 4.87b, D1370, AZ-862): they are Garret's moves, the Axion's and the hoe's,
 which the game roots on him (0x8C630 hands the move code the clip's root
-motion alone), so a body that swings them baked roots in them as he does.
+motion alone), so a walker that swings them baked roots in them as he
+does (a flyer still carries every column but the roll).
 A table, not a build-time measure (D115: a yaw fit reads noisy on flat
 skeletons): barnacle's attack_1-3 and watertentacle_02's attack_l2 read as
 spins unsure, so they stay out."""
@@ -5135,8 +5136,8 @@ def carry_mask(species: str, body: Body, columns: list[str], picks: list[str],
     (D351: floaters and spins attack while moving; walkers keep the game's
     stop-and-swing): every attack column but the roll for a :data:`FLYERS`
     species; else each column whose clip is one of the body's own spins
-    (:data:`SPIN_CLIPS`; a baked ``g4/`` pick is Garret's move, rooted as
-    on him, D1370; a column X10 turns, ``rotate``, only when every clip of
+    (:data:`SPIN_CLIPS`; a walker's baked ``g4/`` pick is Garret's move,
+    rooted as on him, D1370; a column X10 turns, ``rotate``, only when every clip of
     its ring is).  0 for a body with no clips."""
     if not picks:
         return 0

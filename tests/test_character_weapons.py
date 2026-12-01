@@ -1634,7 +1634,7 @@ def test_a_bodys_own_moves_are_a_weapon_any_body_can_pick(usa, booblord, model, 
         assert picks == _played(config)[1]
         assert not any(n.casefold().startswith(under) for n in named_resources(built).values())   # AZ-697
         assert ports.verify_trampoline_patch(xbe, pc.JIGGLE_HOOK) == "applied"
-        assert ports.verify_trampoline_patch(xbe, pc.CARRY_HOOK) != "applied"   # D1370: his swings root her
+        assert ports.verify_trampoline_patch(xbe, pc.CARRY_HOOK) == "original"   # D1370: his swings root her
         assert {k: options(variant, weapon=weapon)[k] for k in ("attack_damage", "attack_balance", "attack_ground")} \
             == {"attack_damage": 1.0, "attack_balance": None, "attack_ground": None}
         assert (lo.name, lo.picked, lo.recipe.columns) == (weapon, True, {})
