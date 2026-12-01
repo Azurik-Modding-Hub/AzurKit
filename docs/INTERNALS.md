@@ -1080,7 +1080,16 @@ are the Characters section's.
     checked last, unchanged (`sdk._check_key`, by content), answers at
     once, and a dress kept before (`characters.cache_key`; the site's
     worker keeps a Check's dress in IndexedDB as `build()` keeps a
-    build's) is taken, so only new content dresses (D1015, D999). On it
+    build's) is taken, so only new content dresses (D1015, D999). Its
+    `load` counts the body's own runs as the build's line does (Step
+    4.90a, AZ-863): where the dress holds the player's copy
+    (`<body>/v/skin`) and no level places a critter wearing the body
+    (`model_inspect.served_alone`, the build's `copy_alone` rule; the
+    levels read once a release, `placed_species`), what only the body's
+    own entry reaches is left out, as the game loads the copy alone. That
+    entry stays in the image as the swap wrote it (under a recolour, a
+    `textures` row's painted texture too: about 0.7 MB a 1024 px row),
+    which costs disk only (AZ-864). On it
     stand `variant_pictures`, `variant_colours` (the live recolour),
     `variant_preview` (the
     Shape tab's quick preview, no dress: a bar op, its steps told), `variant_rows` and

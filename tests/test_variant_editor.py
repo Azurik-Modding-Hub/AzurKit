@@ -36,7 +36,7 @@ from azurkit import sdk
 from azurkit.app import engine
 from azurkit.core import iso
 from azurkit.tools import characters
-from azurkit.tools.characters import _player_variants, colour_preview, library, mesh_edit, parts, retarget
+from azurkit.tools.characters import _player_variants, colour_preview, library, mesh_edit, model_inspect, parts, retarget
 from azurkit.tools.randomizer import art
 from tests import _hosts
 
@@ -233,6 +233,23 @@ def test_a_check_of_a_dress_that_leaves_characters_xbr_vanilla_reads_the_images_
     found = sdk.variant_check(_given(usa_iso, tmp_path, library.new("flicken")))
     assert (found["refusal"], found["body"], found["load"]["own"]) == (None, "flicken", 253952)
     assert found["bones"] == sdk.base_bones({"iso": str(usa_iso), "species": "flicken"})["bones"]
+
+
+def test_a_check_counts_a_recoloured_body_the_players_copy_serves_alone_as_its_build_does(usa_iso, tmp_path,
+                                                                                         monkeypatch):
+    """Step 4.90a (AZ-863): a recolour of town_child_1, whose body no level places a critter wearing, is served by the
+    player's copy (``v/skin``) alone, so Check with game data counts its own load runs as its build's line does,
+    without what only the body's own entry reaches (``model_inspect.served_alone``, AZ-761): 2,560,000 B, not the
+    2,789,376 B counting the entry; the same recipe with no colours writes no copy, and its Check counts the entry."""
+    monkeypatch.setattr(model_inspect, "lines_for", lambda budget, tier=64: (1 << 40, 0))   # the build logs its line
+    body, plain = "townspeople/child_1", {"base": "town_child_1"}
+    for recipe, own in ((plain | {"colours": [{"ops": [{"op": "hsv", "hue": 120}]}]}, 2560000), (plain, None)):
+        found = sdk.variant_check(_given(usa_iso, tmp_path, recipe))
+        line, = [s for s in found["log"] if s.startswith("Player model budget: ")]
+        worn = sdk._CHECKED["last"]["characters"]   # the dress before its colours
+        assert found["load"]["own"] == (own or model_inspect.own_runs(worn, body)["bytes"]), recipe
+        assert line.startswith(f"Player model budget: its own load runs {found['load']['own'] / model_inspect.MiB:.2f}"
+                               " MiB"), line
 
 
 def test_a_check_of_a_look_on_garret4_hands_the_colours_views_his_body_before_its_colours(usa_iso, tmp_path):

@@ -1151,9 +1151,13 @@ def variant_check(given: Mapping, *, progress: Callable[[dict], object] | None =
             except (ValueError, KeyError):
                 bones = None
             return {"refusal": str(exc), "sha": variant.sha, "bones": bones}
-        body, worn = picker.worn_body(files["config.xbr"]), files["characters.xbr"]
-        xbe, own, stamp = files["default.xbe"], mi.own_runs(worn, body, files["fx.xbr"]), _stamp(given["iso"])
-        with ports.building(ports.Build(ports.Vanilla(stamp.release, stamp.path, stamped=stamp),
+        body, worn, stamp = picker.worn_body(files["config.xbr"]), files["characters.xbr"], _stamp(given["iso"])
+        vanilla = ports.Vanilla(stamp.release, stamp.path, stamped=stamp)
+        # AZ-863: the build's count (AZ-761): where the game loads the player's copy alone, the body's own entry isn't
+        # loaded (the levels' placements: read once a release, a recolour's dress read them first)
+        alone = mi.served_alone(worn, files["config.xbr"], body, lambda: mi.placed_species(vanilla))
+        xbe, own = files["default.xbe"], mi.own_runs(worn, body, files["fx.xbr"], body_entry=not alone)
+        with ports.building(ports.Build(vanilla,
                                         packs=characters.packs_view(stamp.release, mods.PACKS))):   # the packs' sites
             error, warning = mi.lines_for(mi.budget_of(xbe), mi.lines_ram(xbe, mi.DEFAULT_RAM))
         answer = {"refusal": None, "sha": variant.sha, "log": log, "body": body, "bones": editor.bones(worn, body),
