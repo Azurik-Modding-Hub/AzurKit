@@ -32,8 +32,8 @@ On a body whose clips the build bakes (Step 2.87,
 Step 2.89) garret4's rule gives every slot without a very similar own
 clip, every aligned one (:data:`LEFT_EMPTY`) and the jump family
 (:data:`JUMPS`, even where the body has a clip of the slot's name: Step
-2.194a, D760) garret4's baked clip, ``g4/<clip>``, and so does the run
-slot of a body with no run of its own (:data:`RUNS`, Step 4.90f, D1377:
+2.194a, D760) garret4's baked clip, ``g4/<clip>``, and so do the run
+slots of a body with no run of its own (:data:`RUNS`, Step 4.90f, D1377:
 no longer its walk).  Otherwise the slots
 X9 serves (:data:`X9`: the ladder, hoist and step moves and the climb
 loops, whose stand-in it plays when a slot is -1) stay empty, and so do
@@ -136,14 +136,17 @@ JUMPS = frozenset(BASE_CLIPS.index(n) for n in ("jump", "jump_standing", "superj
 baked clips even where the body has its own (Step 2.194a, D760, AZ-756:
 the five children's own ``jump``, a run-like hop, played in all four in
 place of his)."""
-RUNS = frozenset({BASE_CLIPS.index("run")})
-"""The run slot 9: on a body the bake serves that has no ``run`` of its
-own, under garret4's rule, garret4's baked run, even where its chain
-names a clip it has (Step 4.90f, AZ-869, D1377: the slot played the town
-women's, the town men's and golem's walk, at a full run up to 6.7 steps
-a second), timed by its planted feet
-(``_player_character.stride_cells``).  A rig the bake can't map keeps
-its chain's stand-in (the sleeths' walk)."""
+RUNS = frozenset(BASE_CLIPS.index(n) for n in ("run", "run_backwards"))
+"""The run slots 9 and 14 (``run_backwards``, which plays at the run's
+cell): on a body the bake serves that has no ``run`` of its own, under
+garret4's rule, garret4's baked run and run_backwards, even where their
+chains name a clip it has (Step 4.90f, AZ-869, D1377: the slots played
+the town women's, the town men's and golem's walk, at a full run up to
+6.7 cycles, about 13 steps, a second), the run timed by its planted feet
+(``_player_character.stride_cells``).  A body with a run of its own
+keeps it in both (the children's and keylord's slot 14 plays their run);
+a rig the bake can't map keeps its chain's stand-in (the sleeths'
+walk)."""
 
 HIT = frozenset(range(37, 43))
 """The hit reactions (``ouch_1``, ``ouch_2``, ``ouch_3``, ``ouch_1r``,
@@ -327,7 +330,7 @@ def slot_fills(body: Body, garret4: Body, anims: str = "garret4", *,
     one (an aligned move lasts its clip), and in every slot of
     :data:`JUMPS` even where it has a clip of the slot's own name (Step
     2.194a, D760: the children jump as garret4 does), and in the run
-    slot (:data:`RUNS`, Step 4.90f, D1377) where it has no run of its own:
+    slots (:data:`RUNS`, Step 4.90f, D1377) where it has no run of its own:
     it plays in garret4's length with his markers, so nothing times it.  ``calm``
     (:func:`calm_idle`, Balanced only) is the base idle slot 1's clip,
     untimed, either way,
@@ -360,7 +363,7 @@ def slot_fills(body: Body, garret4: Body, anims: str = "garret4", *,
         if mine:
             pick, length = own(name, slot)
         else:
-            pick, length = (None if slot in LEFT_EMPTY | JUMPS | RUNS
+            pick, length = (None if slot in LEFT_EMPTY | JUMPS or (slot in RUNS and "run" not in have)
                             else closest_own(name, body, similar=True, harmless=name not in g4_damage)), 0.0
             if pick is None and name in g4:
                 pick = BAKED_DIR + g4[name]

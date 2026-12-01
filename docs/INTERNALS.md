@@ -1357,12 +1357,16 @@ are the Characters section's.
   why its cell stayed. A body the bake serves (`retarget.MAPS`) with no
   run of its own runs on garret4's run baked onto its rig, under
   garret4's rule (X11's `RUNS`; Step 4.90f, D1377: its walk played there
-  stepped up to 6.7 times a second), timed by its planted feet, not his
-  calibration, which would keep his own feet's slide: the town women
-  3.890, the town men and farmers 3.871, the children farmers 2.612,
-  golem and kingkong 4.865. A rig the bake can't map keeps its walk
-  there (the sleeths, guard_earth, spideyzar, the noreht), as does
-  anims own, timed by its planted feet; a recipe's `run` wins over both.
+  up to 6.7 cycles, about 13 steps, a second), and runs backward on his
+  baked run_backwards (slot 14 plays at the run's cell, so its walk there
+  would play as fast). In own mode the run is timed by its planted feet,
+  not his calibration, which would keep his own feet's slide: the town
+  women 3.890, the town men and farmers 3.871, the children farmers
+  2.612, golem and kingkong 4.865; garret4's exact moves keep his own
+  cells and his slide. A rig the bake can't map keeps its closest own
+  clip in both (the sleeths', guard_earth's, spideyzar's and the
+  noreht's walk), as does anims own, timed by its planted feet; a
+  recipe's `run` and `run_backwards` win over both.
 - **What a swap writes with** (Step 4.3a1): `core/xbr/append.py`
   (`append_resources`: new resources on pages after the last payload, their
   named rows, names and relocation rows; `rewrite_payloads`: a payload

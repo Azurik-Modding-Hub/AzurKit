@@ -1746,7 +1746,7 @@ def test_a_variants_arms_hang_wider_in_every_clip_but_its_own(usa_iso, booblord)
                 t = clip.length * j / 8
                 assert qangle(rotation(clip, k, t), qmul(r, rotation(other, k, t))) < 1e-3, (key, j)
         turned += 1
-    assert turned == 55   # v3's 55: the kit's shove, garret4's baked run (Step 4.90f), no run slots' copy
+    assert turned == 56   # v3's 56: the kit's shove, garret4's baked run and run_backwards (Step 4.90f), no copy
     for clip in ("idle", "walk"):
         hands = [next(k for k, b in enumerate(rig.bones) if b.name == f"{side}_hand") for side in ("left", "right")]
         for j in range(4):
@@ -2573,7 +2573,8 @@ def test_a_variants_jiggle_bones_swing_on_real_time_springs_or_baked_keys(usa_is
     its keys unbaked and the bones it leaves are baked as in any clip.
     (Her ``slots`` name her walk in both gaits here, Step 2.171: AZ-648's
     copy is about a clip both play; left to the body, her run slot would
-    play garret4's baked run, Step 4.90f.)"""
+    play garret4's baked run, and her run_backwards slot, which a recipe
+    names with its twin, plays his baked run_backwards, Step 4.90f.)"""
     with _building(usa_iso):
         _springs(usa_iso, monkeypatch, tmp_path)
 
@@ -2631,7 +2632,7 @@ def _springs(usa_iso, monkeypatch, tmp_path) -> None:
         f"loincloth_{side}_{k}": "hem" if k == 4 else "cloth" for side in ("front", "back") for k in range(1, 5)}
     sash = {c["root"]: c for c in model_chains.chains(bytes(plain["characters.xbr"]), "townspeople/female_2")["chains"]}
     assert [(sash[f"loincloth_{side}_1"]["keyed"], sash[f"loincloth_{side}_1"]["unkeyed"]) for side in ("front", "back")
-            ] == [(59, [])] * 2   # her v3 stand-in's 58 clips and the test's press (idle's keys and the lift)
+            ] == [(60, [])] * 2   # her v3 stand-in's 59 clips and the test's press (idle's keys and the lift)
     assert word("_player_model_jiggle_bones", jiggle_rt.TABLE_SIZE) == jiggle_rt.table(
         springs["rows"], bones_n, 1.0, springs["drawn"])
     assert word("_player_model_jiggle_scene", 4) == struct.pack("<I", 0x1BF63C)
@@ -2668,7 +2669,7 @@ def _springs(usa_iso, monkeypatch, tmp_path) -> None:
     still = {f"characters/{body}/{c}" for c in variant.jiggle.still}
     cycled = set(variant.jiggle.loops)
     run = f"characters/{body}/r/walk"
-    assert set(mine) == set(theirs) | {run} and len(mine) == 60 and len(still) == 4
+    assert set(mine) == set(theirs) | {run} and len(mine) == 61 and len(still) == 4   # g4/run_backwards: 4.90f
     jig = {k for k, _ in bones.values()}   # Step 2.168: a recipe's own clip plays its keys on a jiggle bone
     own = {key for key, (_, clip) in theirs.items() if any(tr.target in jig for tr in clip.bones)}
     assert {key.rsplit("/", 1)[-1] for key in own} == {"press"}

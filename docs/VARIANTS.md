@@ -207,9 +207,9 @@ then. Lengths are model units (about a metre), in the body's frame: x right, y f
   `victory_1`-`victory_6`, `jump`, `jump_standing`, `superjump`, `climb_drop` and `touchdown`, each a clip. A gait
   clip loops, so it ends where it starts, and its planted feet must move; it plays at the pace they keep with the
   ground, as does a walk or run the recipe leaves to the body where Garret's stride can't time it (a body whose
-  feet don't plant keeps its species' rate). A run it leaves to a body with none of its own plays Garret's run fitted
-  to the body's legs where his moves fit its rig (the townsfolk, the golem), else the body's walk. A victory clip may
-  not deal damage. Own mode only.
+  feet don't plant keeps its species' rate). The run and run_backwards it leaves to a body with no run of its own
+  play Garret's, fitted to the body's legs where his moves fit its rig (the townsfolk, the golem), else the body's
+  closest own clip (its walk where it has one). A victory clip may not deal damage. Own mode only.
 - `victory_cancel`: seconds after which a push of the stick ends a victory (left out, it plays whole).
 - `drain`: `{"targets": "nearest"}` (the default) or `"all"`: whom a column playing the base's own life drain
   takes life from.
