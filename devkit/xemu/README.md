@@ -1226,8 +1226,16 @@ instead (`info["bugcheck"]`: the code, parameters, KeBugCheckEx's
 registers and the trap frame's EIP, Step X.94; class `bugcheck`), with
 no census, run or stack read.
 `hold_targets({critter: hp}, log)` is the checked target hold (a capture
-`on_tick`): each critter's HP held while its vtable and +0x178 are as
-when it was made, a freed and reused one skipped and logged (AZ-530).
+`on_tick`): each critter's HP held while it is a live critter and its
+vtable and +0x178 are as when it was made, a freed and reused one skipped
+and logged (AZ-530). `is_critter(t)` is that live check: the critter
+class's vtable and a def at +0x178 (USA's; on Europe it raises, naming
+the vtable its address map lacks). The model kit names and writes a target
+only once it passes (AZ-868): `Arena.enemies()` and `find` drop the rest,
+`hp_up` skips them, and a driver's own write to a target (its hit timer,
+its stun bit) goes through `Kit.poke(t, off, data)`, which refuses one,
+writing nothing (a stun write through a stale target bugchecked the
+guest, AZ-867).
 `guest_str(va)` reads a string as a known name or `sha12:<hash>`.
 
 **The game's own cheat codes and level warp (Step X.17).** `cheat(name)`

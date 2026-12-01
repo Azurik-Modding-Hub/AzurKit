@@ -327,6 +327,82 @@ def test_the_sitting_kit_and_its_model_rows_pass_their_offline_selftests_with_no
 
 
 @pytest.mark.xemu
+def test_the_kit_never_names_or_writes_a_block_that_is_no_longer_a_critter():
+    """AZ-868 (AZ-867's bugcheck was a sitting driver's stun write through a target gone stale): three blocks that
+    each read a species, HP 124 and a finite place, a live critter (the critter class's vtable), a destroyed one
+    (the base destructor's, its fields intact) and a freed block handed out again (another class's, a pointer where
+    the flags were). The arena names the live one alone, and hp_up, a checked hold made over all three and a
+    driver's poke write it alone; on Europe, whose address map has no critter vtable, the check refuses by name."""
+    from devkit.xemu import sitting as xs   # macOS's own calls: imported here, as the harness
+    from devkit.xemu.sittings import model_kit as mk
+
+    live, dead, reused, def_, name = 0xA00000, 0xB00000, 0xC00000, 0xD00000, 0xE00000
+    vtables = {live: 0x19FC08, dead: 0x19DF08, reused: 0x19D0E0}
+
+    class Guest:   # synthetic memory, no game bytes: each write's address kept
+        def __init__(self):
+            self.st, self.mem, self.writes = {}, {}, []
+            for b, vt in vtables.items():
+                m = self.mem[b] = bytearray(0x2A0)
+                struct.pack_into("<I", m, 0, vt)
+                struct.pack_into("<3f", m, 0x15C, 1.0, 2.0, 3.0)
+                struct.pack_into("<I", m, 0x168, 0x1044)
+                struct.pack_into("<I", m, 0x178, def_)
+                struct.pack_into("<ii", m, 0x210, 124, 124)
+            struct.pack_into("<I", self.mem[reused], 0x168, 0x015C6970)
+            self.mem[def_] = bytearray(struct.pack("<I", name).ljust(0x200, b"\0"))
+            self.mem[name] = bytearray(b"blaze_sentinel".ljust(0x40, b"\0"))
+
+        def _at(self, va, n):
+            for b, m in self.mem.items():
+                if b <= va and va + n <= b + len(m):
+                    return m, va - b
+            raise OSError(f"unmapped {va:#x}")
+
+        def read(self, va, n):
+            m, o = self._at(va, n)
+            return bytes(m[o:o + n])
+
+        def write(self, va, data):
+            m, o = self._at(va, len(data))
+            m[o:o + len(data)] = data
+            self.writes.append(va)
+
+        def read_u32(self, va):
+            return struct.unpack("<I", self.read(va, 4))[0]
+
+        def read_i32(self, va):
+            return struct.unpack("<i", self.read(va, 4))[0]
+
+        def write_i32(self, va, v):
+            self.write(va, struct.pack("<i", v))
+
+    def hp_fell():
+        for b in vtables:
+            struct.pack_into("<i", sb.mem[b], 0x210, 40)
+        sb.writes.clear()
+
+    sb, sit = Guest(), xs.Sitting.__new__(xs.Sitting)
+    sit.sb, kit, arena = sb, mk.Kit(sit), mk.Arena.__new__(mk.Arena)
+    arena.k, arena.seen = kit, set(vtables)
+    assert [t for t, *_ in arena.enemies()] == [live]
+    hp_fell()
+    assert kit.hp_up(list(vtables)) == {live: 124} and sb.writes == [live + 0x210]
+    log = []
+    hold = sit.hold_targets(dict.fromkeys(vtables, 124), log)   # made after the blocks went stale, as 4.87b's was
+    hp_fell()
+    hold(sb, {"k": 0}, [])
+    assert sb.writes == [live + 0x210] and log == [(0, 1, "skipped"), (0, 2, "skipped")]
+    sb.writes.clear()
+    stun = {t: kit.poke(t, 0x168, struct.pack("<I", sb.read_u32(t + 0x168) | 0x8000)) for t in vtables}
+    assert stun == {live: True, dead: False, reused: False} and sb.writes == [live + 0x168]
+    assert sb.read_u32(reused + 0x168) == 0x015C6970
+    sb.st["release"] = "europe"
+    with pytest.raises(ports.UnmappedAddressError, match="0x0019FC08"):
+        sit.is_critter(live)
+
+
+@pytest.mark.xemu
 def test_a_links_clip_pictures_each_replayed_tick_once_fresh_never_advancing_and_keeps_only_a_try_equal_to_its_check(
         tmp_path, monkeypatch):
     """Step 4.78c (D1312), on stand-ins (no xemu, no ffmpeg run): ``Sandbox.replay(on_tick=)`` calls its callable at

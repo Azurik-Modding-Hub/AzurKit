@@ -2044,13 +2044,15 @@ class Kit:
         return seen
 
     def find(self, want, n: int = 8, exact: bool = False) -> list[tuple]:
-        """The drawn critters of the wanted species, nearest first: [(dist m, critter, species)]."""
+        """The drawn critters of the wanted species still live (``Sitting.is_critter``), nearest first:
+        [(dist m, critter, species)]."""
         cr = self.critters(n)
         _e, P = self.player()
         cen = _v3(self.sb, P + 0x15C)
         out = []
         for t, sp in cr.items():
-            if t == P or not sp or not ((sp in want) if exact else any(sp.startswith(w) for w in want)):
+            if (t == P or not sp or not ((sp in want) if exact else any(sp.startswith(w) for w in want))
+                    or not self.s.is_critter(t)):
                 continue
             with _suppressed():
                 q = _v3(self.sb, t + 0x15C)
@@ -2196,14 +2198,27 @@ class Kit:
         return out
 
     def hp_up(self, cands) -> dict[int, int]:
-        """Each candidate's HP to its max (at least 100) [placed]: {critter: the HP held}."""
+        """Each candidate still a live critter (``Sitting.is_critter``, AZ-868) to its max HP (at least 100) [placed]:
+        {critter: the HP held}; any other is skipped, never written."""
         hp0 = {}
         for t in cands:
+            if not self.s.is_critter(t):
+                continue
             with _suppressed():
                 hm = self.sb.read_i32(t + 0x214)
                 hp0[t] = max(self.sb.read_i32(t + 0x210), hm if 0 < hm < 10000 else 100)
                 self.sb.write_i32(t + 0x210, hp0[t])
         return hp0
+
+    def poke(self, t: int, off: int, data: bytes) -> bool:
+        """A driver's own write to target ``t`` (``data`` at ``t + off``: its hit timer +0x1E0, its flags +0x168),
+        made only while ``t`` is a live critter (``Sitting.is_critter``): any other is refused, nothing written, and
+        False returned (AZ-868: 4.87b's stun write through a target gone stale set a bit of a new anim instance's
+        bone array pointer, and the guest bugchecked, AZ-867)."""
+        if not self.s.is_critter(t):
+            return False
+        self.sb.write(t + off, data)
+        return True
 
     # -- e7's combo -----------------------------------------------------------------------------------------------------
     def arena_for(self, want) -> tuple:
@@ -3059,8 +3074,12 @@ class Arena:
                 break
 
     def enemies(self) -> list[tuple]:
+        """The seen critters still live (``Sitting.is_critter``, AZ-868: a destroyed or recycled block is dropped)
+        with a species, HP and a finite place: [(critter, species, hp, place)]."""
         out = []
         for t in list(self.seen):
+            if not self.k.s.is_critter(t):
+                continue
             try:
                 sp, hp, q = self.k.species(t), self.k.sb.read_i32(t + 0x210), _v3(self.k.sb, t + 0x15C)
             except (OSError, ValueError):
