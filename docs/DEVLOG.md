@@ -10,6 +10,40 @@ Each change's entry is its own file in `devlog/`, never a line here:
 `devlog/<section>/<step>-<slug>.md`, its section `added`, `changed`, `removed` or `fixed`, its name in lower-case
 letters, digits, dots and hyphens, the file one Markdown bullet. A release joins them into a section below.
 
+## [1.5.2 (December 1, 2026)]
+
+### Added
+- A recipe's `mesh.joints` moves its body's joints, for a shorter or longer body (D1364): its own clips are re-fitted
+  on them (rotations kept, places moved with their rests, the root's height by the hip ratio), a placed body's
+  creatures keep theirs, and devkit's model verbs print, take and re-rest them (`check`, `import`, `edit`, `rest`,
+  `inspect`, `clip-rest`).
+
+### Changed
+- Booblord's shipped Check parts and plan answers are recorded again under the new `parts.VERSION` (Step 4.87c): her
+  Axion fix (Step 4.87b) changed her four recipes, and the joint moves (Step 4.88a) and the model tools' fixes
+  (Step 4.88b) changed what a dress runs, so `shipped.json`'s keys move, her two plan answers and 13 of her 84 parts
+  are new files, and her content entry goes to version 15, which carries them with her new recipes. Version 15 needs
+  AzurKit 1.5.2: an older app keeps version 14, whose recipes and parts match it.
+
+### Fixed
+- The Windows app opens its window from a zip a browser downloaded and Explorer extracted: Windows marks each extracted file as a download (Mark-of-the-Web), and .NET Framework refused the marked `Python.Runtime.dll`, so 1.5.1 stopped with "Failed to resolve Python.Runtime.Loader.Initialize" and a traceback. The app now ships `AzurKit.exe.config` (`loadFromRemoteSources`), clears the mark from its own files before anything loads .NET, and loads .NET and pywebview's Windows platform itself; where Windows still refuses, a message says what to do (unblock the zip, or repair .NET) and AzurKit opens in the browser until its OK. CI's Windows legs check the zip as a download: as shipped, by the clearing alone, by the config alone, and the refusal without either (AZ-860, D1361, Step 4.87a).
+  Tests: `test_the_windows_app_clears_the_download_block_from_its_own_files_once_a_dotnet_assembly_carries_it`, `test_where_windows_refuses_dotnet_the_app_opens_in_the_browser_says_what_to_do_and_quits_on_ok`, `test_the_download_check_marks_a_zip_as_a_browser_and_extract_all_do_and_misses_where_the_config_or_control_fail`, `test_the_frozen_windows_app_loads_dotnet_from_its_zip_marked_as_a_download_and_says_why_where_it_cant`.
+- With the Axion staff, Booblord's attacks root her as Garret's do, instead of letting her move with the stick
+  through his sweeps, while her spin weapon still moves as she attacks; all four Booblord variants, and any
+  walking body that swings Garret's moves with the staff or the hoe (AZ-862, D1370, Step 4.87b).
+- Booblord's Axion attacks jab the staff forward as Garret's do, instead of swinging it over and behind her head:
+  her first and third combo strikes and her jump attack come near his staff line, her second strike and side
+  attack keep her staff hand at his height, her back attack and her third strike's back-thrust no longer hold
+  the staff's end behind her head, and none of them puts the staff further into her body than before; all four
+  Booblord variants (AZ-861, D1369, Step 4.87b).
+- devkit's model tools close two gaps (D1368): `model inspect` counts a recoloured body the player's copy serves
+  alone as its build counts it, leaving out what only the body's own entry reaches (which the game never loads)
+  and saying what it left out and why, so its total and its warnings are the build's; `model chains` finds hair
+  by more of its common names (pigtail, twintail, and tress, lock or strand as a word of their own), which a
+  build's X48 floor mask also takes as weightless, and its `--chain BONE=KIND` names a chain whose bones' names
+  match none from its first bone, so the report needs no naming (a build's X48 floor mask still goes by the
+  names; a kind that is none is refused by name).
+
 ## [1.5.1 (November 27, 2026)]
 
 ### Added
