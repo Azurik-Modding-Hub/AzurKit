@@ -368,10 +368,17 @@ uv run --locked --group icon python assets/icon/render.py   # the icon, from its
   sha256, its sections, every patch site's size and vanilla sha256, the
   game's functions a shim may call, the kernel exports' slots, the
   player-model swap's hooks (`swap`: the vanilla spans it writes and the
-  addresses its shims call), Europe's address map). `scripts/gen_facts.py`
-  writes their XBE half from the player's images (the XBE's sha256, size and
-  header, the sections, each site's and each swap site's vanilla sha256,
-  each kernel slot); a new site's address and size, a function, the swap's
+  addresses its shims call), Europe's address map, and `placed`, the
+  species the release's game brings in, which P2's rule reads).
+  `scripts/gen_facts.py` writes their XBE half from the player's images
+  (the XBE's sha256, size and header, the sections, each site's and each
+  swap site's vanilla sha256, each kernel slot) and `placed` from every
+  level, `default.xbe` and config.xbr (`model_inspect.scan_placed`: each
+  level's critter generators, the species `default.xbe` loads by name and
+  what config.xbr's mutations make of them; Step 4.90g, AZ-874), so a
+  build or a Check of a release's image reads no level for them and only
+  files handed over, which no release vouches for, are scanned; a new
+  site's address and size, a function, the swap's
   sites (address, size, what writes it) and refs and Europe's address map
   are edited by hand, then gen_facts fills in the rest (the swap's came from
   Modkit's facts until Step 4.12c). Run it after such an edit.
@@ -1085,9 +1092,9 @@ are the Characters section's.
     4.90a, AZ-863): where the dress holds the player's copy
     (`<body>/v/skin`) and the game brings in no creature wearing the body
     (P2's rule, below: `model_inspect.served_alone`, the build's
-    `copy_alone`, from `placed_species`: read once a release, by the Check
-    itself where no dress of its process read it first, a kept or shipped
-    dress), what
+    `copy_alone`, from `placed_species`: the release's facts' `placed`, so
+    neither reads a level, a kept or shipped dress's Check included; Step
+    4.90g, AZ-874), what
     only the body's own entry reaches is left out, as the game loads the
     copy alone. That entry stays in the image as the swap wrote it (under
     a recolour, a `textures` row's painted texture too: about 0.7 MB a

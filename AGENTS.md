@@ -197,11 +197,12 @@ uv run --locked --group icon python assets/icon/render.py   # the icon, from its
 - **The facts** (`src/azurkit/core/facts.<release>.json`: each release's XBE
   sha256, sections, every patch site's size and vanilla sha256, the
   functions a shim may call, the kernel exports' slots, the swap's hooks,
-  Europe's address map). `scripts/gen_facts.py` writes their XBE half from
-  the player's images; a new site's address and size, a function, the
-  swap's sites and refs and Europe's address map are edited by hand, then
-  run gen_facts to fill in the rest. `tests/test_packs.py` holds the files
-  to it.
+  Europe's address map, the species the game brings in).
+  `scripts/gen_facts.py` writes their XBE half and those species from the
+  player's images; a new site's address and size, a function, the swap's
+  sites and refs and Europe's address map are edited by hand, then run
+  gen_facts to fill in the rest. `tests/test_packs.py` holds the files to
+  it.
 
 ## Packs
 

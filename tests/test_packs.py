@@ -3,8 +3,9 @@ qol_other_popups, qol_pickup_anims; Step 4.1e2: player_max_hp,
 air_shield_flaps and enemy_damage, config.xbr's; Step 4.1f1: qol_skip_logo,
 a shim's) against their goldens (``tests/goldens/``, Step 4.12a).
 
-The facts' XBE half is each release's image's (``scripts/gen_facts.py``),
-and each release's vanilla XBE has their section table (AZ-316). Every case
+The facts' XBE half and placed species are each release's image's
+(``scripts/gen_facts.py``), and each release's vanilla XBE has their
+section table (AZ-316). Every case
 of the sites golden (its sliders' values normalized, Step 4.1e1) writes its
 bytes site by site and nothing else; then each G1 case of a ported pack, with its
 sliders' values, builds its golden, file by file, on both releases, through
@@ -53,10 +54,14 @@ def _vanilla_file(path, name: str) -> bytes:
 def test_the_shipped_facts_xbe_half_is_the_one_gen_facts_reads_from_each_image(usa_iso, europe_iso):
     """Each release's facts file is what ``scripts/gen_facts.py`` writes
     from its image: the XBE's sha256, size, header, sections, each site's
-    vanilla sha256 and each kernel slot, the rest as the file holds it."""
+    vanilla sha256 and each kernel slot, and the species its game brings
+    in, worked out from every level (``placed``: ``model_inspect.scan_placed``,
+    which a build and a Check of the release's image read, Step 4.90g), the
+    rest as the file holds it."""
     for release, path in ((gate.USA, usa_iso), (gate.EUROPE, europe_iso)):
+        source = ports.Vanilla(release, path)
         assert facts.path(release).read_text(encoding="utf-8") == gen_facts.text(
-            release, _vanilla_file(path, engine.XBE)), release.name
+            release, source.read(engine.XBE), model_inspect.scan_placed(source)), release.name
 
 
 def test_the_recorder_writes_a_golden_from_its_cases_and_check_names_each_case_that_differs(usa_iso, tmp_path,

@@ -2422,25 +2422,23 @@ def _own_copies(folder: Path, monkeypatch) -> dict[str, dict]:
     return out
 
 
-def test_a_dress_scans_the_levels_once_a_release_and_keeps_none_of_them(usa_iso, monkeypatch):
-    """Step 4.3r4c: the species the levels place (D361's town) are worked out
-    once a release, the levels read without being kept (850 MiB a dress never
-    otherwise reads), and the next ``Vanilla`` of that release reads no level;
-    files handed over as ``{path: bytes}``, which nothing checked, answer for
-    themselves and never for the release."""
+def test_the_placed_species_scan_reads_each_level_and_keeps_none_of_them(usa_iso):
+    """Step 4.3r4c: the scan of the species the game brings in (D361's town:
+    ``model_inspect.scan_placed``, which ``scripts/gen_facts.py`` records in
+    each release's facts, Step 4.90g) reads the levels without keeping them
+    (850 MiB a dress never otherwise reads); files handed over as
+    ``{path: bytes}``, which nothing checked, answer for themselves and never
+    for the release."""
     from azurkit.tools.characters import model_inspect, ports
 
-    monkeypatch.setattr(model_inspect, "_PLACED", {})
     level = re.compile(r"gamedata/[^/]+\.xbr", re.I)
-    first, again = ports.Vanilla(gate.USA, usa_iso), ports.Vanilla(gate.USA, usa_iso)
+    first = ports.Vanilla(gate.USA, usa_iso)
     handed = ports.Vanilla(gate.USA, {"default.xbe": first.read("default.xbe")})
 
     assert model_inspect.placed_species(handed) == model_inspect.named_in_xbe(handed.read("default.xbe"), gate.USA)
-    assert model_inspect._PLACED == {}
-    placed = model_inspect.placed_species(first)
+    placed = model_inspect.scan_placed(first)
     assert "town_female_3" in placed and "town_female_2" not in placed
     assert sum(map(bool, map(level.fullmatch, first.digests))) > 1 and not any(map(level.fullmatch, first._cache))
-    assert model_inspect.placed_species(again) == placed and not any(map(level.fullmatch, again.digests))
 
 
 def test_a_worn_bodys_build_and_its_kept_variant_body_hold_each_file_of_the_image_once(usa_iso, monkeypatch):

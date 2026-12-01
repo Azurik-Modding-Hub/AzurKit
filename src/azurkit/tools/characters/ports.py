@@ -122,7 +122,7 @@ class Vanilla:
     def peek(self, path: str) -> bytes:
         """:meth:`read`'s bytes, without keeping them when they weren't kept
         yet: a file read once to scan (every level's placements,
-        :func:`~azurkit.tools.characters.model_inspect.placed_species`)."""
+        :func:`~azurkit.tools.characters.model_inspect.scan_placed`)."""
         data = self._cache.get(path)
         return self._checked(path) if data is None else data
 

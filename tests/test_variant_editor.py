@@ -36,7 +36,8 @@ from azurkit import sdk
 from azurkit.app import engine
 from azurkit.core import iso
 from azurkit.tools import characters
-from azurkit.tools.characters import _player_variants, colour_preview, library, mesh_edit, model_inspect, parts, retarget
+from azurkit.tools.characters import _player_variants, colour_preview, library, mesh_edit, model_inspect, parts, ports
+from azurkit.tools.characters import retarget
 from azurkit.tools.randomizer import art
 from tests import _hosts
 
@@ -250,6 +251,21 @@ def test_a_check_counts_a_recoloured_body_the_players_copy_serves_alone_as_its_b
         assert found["load"]["own"] == (own or model_inspect.own_runs(worn, body)["bytes"]), recipe
         assert line.startswith(f"Player model budget: its own load runs {found['load']['own'] / model_inspect.MiB:.2f}"
                                " MiB"), line
+
+
+def test_a_check_of_a_recolour_reads_no_level_for_the_species_the_game_brings_in(usa_iso, tmp_path, monkeypatch):
+    """Step 4.90g (AZ-874): the species the game brings in are each release's facts (``placed``, which
+    ``scripts/gen_facts.py`` records from each image), so a Check of a town_child_1 recolour reads none of the image's
+    levels for them, whether its dress is fresh (the build's ``copy_alone``) or kept (the Check's ``served_alone``,
+    which read all 41 where no dress of its process had: 0.4-1.5 s natively, 5 s in Pyodide), and still counts the
+    player's copy alone (2,560,000 B)."""
+    read, level = set(), re.compile(r"gamedata/[^/]+\.xbr", re.I)
+    checked = ports.Vanilla._checked
+    monkeypatch.setattr(ports.Vanilla, "_checked", lambda self, path: read.add(path) or checked(self, path))
+    found = sdk.variant_check(_given(usa_iso, tmp_path, {"base": "town_child_1",
+                                                         "colours": [{"ops": [{"op": "hsv", "hue": 120}]}]}))
+    assert found["load"]["own"] == 2560000
+    assert {p for p in read if level.fullmatch(p)} <= {*characters.READS, *characters.SOUNDS}, sorted(read)
 
 
 def test_a_check_of_a_look_on_garret4_hands_the_colours_views_his_body_before_its_colours(usa_iso, tmp_path):

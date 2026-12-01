@@ -9,13 +9,16 @@ writes ``azurik_kernel.h``, Q85), the player-model swap's hooks (``swap``:
 each vanilla span it writes, and each address its shims call by name or
 are handed, ``swap_refs``), and Europe's address map: each USA address the packs name, at its Europe
 address, or why it has none. USA's addresses are the canonical ones, by
-which every pack names its sites.
+which every pack names its sites. Beside them, the species the release's
+game brings in (``placed``: the characters' P2 rule, which every level,
+``config.xbr`` and ``default.xbe`` give, ``model_inspect.placed_species``).
 
 ``facts.<release>.json`` beside this module holds them. ``scripts/gen_facts.py``
 writes their XBE half from the player's image (the XBE's sha256, size and
 header, the sections, each site's and each swap site's vanilla sha256, each
-kernel slot); a site's address and size, the functions, the swap's sites
-and refs and Europe's address map are edited by hand.
+kernel slot) and ``placed`` from all its files; a site's address and size,
+the functions, the swap's sites and refs and Europe's address map are
+edited by hand.
 """
 
 from __future__ import annotations
@@ -87,6 +90,7 @@ class Facts:
     thunks: int = 0                    # the kernel thunk table's address (a booted XBE's header holds it)
     swap: Mapping[int, Site] = field(default_factory=dict)          # the swap's sites, by the release's own address
     swap_refs: Mapping[int, str | None] = field(default_factory=dict)   # -> the function it is, None: handed
+    placed: frozenset[str] | None = None   # the species the game brings in, case-folded; None: not recorded
 
     def va(self, usa_va: int) -> int:
         """``usa_va``'s address in this release; ``LookupError`` says why
@@ -153,4 +157,5 @@ def of(release: Release) -> Facts:
          for name, k in raw["kernel"].items()},
         int(raw["xbe"]["thunks"], 16),
         {va: Site(va, s["size"], s["sha256"]) for va, s in hexed(raw["swap"]["sites"]).items()},
-        {va: r.get("symbol") for va, r in hexed(raw["swap"]["refs"]).items()})
+        {va: r.get("symbol") for va, r in hexed(raw["swap"]["refs"]).items()},
+        frozenset(raw["placed"]) if "placed" in raw else None)

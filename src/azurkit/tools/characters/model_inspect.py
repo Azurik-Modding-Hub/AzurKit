@@ -352,30 +352,38 @@ def own_runs(characters_xbr: bytes, body: str, fx_xbr: bytes | None = None, *, b
     return total
 
 
-_PLACED: dict[str, frozenset[str]] = {}
-""":func:`placed_species` by the release it read (``Vanilla.release_key``)."""
-
-
 def placed_species(iso) -> frozenset[str]:
     """The ``critters_engine`` species the game of the image ``iso`` brings
-    in (AZ-761, Step 2.198; AZ-872, Step 4.90e): each ``critterGenerator``'s
-    critter in the node graphs of every ``gamedata/*.xbr`` (its name up to a
-    ``:`` path, case-folded; about 0.25 s over the USA image's 41 files),
-    the species its ``default.xbe`` loads by a name of its own
+    in (AZ-761, Step 2.198; AZ-872, Step 4.90e): where ``iso`` is a
+    release's image (``Vanilla.release_key``: every file it reads is checked
+    as the release's, D27), its release's facts' ``placed``, which
+    ``scripts/gen_facts.py`` records from each image by :func:`scan_placed`
+    (AZ-874, Step 4.90g: no level read, so a Check whose dress is kept
+    doesn't wait on the levels); else (files handed over as
+    ``{path: bytes}``, which nothing checked, or facts with none recorded)
+    :func:`scan_placed` of its files."""
+    from azurkit.core import facts
+
+    held = None if iso.release_key is None else facts.of(iso.release).placed
+    return scan_placed(iso) if held is None else held
+
+
+def scan_placed(iso) -> frozenset[str]:
+    """:func:`placed_species` worked out from the files of ``iso``: each
+    ``critterGenerator``'s critter in the node graphs of every
+    ``gamedata/*.xbr`` (its name up to a ``:`` path, case-folded; about
+    0.5 s over the USA image's 41 files natively, 5 s in Pyodide), the
+    species its ``default.xbe`` loads by a name of its own
     (:func:`named_in_xbe`) and what its ``config.xbr``'s mutations turn any
     of those into (:func:`mutated`).  The USA image's town places
     town_female_3, _4 and _sleep, town_girlchild_1 and town_male_3, _6 and
-    _sleep, and no level town_female_2 (D361).  Worked out once a release
-    (:data:`_PLACED`), each level read with ``iso.peek``, so the 850 MiB of
-    levels a dress never otherwise reads aren't held through it."""
+    _sleep, and no level town_female_2 (D361).  Each level is read with
+    ``iso.peek``, so the 850 MiB of levels aren't held through it."""
     import re
 
     from azurkit.tools.characters.ports import XisoReader
     from azurkit.core.xbr import graph as nodes
 
-    release = iso.release_key
-    if release in _PLACED:
-        return _PLACED[release]
     out, config = set(), None
     with XisoReader(iso) as rd:
         xbe = bytes(rd.read_file("default.xbe"))
@@ -389,10 +397,7 @@ def placed_species(iso) -> frozenset[str]:
                 out |= {name.split(":")[0].casefold() for i, kind in enumerate(g.types)
                         if kind == "critterGenerator" and (name := g.pstr(g.recs[i], 0x1C))}
     out |= named_in_xbe(xbe, iso.release)
-    out = mutated(config, out) if config is not None else frozenset(out)
-    if release is not None:
-        _PLACED[release] = out
-    return out
+    return mutated(config, out) if config is not None else frozenset(out)
 
 
 LOADER = "species_get_by_name"
@@ -492,8 +497,8 @@ def served_alone(characters_xbr: bytes, config_xbr: bytes | None, body: str, pla
     body (Step 4.88b): ``characters_xbr`` holds the copy
     (``characters/<body>/v/skin``, which a build writes for a recolour) and
     :func:`unplaced` holds, ``placed`` (a callable giving
-    :func:`placed_species` of the image's release, called only then: it
-    reads every level) being what the build reads.  Exactly then a build
+    :func:`placed_species` of the image's release, called only then: an
+    image no release holds reads every level) being what the build reads.  Exactly then a build
     counts the body's own runs with ``body_entry`` false (:func:`own_runs`),
     so :func:`inspect` does too.  False with no ``config_xbr`` or
     ``placed``."""
@@ -823,5 +828,5 @@ __all__ = ["BAKE_MAX", "BUDGET", "DEFAULT_RAM", "EDGES", "EDGES_128", "EDGES_256
            "OWN_ERROR_128", "OWN_ERROR_256", "OWN_WARNING", "OWN_WARNING_128", "OWN_WARNING_256", "PROJECTILE", "RAMS",
            "ROOM", "RUN", "RUN_ERROR_128", "RUN_ERROR_256", "UPPER256_PACK", "UPPER_PACKS", "VANILLA_MAX", "budget_of",
            "default_budget", "inspect", "lines", "lines_for", "lines_ram", "lod_line", "lod_runs", "mutated",
-           "named_in_xbe", "own_runs", "own_words", "placed_species", "run_line_for", "served_alone", "unplaced",
-           "upper_of"]
+           "named_in_xbe", "own_runs", "own_words", "placed_species", "run_line_for", "scan_placed", "served_alone",
+           "unplaced", "upper_of"]
