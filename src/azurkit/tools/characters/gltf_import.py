@@ -79,8 +79,8 @@ class Imported:
     regroups it), the mode, the file's sha256 (Step 2.142's), the glTF
     vertices read, the body's vertices kept byte for byte, changed and
     removed, the vertices added, the triangles, the groups added and
-    removed, the new bones, the meshes ignored and whether the file is y
-    up."""
+    removed, the new bones, the meshes ignored, whether the file is y
+    up and how many of the changed vertices it moved."""
 
     asset: BodyAsset
     mode: str
@@ -96,6 +96,9 @@ class Imported:
     new_bones: tuple[str, ...]
     ignored: tuple[str, ...]
     swapped: bool
+    moved: int = 0
+    """The body's vertices whose position is the file's (``topology``; ``weights`` keeps every position), which a
+    build's note counts (AZ-866)."""
     moves: tuple = ()
     """Each bone whose rest translation the recipe's joints moved (Step 4.88a, D1364), ((name, move), ...)."""
     joints: tuple = ()
@@ -357,7 +360,7 @@ def _imported(characters_xbr: bytes, body: str, path: Path, mode: str, asset: Bo
         return _weights(asset, sha, corners, triangles, copies, original, drawn, new_bones, ignored, axes)
 
     # the body's vertices the file has: kept, or the file's
-    kept = changed = 0
+    kept = changed = moved = 0
     for (g, j), ks in sorted(copies.items()):
         c = corners[ks[0]]
         v = groups[g].vertices[j]
@@ -373,6 +376,7 @@ def _imported(characters_xbr: bytes, body: str, path: Path, mode: str, asset: Bo
             kept += 1
             continue
         changed += 1
+        moved += not same_pos
         if not c.skin:
             raise ValueError(f"vertex ({g}, {j}) has no weights")
         new = body_codec.make_vertex(v.position if same_pos else c.position,
@@ -443,7 +447,7 @@ def _imported(characters_xbr: bytes, body: str, path: Path, mode: str, asset: Bo
     asset.lods[0].groups = [grp for g, grp in enumerate(groups) if grp.triangles or (g < len(original)
                                                                                     and not original[g][1])]
     return Imported(asset, "topology", sha, len(corners), kept, changed, removed, added, len(triangles), new_groups,
-                    removed_groups, tuple(new_bones), tuple(ignored), axes != [(0, 1.0), (1, 1.0), (2, 1.0)])
+                    removed_groups, tuple(new_bones), tuple(ignored), axes != [(0, 1.0), (1, 1.0), (2, 1.0)], moved)
 
 
 def _weights(asset, sha, corners, triangles, copies, original, drawn, new_bones, ignored, axes) -> Imported:

@@ -9944,10 +9944,11 @@ def _idles_line(variant) -> str:
 
 
 def _reshaped_line(plan, variant, rows: dict, species: str, restored: bool = False) -> str:
-    """W24's part of the variant's log line: what its mesh moved, and who
-    else wears the body (whose NPCs keep vanilla's mesh where P2
+    """W24's part of the variant's log line: what its mesh moved (a glTF
+    import's own moves, then the ops' on the body it leaves, AZ-866), and
+    who else wears the body (whose NPCs keep vanilla's mesh where P2
     ``restored`` the body, Step 2.203)."""
-    edit = plan.gltf
+    edit, got = plan.gltf, plan.imported
     by = ([f"{plan.ops} deform ops ({plan.placed} after mirrors"
            + (f", {plan.tucked} vertices tucked" if plan.tucked else "") + ")"] if plan.ops else []) + \
         ([f"{variant.mesh.gltf[0]}'s edit"] if edit else [])
@@ -9958,8 +9959,20 @@ def _reshaped_line(plan, variant, rows: dict, species: str, restored: bool = Fal
     moved = (f"; {len(plan.moves)} of its joints moved (mesh.joints), {len(plan.refitted)} of its own clips "
              f"re-fitted on them" + (" as the player's copies (j/), its NPCs playing vanilla's" if restored and
                                      plan.refitted else "") if getattr(plan, "joints", ()) else "")
-    return (f"its mesh: {grown}{len(plan.positions)} of {plan.body}'s {plan.vertices} vertices moved by {' and '.join(by)}, "
-            f"up to {plan.largest:.3f} model units, normals recomputed on {len(plan.normals)}, "
+
+    def ops(whose: str) -> str:
+        return (f"{grown}{len(plan.positions)} of {whose} {plan.vertices} vertices moved by {' and '.join(by)}, "
+                f"up to {plan.largest:.3f} model units")
+
+    if got is None:
+        did = ops(f"{plan.body}'s")
+    else:   # the plan's moves are the ops' on the body the import leaves (Step 2.154), so the import's come first
+        file = variant.mesh.gltf[0]
+        did = (f"{got.moved} of {plan.body}'s vertices moved by {file}'s topology import ({got.changed} changed, "
+               f"{got.removed} removed, {got.added} added)" if got.mode == "topology" else
+               f"{got.changed} of {plan.body}'s vertices re-weighted by {file}'s weights import, none moved") + (
+            f"; {ops('its')}" if plan.ops else "")
+    return (f"its mesh: {did}, normals recomputed on {len(plan.normals)}, "
             f"{plan.turned} triangles turned over (W24){moved}"
             + (f"; {', '.join(others)} wear the same body: their NPCs "
                + ("keep vanilla's mesh (P2)" if restored else "change too") if others else ""))

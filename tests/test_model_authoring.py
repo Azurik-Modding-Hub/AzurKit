@@ -1836,6 +1836,29 @@ def test_skin_weights_painted_in_a_gltf_import_onto_any_bones_and_regroup(export
     with pytest.raises(ValueError, match="weights import onto the same topology"):
         gltf_import.read(characters, BODY, _glb(shape, tmp_path / "new.glb"), "weights")
 
+def test_a_gltf_imports_build_note_counts_the_vertices_the_import_moved_and_names_it(exported, tmp_path):
+    """AZ-866 (Step 4.90d): W24's build note for a variant whose
+    ``mesh.gltf`` is imported counts what the import did and names it: the
+    chest band's 172 vertices moved by a topology import (the note read "0
+    of female_2's 3427 vertices moved by , up to 0.000": it counted the
+    plan's moves, which are the ops' on the body the import leaves, and
+    named only the ops and a positions edit), and the same file's weights
+    import, which moves none, re-weighting none."""
+    from azurkit.tools.characters._player_character import _reshaped_line
+
+    characters, gltf = exported
+    path = _glb(_shaped(gltf), tmp_path / "edit.glb")
+    lines = []
+    for mode in ("topology", "weights"):
+        spec = mesh_edit.MeshSpec(gltf=(path.name, hashlib.sha256(path.read_bytes()).hexdigest()), gltf_import=mode)
+        plan = mesh_edit.plan(characters, BODY, spec, tmp_path)
+        lines.append(_reshaped_line(plan, SimpleNamespace(mesh=spec), {}, "town_female_2"))
+    assert lines == [
+        f"its mesh: 172 of {BODY}'s vertices moved by edit.glb's topology import (172 changed, 0 removed, 0 added), "
+        "normals recomputed on 0, 0 triangles turned over (W24)",
+        f"its mesh: 0 of {BODY}'s vertices re-weighted by edit.glb's weights import, none moved, normals recomputed "
+        "on 0, 0 triangles turned over (W24)"]
+
 def test_a_harmonic_island_over_two_groups_lays_them_as_one_surface():
     """Step 2.154 round 9 (D552, her right brow, whose triangles lie in two of her skin's groups): a harmonic
     ``island`` over a sheet whose right half is a second group (its own vertices at the left half's places along
