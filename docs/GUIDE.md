@@ -136,8 +136,8 @@ In the page's Characters tab, or from the command line (`azurkit build --charact
 - **Borrowed moves:** Garret's moves fill a body's gaps.
 - **Speed that fits:** walk and roll speed scale with the body, and the speed toggle flips to its own pace.
 - **Weapons:** Garret's Axion staff, the farmer's hoe, Balthazar's magic, the spin attack or bare hands. With the
-  staff or the hoe, a body that walks stands still through each swing, as Garret does; the spin attack moves with
-  the stick.
+  staff or the hoe, a body that walks can't steer a swing with the stick, as Garret can't; the spin attack moves
+  with the stick.
 - **Attacks:** reach, damage and speed multipliers.
 - **Combos on a hit:** a body's combo goes on to its next attack only after a hit, as Garret's does, in every one of
   its attack sets; Chain on any press (off by default, beside Gameplay; `"chain": "any"`) lets any press in the

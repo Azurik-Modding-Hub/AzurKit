@@ -1041,7 +1041,12 @@ text did not: WHITE/BACK is not the roll, and the 3.0 at
    `carry` columns, never a walker's baked `g4/` pick (Step 4.87b, D1370,
    AZ-862)
    [verified static: those builds keep 0x8C728's vanilla CALL; in game
-   unverified until the step's sitting].
+   (Step 4.87b's sitting and its record's, USA): with the Axion or the
+   hoe, booblord's four variants move 0 m along a stick held to their
+   right through basic1 and only sweep1's own 1.241 m lunge through it,
+   garret4's to the mm (v14's build: 8.03 m along the stick); Booblord
+   spin still carries her 0.2333 m a tick and stops 3 ticks after a
+   release inside a swing].
    0x8C7D0's other branch (0x8C801–0x8C835, taken when PlayerControl
    +0x16C & 8 is clear) is not the air (AZ-625, Step 2.140; earlier
    notes here and in X33's source called it so): only
