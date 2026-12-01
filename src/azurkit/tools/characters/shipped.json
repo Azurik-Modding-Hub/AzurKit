@@ -1,17 +1,7 @@
 {
  "host": "darwin-arm64-accelerate",
- "keys": "2-7bbcb687b182",
+ "keys": "2-d95c31873b38",
  "part": [
-  {
-   "answer": "59c844a26180ae01ffbbb47f9d8fcc45ead41b029c7b17113c3450112d11be6d",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/0ff7978509ffa971.azkp",
-    "sha256": "0ff7978509ffa971b57ff12a017b4dc86863038f9edb421557d21ee7b10d69b2",
-    "size": 2378092
-   },
-   "part": "W24:4c934bb8f63be07b0d8603b46f4b08e119f2cfdddcbf9e31bd03d93034f4ef75",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
   {
    "answer": "a17ea4a7c2b3a34011956016737264cebc2d3463cbe95228f93b6109aa077bc9",
    "blob": {
@@ -19,177 +9,17 @@
     "sha256": "60b91cdf61ccda0dd7569b82012bd141e9689aef946bcc2bae0cc4d4be366e38",
     "size": 2384541
    },
-   "part": "W24:9930f81e37150963d289d6c28fd81b4d34a0678568bb3eb7180048540d0c1d81",
+   "part": "W24:0034ecda75a512e5ad969e001e70127a71b035c25c7ed956b43c25004afe0a5e",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "30578f40449e1e376a099be7e1ee02b35bc9f8ac1472c8485d712c7492219c39",
+   "answer": "59c844a26180ae01ffbbb47f9d8fcc45ead41b029c7b17113c3450112d11be6d",
    "blob": {
-    "path": "variants/booblord/shipped/parts/ab96462b1087fed1.azkp",
-    "sha256": "ab96462b1087fed199e567be534acb24ff2acbcd34ff76d64f200b44efe0e6ec",
-    "size": 4381527
+    "path": "variants/booblord/shipped/parts/0ff7978509ffa971.azkp",
+    "sha256": "0ff7978509ffa971b57ff12a017b4dc86863038f9edb421557d21ee7b10d69b2",
+    "size": 2378092
    },
-   "part": "W28:00999b070b3501da41bcec4e6bbc4a2be43059dd3c47b83aef77105d361579b9",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "f8bd0638cf50b991ace3fc1b8b4ed48c065e9b0c771fbace58adee5bee03d185",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/2485255d240592fd.azkp",
-    "sha256": "2485255d240592fd98b97ea539562744c26e0fa2ff26e9feb72916469d59aea1",
-    "size": 5172160
-   },
-   "part": "W28:04881ee734bbac62a194e6ac61987da98aa5a66bcb18858e6edfe80c9ee3c822",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "f8bd0638cf50b991ace3fc1b8b4ed48c065e9b0c771fbace58adee5bee03d185",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/2485255d240592fd.azkp",
-    "sha256": "2485255d240592fd98b97ea539562744c26e0fa2ff26e9feb72916469d59aea1",
-    "size": 5172160
-   },
-   "part": "W28:128fc28ecd57648c594edcc87850cd241651d2ff578d25432a77ef1bb35d1821",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "9363ac610c7ef4d027052e1628d027e256c606e6b912d77d9ec4656654bfe2c7",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/f010d8365ba52126.azkp",
-    "sha256": "f010d8365ba52126954c71b22406a49ee917017d32192991336f572ce95f0623",
-    "size": 4840081
-   },
-   "part": "W28:155cffdbf2c6b239fad482c453dc1701b724980518e203ca538eb77d9fc9bd2a",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "8727d9c050774ef3bcbbef29ba1880b7103e0376ee8977d4c466433522d83711",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/2131d63457804218.azkp",
-    "sha256": "2131d634578042180f82c07a66fa3fc2924fb78c4b415c9c45c4ca0576f88d17",
-    "size": 4643313
-   },
-   "part": "W28:2663c807e7f956f510ea789e050e02a99b3ac90392817ce6eec66912beeec12e",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "9363ac610c7ef4d027052e1628d027e256c606e6b912d77d9ec4656654bfe2c7",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/f010d8365ba52126.azkp",
-    "sha256": "f010d8365ba52126954c71b22406a49ee917017d32192991336f572ce95f0623",
-    "size": 4840081
-   },
-   "part": "W28:28afa804748d07147972f0e4e0d6754b689738bacf1c3ebbc301edc38376e7e2",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "c051e50f40639816bccaca1e233cd9f5a6370829f186b7a311cffcad420e75e7",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/2022b4e758059ce0.azkp",
-    "sha256": "2022b4e758059ce0fe5e9defe060fcf8a1ea68f9552743d76d99f986a244690a",
-    "size": 5369636
-   },
-   "part": "W28:3c6429e815196c707cfa6b6886b628b4bb690347cbbd89b6b906d77dee247db0",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "c051e50f40639816bccaca1e233cd9f5a6370829f186b7a311cffcad420e75e7",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/2022b4e758059ce0.azkp",
-    "sha256": "2022b4e758059ce0fe5e9defe060fcf8a1ea68f9552743d76d99f986a244690a",
-    "size": 5369636
-   },
-   "part": "W28:43ac133ca6df5e588eaf7d5d4b97ad8f777d2edf72422b24fc3857d006923878",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "3f0d3d706001494a47970bdffd2545aab9b90089739492c38bbaf2e59b3af3ff",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/954850a77a99ec76.azkp",
-    "sha256": "954850a77a99ec76b7f6756f55957bd8f308638fe3cf37e249a94fca2c1eaf16",
-    "size": 3942870
-   },
-   "part": "W28:4950b39fce11aa87b47a8eff9fec9e85347f2dedeca8c15552ea44f00958cc45",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "e7c8b4aac7d567b4a817bb39cc789ddbb611c69ce79ece2e1006f96d89cbe032",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/2cea4c9f63eac1db.azkp",
-    "sha256": "2cea4c9f63eac1dbf5bf0f691c97c41b6fdd717af31a980cb6178207adcc29da",
-    "size": 4839953
-   },
-   "part": "W28:53555d646d48ca6d2899b60ecb8f0a208f52941503d47a9672643914551b6078",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "34264cc34955eff51f12e837124ae66294e6148d1bcf0defa788f9115e7e2981",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/25c165f6abcd52a4.azkp",
-    "sha256": "25c165f6abcd52a44f2d230ceea446339dbd471dbf42af138e98f6ef531ac20a",
-    "size": 5369762
-   },
-   "part": "W28:6842b9e6f175e783d55fdc4400f067456580ad3f2f6b38cce16874bad4a96224",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "aba3ea727e7c1915edbf0a28f2770365499a5ef51a96725ba598537372531c13",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/11e8960a6061e940.azkp",
-    "sha256": "11e8960a6061e940b7c049d46ed384b316677bbe53f65141b0a361f0af96080d",
-    "size": 3743567
-   },
-   "part": "W28:77898d0a24cf5a02aeb7982f5efac8089752992b5b98be4cc97bc15c880942c1",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "e7c8b4aac7d567b4a817bb39cc789ddbb611c69ce79ece2e1006f96d89cbe032",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/2cea4c9f63eac1db.azkp",
-    "sha256": "2cea4c9f63eac1dbf5bf0f691c97c41b6fdd717af31a980cb6178207adcc29da",
-    "size": 4839953
-   },
-   "part": "W28:809a87b664cb447fed624acb7df183a784b71ff6c72b8425fe1567f3715dd015",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "3f0d3d706001494a47970bdffd2545aab9b90089739492c38bbaf2e59b3af3ff",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/954850a77a99ec76.azkp",
-    "sha256": "954850a77a99ec76b7f6756f55957bd8f308638fe3cf37e249a94fca2c1eaf16",
-    "size": 3942870
-   },
-   "part": "W28:8208364d50390e586736ad04712a21c8ddac5f797bdb70311bad46a354586007",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "8727d9c050774ef3bcbbef29ba1880b7103e0376ee8977d4c466433522d83711",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/2131d63457804218.azkp",
-    "sha256": "2131d634578042180f82c07a66fa3fc2924fb78c4b415c9c45c4ca0576f88d17",
-    "size": 4643313
-   },
-   "part": "W28:92fa36869eab743147962a0ef4e98c5d1e03a5362f7f5d4f0bfcd31a35b933a3",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "30578f40449e1e376a099be7e1ee02b35bc9f8ac1472c8485d712c7492219c39",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/ab96462b1087fed1.azkp",
-    "sha256": "ab96462b1087fed199e567be534acb24ff2acbcd34ff76d64f200b44efe0e6ec",
-    "size": 4381527
-   },
-   "part": "W28:94604f1802626f4dd06634c6d4967b2f48386f3e48f6030b55fbe09ff668991b",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "aba3ea727e7c1915edbf0a28f2770365499a5ef51a96725ba598537372531c13",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/11e8960a6061e940.azkp",
-    "sha256": "11e8960a6061e940b7c049d46ed384b316677bbe53f65141b0a361f0af96080d",
-    "size": 3743567
-   },
-   "part": "W28:a2fdaf94e316dc6914ae1dfc47dea03cea64e319b33cd13bcc9b40326086fe41",
+   "part": "W24:144e4d83b129fce3078c70cb421e7df6a2216533f65cdf2b9986526eb0f87581",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -199,17 +29,27 @@
     "sha256": "25c165f6abcd52a44f2d230ceea446339dbd471dbf42af138e98f6ef531ac20a",
     "size": 5369762
    },
-   "part": "W28:ca20c1c3f9248bd41c96c3718e03efc67789f907929b9ff9a3b065f3c004d31f",
+   "part": "W28:1c37a7cefd6af993d0d83f61d16fa3fee7850ce218e88102ea098bb6dd3c4ece",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "9bf4ab30b96c676228311ab6502ea21864fea0a9b0f2b0b76e358d2bd8f537f2",
+   "answer": "f8bd0638cf50b991ace3fc1b8b4ed48c065e9b0c771fbace58adee5bee03d185",
    "blob": {
-    "path": "variants/booblord/shipped/parts/0b96d9ad059d3b79.azkp",
-    "sha256": "0b96d9ad059d3b797252769fe86d08d21584ded783d1c011c91a1cfddf5c92c2",
-    "size": 4181569
+    "path": "variants/booblord/shipped/parts/2485255d240592fd.azkp",
+    "sha256": "2485255d240592fd98b97ea539562744c26e0fa2ff26e9feb72916469d59aea1",
+    "size": 5172160
    },
-   "part": "W28:d23de87be6299d4db1d89b2b894077501fae6351863646dcc27bfcc1fb98db64",
+   "part": "W28:1cf6211b6b22bf307d5ee7ff0da0b6740bd85ea5a62af7a1aa88776d9fb88c07",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "f8bd0638cf50b991ace3fc1b8b4ed48c065e9b0c771fbace58adee5bee03d185",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/2485255d240592fd.azkp",
+    "sha256": "2485255d240592fd98b97ea539562744c26e0fa2ff26e9feb72916469d59aea1",
+    "size": 5172160
+   },
+   "part": "W28:28d5b0a7c66c0bf97c3bd18b639b06e74b616ab2befaeb014eafcad0e1b4e222",
    "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
   },
   {
@@ -219,17 +59,167 @@
     "sha256": "0b96d9ad059d3b797252769fe86d08d21584ded783d1c011c91a1cfddf5c92c2",
     "size": 4181569
    },
-   "part": "W28:f91c0e6cad958ccab8d4bdee9be987536ca0cb36fec40de03c0773da36522c06",
+   "part": "W28:36f21edd5c728ee2989e34edee948079013004bc5da9340b413851d0dd59b0e8",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "c051e50f40639816bccaca1e233cd9f5a6370829f186b7a311cffcad420e75e7",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/2022b4e758059ce0.azkp",
+    "sha256": "2022b4e758059ce0fe5e9defe060fcf8a1ea68f9552743d76d99f986a244690a",
+    "size": 5369636
+   },
+   "part": "W28:3ea032cea15f6e5efbdf025ff12394ce64fdd16e9ef663b61ef7a9c59e95d3ff",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "8727d9c050774ef3bcbbef29ba1880b7103e0376ee8977d4c466433522d83711",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/2131d63457804218.azkp",
+    "sha256": "2131d634578042180f82c07a66fa3fc2924fb78c4b415c9c45c4ca0576f88d17",
+    "size": 4643313
+   },
+   "part": "W28:4dae1663fe4c9f9f3387ca2705d9624e3565b985fb3c039ad2e0e18e7f54c466",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "30578f40449e1e376a099be7e1ee02b35bc9f8ac1472c8485d712c7492219c39",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/ab96462b1087fed1.azkp",
+    "sha256": "ab96462b1087fed199e567be534acb24ff2acbcd34ff76d64f200b44efe0e6ec",
+    "size": 4381527
+   },
+   "part": "W28:678fe5a5a5e67b49533d9f435600d70e3f058e832ef153eaed3b4dd483dfbf0d",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "9bf4ab30b96c676228311ab6502ea21864fea0a9b0f2b0b76e358d2bd8f537f2",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/0b96d9ad059d3b79.azkp",
+    "sha256": "0b96d9ad059d3b797252769fe86d08d21584ded783d1c011c91a1cfddf5c92c2",
+    "size": 4181569
+   },
+   "part": "W28:71f547c5109dace56ef0d84d675df7de39053875b7f6e69659ebd585de87466e",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "9751016a5ab3560e3e3c566a414b61a097ebbc11adaf7168ac36e83dc987d694",
+   "answer": "e7c8b4aac7d567b4a817bb39cc789ddbb611c69ce79ece2e1006f96d89cbe032",
    "blob": {
-    "path": "variants/booblord/shipped/parts/7aabb960194fdd24.azkp",
-    "sha256": "7aabb960194fdd248f054e89bf12b4bb6f24ef6d117d6c17aa626da4b5c46658",
-    "size": 2857415
+    "path": "variants/booblord/shipped/parts/2cea4c9f63eac1db.azkp",
+    "sha256": "2cea4c9f63eac1dbf5bf0f691c97c41b6fdd717af31a980cb6178207adcc29da",
+    "size": 4839953
    },
-   "part": "W29:1dce8fe1aa6bee978c9a89a8b865ec92cbac5edba2fe81b3d73eff89cd00ffb7",
+   "part": "W28:79edbf67d6b9b95f4584e599b9f29b80950db976ecd3c05e454e1c0e3c1cc587",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "8727d9c050774ef3bcbbef29ba1880b7103e0376ee8977d4c466433522d83711",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/2131d63457804218.azkp",
+    "sha256": "2131d634578042180f82c07a66fa3fc2924fb78c4b415c9c45c4ca0576f88d17",
+    "size": 4643313
+   },
+   "part": "W28:8bb06b1e0a46d594d43d43bfaeb9a290b9a7980ce4a2891c856f4f86c589e00d",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "aba3ea727e7c1915edbf0a28f2770365499a5ef51a96725ba598537372531c13",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/11e8960a6061e940.azkp",
+    "sha256": "11e8960a6061e940b7c049d46ed384b316677bbe53f65141b0a361f0af96080d",
+    "size": 3743567
+   },
+   "part": "W28:9caf471b2cfe94d487256e2fb73199345015ec46801fb364fe24e63274e88f90",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "e7c8b4aac7d567b4a817bb39cc789ddbb611c69ce79ece2e1006f96d89cbe032",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/2cea4c9f63eac1db.azkp",
+    "sha256": "2cea4c9f63eac1dbf5bf0f691c97c41b6fdd717af31a980cb6178207adcc29da",
+    "size": 4839953
+   },
+   "part": "W28:ac7bf5fe044b1b59b0b7da159de483321f947b8b221079b9183f12247d6c67b1",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "30578f40449e1e376a099be7e1ee02b35bc9f8ac1472c8485d712c7492219c39",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/ab96462b1087fed1.azkp",
+    "sha256": "ab96462b1087fed199e567be534acb24ff2acbcd34ff76d64f200b44efe0e6ec",
+    "size": 4381527
+   },
+   "part": "W28:aeee86837615cfab5fe4a059cad946497a8ef9f89acf4de8347e456a48e59ae3",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "aba3ea727e7c1915edbf0a28f2770365499a5ef51a96725ba598537372531c13",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/11e8960a6061e940.azkp",
+    "sha256": "11e8960a6061e940b7c049d46ed384b316677bbe53f65141b0a361f0af96080d",
+    "size": 3743567
+   },
+   "part": "W28:bc50ab5eeb10e64f87cca76432ff936f22302cbb517c52c04a339ae36171dc8d",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "9363ac610c7ef4d027052e1628d027e256c606e6b912d77d9ec4656654bfe2c7",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/f010d8365ba52126.azkp",
+    "sha256": "f010d8365ba52126954c71b22406a49ee917017d32192991336f572ce95f0623",
+    "size": 4840081
+   },
+   "part": "W28:c285e734df459b7b43dbbae87afd371eee5e27cc697be636a3685b8d27c32e55",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "34264cc34955eff51f12e837124ae66294e6148d1bcf0defa788f9115e7e2981",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/25c165f6abcd52a4.azkp",
+    "sha256": "25c165f6abcd52a44f2d230ceea446339dbd471dbf42af138e98f6ef531ac20a",
+    "size": 5369762
+   },
+   "part": "W28:d7eb798c085527d8e1601ad33b2192e6e8f5fee7c25f0ac6307f533ea16f1640",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "9363ac610c7ef4d027052e1628d027e256c606e6b912d77d9ec4656654bfe2c7",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/f010d8365ba52126.azkp",
+    "sha256": "f010d8365ba52126954c71b22406a49ee917017d32192991336f572ce95f0623",
+    "size": 4840081
+   },
+   "part": "W28:dde492ff3507b424d568f0d246f2b0b1ec350ac40becae6215d0873cb729005a",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "3f0d3d706001494a47970bdffd2545aab9b90089739492c38bbaf2e59b3af3ff",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/954850a77a99ec76.azkp",
+    "sha256": "954850a77a99ec76b7f6756f55957bd8f308638fe3cf37e249a94fca2c1eaf16",
+    "size": 3942870
+   },
+   "part": "W28:ec10fe5dbb0e2f4c12063784c9ddb3d5447f8d54501e913ac7b1e03c5b32d9d0",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "3f0d3d706001494a47970bdffd2545aab9b90089739492c38bbaf2e59b3af3ff",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/954850a77a99ec76.azkp",
+    "sha256": "954850a77a99ec76b7f6756f55957bd8f308638fe3cf37e249a94fca2c1eaf16",
+    "size": 3942870
+   },
+   "part": "W28:f1d3375391a7ac966638b390e6e4db5aecfd9fc9c512054248ee6ea31190682c",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "c051e50f40639816bccaca1e233cd9f5a6370829f186b7a311cffcad420e75e7",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/2022b4e758059ce0.azkp",
+    "sha256": "2022b4e758059ce0fe5e9defe060fcf8a1ea68f9552743d76d99f986a244690a",
+    "size": 5369636
+   },
+   "part": "W28:f735946def6b225d0451ef75595bb6a4cdbd50a8ea4f2a38ac56d85b8c2fa30d",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -239,7 +229,17 @@
     "sha256": "44b17e1026af6c3ffae3386a3e5315b6fa4a479a354d9be15c0361976e549255",
     "size": 2858376
    },
-   "part": "W29:96088a670c4ba78c944dcf790e491acf856d20b824af94f60450dae0bf836013",
+   "part": "W29:1be3711b4fcf261dd1f621cb6375510c09668d2ad286aeeed045aac07cdff1b4",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "9751016a5ab3560e3e3c566a414b61a097ebbc11adaf7168ac36e83dc987d694",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/7aabb960194fdd24.azkp",
+    "sha256": "7aabb960194fdd248f054e89bf12b4bb6f24ef6d117d6c17aa626da4b5c46658",
+    "size": 2857415
+   },
+   "part": "W29:52250597e3d2036628463427e283bfd7c4efb2a397f0d69f06c838d34953c406",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -249,7 +249,7 @@
     "sha256": "58d8b96891c1e75b75a7c555f02f9eaee15ded1d7691685f4aec8497990549c9",
     "size": 2311853
    },
-   "part": "W30:550c757df6e628700b1fb8fe2e22b86ce19f355711c9bfef3ea5a9a87e8a033b",
+   "part": "W30:6c58cf6d00d49b11a1df233276c9f2317782f462db6578a161febfbb1fd18236",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -259,7 +259,7 @@
     "sha256": "d71ac8a8a5e76301d68bebca0a4b9d72f38fd4d4f88b72578e37a50769520ba5",
     "size": 2513004
    },
-   "part": "W30:c08537f2a228ca43f4ea6050841b98ab8e5b8e1c4566645b5d6d4aa55956ea0c",
+   "part": "W30:e317c1f1fed3fc1230f701b730261dc283388cf4b878641b8cdb8a56e9f20b83",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -269,58 +269,8 @@
     "sha256": "bb08c4e25d37dc2777a7de2e28e3c89029d14262db0a08acc0649bcba0c302e7",
     "size": 4573358
    },
-   "part": "W36:0787d5915bd7689f081ff0f64885e0c14719ef9d77827cf52391c6f3791f8665",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "3b76d3b09a2d780948b778ed16d17b98136615d427ab5d10a7a1fb1635193c69",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/27e1a0346f2ad5c0.azkp",
-    "sha256": "27e1a0346f2ad5c0eddc8f0953e241bc4f58b2a3a14f129b1ffa5c29ba949aad",
-    "size": 5825305
-   },
-   "part": "W36:09bb41d88226dffe69e923133e0999f18339d6fe953e4377cf698b396ce0b68f",
+   "part": "W36:2673904d7b457b1a7abab6a52caad12c3e14d863970e0845c254a2d857228681",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "545eaf9f9e86913fe77902bc586951bc254f533fea3086268e8af14dcab69b70",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/d69c8dd64db063eb.azkp",
-    "sha256": "d69c8dd64db063ebb24873de30d900f14af93192f09504ce9e79d569deaac725",
-    "size": 5626368
-   },
-   "part": "W36:1380668da0e017327edf11406f4ee30a06ff88c41f3470f3095ba2c0a3d3bfe6",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "545eaf9f9e86913fe77902bc586951bc254f533fea3086268e8af14dcab69b70",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/d69c8dd64db063eb.azkp",
-    "sha256": "d69c8dd64db063ebb24873de30d900f14af93192f09504ce9e79d569deaac725",
-    "size": 5626368
-   },
-   "part": "W36:1755ca41c09ae0984aa10875178900d6106ccd84b3f470252f36576149b63b5f",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "3c076b18465bd0cafb402a58e38ead7808ae748023f1372ceb14340576827069",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/51e35b93dc6853c1.azkp",
-    "sha256": "51e35b93dc6853c1c34eec227955b79a3d536e33eab821a16f63658df77df191",
-    "size": 4773856
-   },
-   "part": "W36:2769744d361d3fa45dac8c28c2a33c8d30303198ee1caef7be93430c83f166a7",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "3b76d3b09a2d780948b778ed16d17b98136615d427ab5d10a7a1fb1635193c69",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/27e1a0346f2ad5c0.azkp",
-    "sha256": "27e1a0346f2ad5c0eddc8f0953e241bc4f58b2a3a14f129b1ffa5c29ba949aad",
-    "size": 5825305
-   },
-   "part": "W36:87fc080dc735a2a9626cbc09d28fe90d04df99e79623505541d94855d8a2a73e",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
   },
   {
    "answer": "a356ddcd18e7e00682b8a53e0b4bf9eebb09a6d31d70fa0ca349891b6fcc9227",
@@ -329,28 +279,8 @@
     "sha256": "04f0c33ca7785e42f02386ba061a744adfe8eab873f7cedcc9399d9eae098b9a",
     "size": 5824747
    },
-   "part": "W36:e29459796cabac98dfe63c926a264d8c607c67ef5010c049fb5f86a7a7f42386",
+   "part": "W36:41e172b02abb9c16b1a1d120ecb0594969742ca5ecd0b2c27f056ee70091bf77",
    "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "3c076b18465bd0cafb402a58e38ead7808ae748023f1372ceb14340576827069",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/51e35b93dc6853c1.azkp",
-    "sha256": "51e35b93dc6853c1c34eec227955b79a3d536e33eab821a16f63658df77df191",
-    "size": 4773856
-   },
-   "part": "W36:ec51ab5d64abf46839adea22b7cb492b9cacabfdf99a3d0557129573f849dcd1",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "a356ddcd18e7e00682b8a53e0b4bf9eebb09a6d31d70fa0ca349891b6fcc9227",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/04f0c33ca7785e42.azkp",
-    "sha256": "04f0c33ca7785e42f02386ba061a744adfe8eab873f7cedcc9399d9eae098b9a",
-    "size": 5824747
-   },
-   "part": "W36:f0a54fad9a44a88e2c2d6decdcca0265c8659ebed743176d53085d432f1e37c2",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
    "answer": "1a6d4425b464e569a89da2428ad7c7040b88796f78c7cf1621a6dbe2d84ae4eb",
@@ -359,37 +289,97 @@
     "sha256": "bb08c4e25d37dc2777a7de2e28e3c89029d14262db0a08acc0649bcba0c302e7",
     "size": 4573358
    },
-   "part": "W36:fa8dcc1faa1ea4b2ca586f140b00b10fabed91dcbe4223cff6db7ae8eef78138",
+   "part": "W36:459e86e3bf8f267045bea3c399b6e82ddbceecd7fe4caeb2e7d3936c1bd74f47",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "3c076b18465bd0cafb402a58e38ead7808ae748023f1372ceb14340576827069",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/51e35b93dc6853c1.azkp",
+    "sha256": "51e35b93dc6853c1c34eec227955b79a3d536e33eab821a16f63658df77df191",
+    "size": 4773856
+   },
+   "part": "W36:5873c66ba6d53086fe15ebf096167e33022d59e05cba61733a78671d1881d658",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "545eaf9f9e86913fe77902bc586951bc254f533fea3086268e8af14dcab69b70",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/d69c8dd64db063eb.azkp",
+    "sha256": "d69c8dd64db063ebb24873de30d900f14af93192f09504ce9e79d569deaac725",
+    "size": 5626368
+   },
+   "part": "W36:69d344c3a3bc30db008ff2c0b0be821138746884810a97c60a0199cf0da5cf37",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "3b76d3b09a2d780948b778ed16d17b98136615d427ab5d10a7a1fb1635193c69",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/27e1a0346f2ad5c0.azkp",
+    "sha256": "27e1a0346f2ad5c0eddc8f0953e241bc4f58b2a3a14f129b1ffa5c29ba949aad",
+    "size": 5825305
+   },
+   "part": "W36:8888972a973627239c9f7bebd8edf6d9e71ee00061622932b6954db19ad90cd3",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "3b76d3b09a2d780948b778ed16d17b98136615d427ab5d10a7a1fb1635193c69",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/27e1a0346f2ad5c0.azkp",
+    "sha256": "27e1a0346f2ad5c0eddc8f0953e241bc4f58b2a3a14f129b1ffa5c29ba949aad",
+    "size": 5825305
+   },
+   "part": "W36:c55154abcc043b529a83b2263c942bd11b3c2a814e224b04aa657360aa4cf6a4",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "60daf9dd687ad0d6b7d580bbeb052853ac513f853e3877efdc2c06ff1bfef0ed",
+   "answer": "3c076b18465bd0cafb402a58e38ead7808ae748023f1372ceb14340576827069",
    "blob": {
-    "path": "variants/booblord/shipped/parts/bb508658be55113f.azkp",
-    "sha256": "bb508658be55113fd93f6b6290622201efb59aec751f8f4a2bd48b68a2453f9a",
+    "path": "variants/booblord/shipped/parts/51e35b93dc6853c1.azkp",
+    "sha256": "51e35b93dc6853c1c34eec227955b79a3d536e33eab821a16f63658df77df191",
+    "size": 4773856
+   },
+   "part": "W36:cdf5cd16c5bae560e219b42e81ef3c801a317164265f48a61a5548e1650e242b",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "545eaf9f9e86913fe77902bc586951bc254f533fea3086268e8af14dcab69b70",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/d69c8dd64db063eb.azkp",
+    "sha256": "d69c8dd64db063ebb24873de30d900f14af93192f09504ce9e79d569deaac725",
+    "size": 5626368
+   },
+   "part": "W36:d9674d5d65097925f4a5f96ae332db7fdf634fbfaf999e5c68f68487c670d340",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "a356ddcd18e7e00682b8a53e0b4bf9eebb09a6d31d70fa0ca349891b6fcc9227",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/04f0c33ca7785e42.azkp",
+    "sha256": "04f0c33ca7785e42f02386ba061a744adfe8eab873f7cedcc9399d9eae098b9a",
+    "size": 5824747
+   },
+   "part": "W36:e39f7d527fb941e39cfa548f1a855dd3f563ba1cad5c70dd6509dcbf700da4c8",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "829abfbe9235061b1dcd7539fd9124abae7a745aca41f262f7b2f627b4b21bdc",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/ae7b9d9b02a6a49b.azkp",
+    "sha256": "ae7b9d9b02a6a49b6e3bd07a593d68dce68eede5cc8641e505a7e690333f717c",
     "size": 121
    },
-   "part": "ahead:89ac8f9578fb34ccb25e653142d0e34560e5bba39c583ee3e86fedbab700e3b7",
+   "part": "ahead:69aa5c6f7995d277ebc186e6633049c51e711a261a6ad6fef69ee1ca0c5285d4",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "a6b20ff7bd3e04f747a2e1c7d6f3e2432d660a75dab3512347d9d6b468df0258",
+   "answer": "3556334b598d1e5bc0365a007c554fab2e072785c975c77fc72dfc285657776f",
    "blob": {
-    "path": "variants/booblord/shipped/parts/09da125404f6f81d.azkp",
-    "sha256": "09da125404f6f81d45b86cb3c8fc378974915aff177b1cec3a309c3e74430b29",
-    "size": 121
+    "path": "variants/booblord/shipped/parts/ac8206d39b7e943f.azkp",
+    "sha256": "ac8206d39b7e943fe2301078d05c453dcc052c938e0070acf662780cdce26ea5",
+    "size": 122
    },
-   "part": "ahead:bc19661f71b4f4d71fa3e2ab1849295ffa7d4a14466e79fac3db72b52d17958f",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "eef343181b88328740d143556112da81a20c77b050b206a1415b1c15279d8d43",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/daa0b7340d538bdc.azkp",
-    "sha256": "daa0b7340d538bdc97a9ef6502f2b70c3fb99c98f25270eb74fcbfc0a142a34c",
-    "size": 766473
-   },
-   "part": "bake:0757702c0f0cce597d18b5179d2a19ec6bf6ff691ac087ff2000eb80dbc280cf",
+   "part": "ahead:6b58515343144fef4d6cece655ac472ec5e23615edd5e149160c22ae73b1a7fc",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -399,7 +389,7 @@
     "sha256": "c9a8441bb76650bab7ff2b65bb2301fc8585934f82f8f5535f47d7fac4121268",
     "size": 64024
    },
-   "part": "bake:0f98dad4e18a9f24e43093b554e1f5faefd51471ba329be866e6dbc1c6bd3f9d",
+   "part": "bake:09c3e67505a22c2afd3b0d67f677106bda49a80208fa828e78407afd88232dd9",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -409,7 +399,7 @@
     "sha256": "ab3f1f063031245fa3c4b4d1546b8fdce57ceeb8a7531b3d5da9822405b093d2",
     "size": 769062
    },
-   "part": "bake:6ee6bcb85b7ce0f4289ceaaef61350e3ec6e160d68adb7db86ebf0c7dbc77c3b",
+   "part": "bake:22077d964b13fc58ce6fbfb4c8eb019a1eadc8ddc1565100b79dacc2d9e0a4ae",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -419,127 +409,17 @@
     "sha256": "bb59964df7eaac510d764da8499723229bcdb93d5b450ae53615887f1c623ee4",
     "size": 64027
    },
-   "part": "bake:977ad9b1a09a7bac7be0d686d7a1b981276ecb7b4424b7868bb7606f0a38320b",
+   "part": "bake:9819d17b5c2786676d05f37785794be55a01bb0261ec391507ff00fb98efc760",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "8c86a3b9e8dfe2835690dc287d74f17da7b8ac8b58b06f92ae8f805e98aabbf7",
+   "answer": "eef343181b88328740d143556112da81a20c77b050b206a1415b1c15279d8d43",
    "blob": {
-    "path": "variants/booblord/shipped/parts/510d84862c464aa5.azkp",
-    "sha256": "510d84862c464aa55be43f4729df48f47e12036e49ccce42aa8a7d5189d4e1c3",
-    "size": 164794
+    "path": "variants/booblord/shipped/parts/daa0b7340d538bdc.azkp",
+    "sha256": "daa0b7340d538bdc97a9ef6502f2b70c3fb99c98f25270eb74fcbfc0a142a34c",
+    "size": 766473
    },
-   "part": "clip:1771d253c90f8dc1709162c02ec3189fd4099874fb5b63193193ac8be96fd42e",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "626867e9d8b037dd71762a84d8b5a15a10ac6d9d167878df31d58d95ec316e74",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/e14947293ecef101.azkp",
-    "sha256": "e14947293ecef10101d0f56313b2040d0f421c07f0e95cd666469f4978dea0f0",
-    "size": 4797
-   },
-   "part": "clip:18b852b5682111177a1757b5d024a0511fd798532e6dc64ac5f16f5deb71a567",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "ae156f36b879dc15b4a0c775eafcf0ee8d7fdc0c310613f6d9a848197fa43bc5",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/a86ec69eafc1fa42.azkp",
-    "sha256": "a86ec69eafc1fa42f988bb0029987589ca3373ed666324b2615ad73325399b3d",
-    "size": 21763
-   },
-   "part": "clip:2376427b6f92e5708dca4fa37dc98fc6a0896c88ba87e64a8eda4ead78a0bcc0",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "3d520b35edacc13c8ba15bac342362447afff797ccab13133517255043794e32",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/116f8e2fae48ef8c.azkp",
-    "sha256": "116f8e2fae48ef8cdcb420fe3e5c6026b02276d48d1ebeb0e4ac7d042f7343bb",
-    "size": 21792
-   },
-   "part": "clip:30cdba890b85700c48ccb78578dd311e15685103ceb3ff24d327dac66c9545a8",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "d04fc8cc321d9d8b7f03fa7663288103a7613f09929aad67507fdec82748d9dc",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/beb051247d37660a.azkp",
-    "sha256": "beb051247d37660a1c3b45c954444925265da1e5e1fbbc3fc7d20624afe972be",
-    "size": 84711
-   },
-   "part": "clip:31d37eb573a9933b1885a4b9a87702ee97ce08bdfe007be93f1a45412fc31f2e",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "e09361ef4b6df56e8d2d2af545b933cacd333ab7ed5ebabfd45321bcb93a1c1c",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/2d889eeed2c777d5.azkp",
-    "sha256": "2d889eeed2c777d5f5b7491848030d7bb06915872c1e0008aa7abc0aa24262be",
-    "size": 38504
-   },
-   "part": "clip:3b62063784e42186ac05354d955d83b8818e51f021487532013fa4a6f74bb1ed",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "4add92b2e95f5d0db2425e8ca1313829741bc1ced5e1210eee09aa543639b711",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/526f2849913d0c4d.azkp",
-    "sha256": "526f2849913d0c4df3b78edf3636e1ca2a0bc334039fd5dacf0e311012e8ec48",
-    "size": 4794
-   },
-   "part": "clip:3d89ee2742053665596e6d1cfcf3eb225c12db06a0220550242ec1db30354ac4",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "0efd42e98788e2d3760c5e4e86b1eb1cf1c4d8d9cea6d9c9fc3505c53f87b73e",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/a7ccf9d37e037d2b.azkp",
-    "sha256": "a7ccf9d37e037d2b8bab4ea3f7d1964dbe0140c1a226dee41b3e47d73a7f29ff",
-    "size": 37575
-   },
-   "part": "clip:48559661db5f2a50b092ca95443111878af82412b5e8320c6a0ce32ddb351711",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "e01bf18fc8c136262ecc1c95671ffe6f5fa38b29559304c6266a69bc861736ed",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/3dd759fe906b090d.azkp",
-    "sha256": "3dd759fe906b090d8df68d85be03efd1fbc5733ece319e858906217058f27634",
-    "size": 48673
-   },
-   "part": "clip:4f393bf6e1eea6e998291d7a871b583bb9020f022fd997f77be2858433356976",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "15ff3755327217dc1c831c5c4891c1d02a0f149c78cf4eae184fb3eafec4b9fd",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/248a9789edcb7ed1.azkp",
-    "sha256": "248a9789edcb7ed12a7da0be675df19a8bbbe44612e0df8e751c166081e3ad8b",
-    "size": 55344
-   },
-   "part": "clip:4f769ed2dabdec226f0fdc04fc968c62cdb1a2275e916b3aea2fd6e06c47805d",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "1c7e9784f8219e49d0983416d7728def4a53be0b03cc692f59939e050a42979f",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/9f10b9ebf204d4be.azkp",
-    "sha256": "9f10b9ebf204d4be3a755058f0410674485014fa95714b502d17bfeffad285c7",
-    "size": 24323
-   },
-   "part": "clip:54f4c2038e198782253ffaeac90c841ef5aebaba1eac9e97038feacb88b0c81b",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "0fb9e237228b04ce9f826385a7980152ebd111ee6e84d6521e6f3419c633e0ca",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/d08ab59abd55769d.azkp",
-    "sha256": "d08ab59abd55769d88ae43b9e1aa3d3409bc6073e4c4c3bd4aae83e7c7bf4426",
-    "size": 25820
-   },
-   "part": "clip:648b222bfe39703923749d640a5b27235aaefa6e0ae1791029945b5f1eaebb5a",
+   "part": "bake:b7874f853eda07969f5389fdec92e4136ff76037b07089f7064ba2b5498fe336",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -549,67 +429,7 @@
     "sha256": "303168b160f7d8cdc2ac59f0e30638e38e0e2ea4bbdd279505490f4aee6c36fe",
     "size": 37782
    },
-   "part": "clip:7cffed3abc0a93a33aba92b4a7302757ac9f2144c8c8a30a1361ab622baafced",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "115936b22d0c343721e25d0442816ff14ab9a1aa2ed82bf12558e630a45c0bd2",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/25e7a032264c73df.azkp",
-    "sha256": "25e7a032264c73df60a11657acda84787dc3054cefb788fc07ca384dc4ba8205",
-    "size": 21233
-   },
-   "part": "clip:9b0201175427ef4f57d0f95465c74f8d9337850ae229f6b6ee53c6daf552bbe6",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "b64f473d8642112c37770aefdc44cc31dcdc4eb81f6e9f9c2719b98446dd1616",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/9518097626e95897.azkp",
-    "sha256": "9518097626e9589723d57e45c887551e35dc7e71dd3f5da0a4b0ab9a28391315",
-    "size": 55492
-   },
-   "part": "clip:9bc80a4348bec8e6c8908bdbb2ab113262ce972b6c4f1fd53540f2bb516e28ec",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "ac781b8b52123878c5f2cd0dabbf2fa52bf1446fd8b9f540222d9d483fbf3d58",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/c7abfbc50a87d835.azkp",
-    "sha256": "c7abfbc50a87d8354e84fe86c779eca93dea80d7e9a74bfeb41fb8761159e376",
-    "size": 47662
-   },
-   "part": "clip:9c1b958e7ff8b1976f480d36726032bbfeace3f99a9f9332875784b34c71baa5",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "af34be6bbb102786b8aa54bd3378addee8956a3350c18f9cc6ab35423b966305",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/32dd85ce220f0400.azkp",
-    "sha256": "32dd85ce220f0400f761e82963a766dbbba24ef2dcbcc2e174504015aaa40c64",
-    "size": 20253
-   },
-   "part": "clip:abcf3d21681ea9cd2a684398693b9f43b530e7afec529822b6c8811289cea04b",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "e6da87a57607503811bbac377e6600280c18ff7e6184d7ab859f734963b6a9f9",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/b529a64d74343108.azkp",
-    "sha256": "b529a64d743431087eaacafea38d62b1985edec64ad606abce57447cfc22f72d",
-    "size": 24368
-   },
-   "part": "clip:ad70721c56a287a9139193ea117ebe59e972cf7d47c84deccc67fd813e60bbca",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "26e40a935460697bd40819d9ac4b085663cfd93479ddd7a2eaf3274ef1646f76",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/b6cd33dea25eac1f.azkp",
-    "sha256": "b6cd33dea25eac1f510b7a82be69e2a0967577feb87f51c84301672f3ed1ff90",
-    "size": 86092
-   },
-   "part": "clip:b51bffcd36303762dee825bab10f7771ad4e49621e51e991a67f5c1ceb85da0b",
+   "part": "clip:046d80fbd857f94678fa2d6c68c12e0b83c40d282767b00a658c45dbad813695",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -619,7 +439,37 @@
     "sha256": "e1424d28afff1cfcdb5bb6c7e5af3e96d376feeb4344ef7bce412f98d9d28e17",
     "size": 44802
    },
-   "part": "clip:ba8e8ffb9682f992d3ede3ac01dd8bbd9fe60d24a6c9bf5acbbce281543e1217",
+   "part": "clip:0ab9418939a0c3878e1f2660b2fa4438eccad0433e9fde18a5919ad4dad8e8b3",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "4add92b2e95f5d0db2425e8ca1313829741bc1ced5e1210eee09aa543639b711",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/526f2849913d0c4d.azkp",
+    "sha256": "526f2849913d0c4df3b78edf3636e1ca2a0bc334039fd5dacf0e311012e8ec48",
+    "size": 4794
+   },
+   "part": "clip:0e6cb74928d38731735b7eed1d87632d577c707988e9e081f35b2db53c34f5d4",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "626867e9d8b037dd71762a84d8b5a15a10ac6d9d167878df31d58d95ec316e74",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/e14947293ecef101.azkp",
+    "sha256": "e14947293ecef10101d0f56313b2040d0f421c07f0e95cd666469f4978dea0f0",
+    "size": 4797
+   },
+   "part": "clip:2e6251f9d4602fde84327ab51ea787cc020cb7a72183f8240113f42b8807fdf1",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "af34be6bbb102786b8aa54bd3378addee8956a3350c18f9cc6ab35423b966305",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/32dd85ce220f0400.azkp",
+    "sha256": "32dd85ce220f0400f761e82963a766dbbba24ef2dcbcc2e174504015aaa40c64",
+    "size": 20253
+   },
+   "part": "clip:31e4d587bf3bd826204264eb46a9c01f9b7fc8f987291c2397eae5141f23dbe3",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -629,17 +479,7 @@
     "sha256": "2a6079abf9ad2af5a97506802eaf4b92e89fa81bfc5cc8e0f19f6fef2c0bf902",
     "size": 166280
    },
-   "part": "clip:c0ce2033e0caeb23455bfb3e5bec6f265094aab99e1f00c381ffa7ebfeb49816",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "dd5a5ccad3931b7f4d3186e526628375744a27ab60dba19b2347be6a3bd25a01",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/76dc078fa0efa22f.azkp",
-    "sha256": "76dc078fa0efa22f093ab6250ec4543e3e7965eef03df6c44988c5fee7885fce",
-    "size": 21259
-   },
-   "part": "clip:c11120ac9dd9f454895560414355e95003bef6ae1284c18840a55a1bc45a700c",
+   "part": "clip:3b7174c964697deae132ea58ef59689ac4b9df15bb733821c293d9974b6b470f",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -649,17 +489,27 @@
     "sha256": "e64ce9ffd4b67502fcd662c89be529f42031adda7ec1dabee1767cd08fdef02b",
     "size": 24206
    },
-   "part": "clip:d976bb79cfb134b05eaa473520bad73e7d91cef2d981bb3d03778904bbd639a2",
+   "part": "clip:3c08140fee473c35272333b3317152f54d5b50e031d0d9ab0ac25bb34414fb8d",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "35175f0a2cc23ed2016d4442c3a97a19fe2d5e1a549550bc1065faa3f54e6b05",
+   "answer": "ac781b8b52123878c5f2cd0dabbf2fa52bf1446fd8b9f540222d9d483fbf3d58",
    "blob": {
-    "path": "variants/booblord/shipped/parts/dd04494de1b814d8.azkp",
-    "sha256": "dd04494de1b814d87403e2a9015d2d41bacca84b4648d33dc160626c0a91321b",
-    "size": 44683
+    "path": "variants/booblord/shipped/parts/c7abfbc50a87d835.azkp",
+    "sha256": "c7abfbc50a87d8354e84fe86c779eca93dea80d7e9a74bfeb41fb8761159e376",
+    "size": 47662
    },
-   "part": "clip:dee6be8090a30948666cb3b6bcdfad0f4fa088d48f50f943e9a5d1b3ea518836",
+   "part": "clip:8572d51545acb7b3652994455c75d2cd122048be08fc5ae582ee249a4f3ce9ad",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "0efd42e98788e2d3760c5e4e86b1eb1cf1c4d8d9cea6d9c9fc3505c53f87b73e",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/a7ccf9d37e037d2b.azkp",
+    "sha256": "a7ccf9d37e037d2b8bab4ea3f7d1964dbe0140c1a226dee41b3e47d73a7f29ff",
+    "size": 37575
+   },
+   "part": "clip:86a325b7aaa1e8c26aa8c828269359d17faf2c424096b968ac6e5655845ee0d6",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -669,17 +519,157 @@
     "sha256": "a6808483038d2234917169628a60da3f7fa9e7f5c712c09f9880023593422fe3",
     "size": 25905
    },
-   "part": "clip:ec0c64800e81e33b8739ad745958a11be2a5cbe6bf4851b3c422075285edef0e",
+   "part": "clip:983457edbea09f08d0c5af18757f48d9ae5ddd7e885bb816905dfc16f5b09ac7",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "5c408ffda4e475955be31e184c7ccc483d4ed86e62a9270d44d63c7a2eb6bf5d",
+   "answer": "26e40a935460697bd40819d9ac4b085663cfd93479ddd7a2eaf3274ef1646f76",
    "blob": {
-    "path": "variants/booblord/shipped/parts/806fc671b119c70f.azkp",
-    "sha256": "806fc671b119c70feb015882717f0163a5afa493fd259b17b1597768e4b90b02",
-    "size": 150306
+    "path": "variants/booblord/shipped/parts/b6cd33dea25eac1f.azkp",
+    "sha256": "b6cd33dea25eac1f510b7a82be69e2a0967577feb87f51c84301672f3ed1ff90",
+    "size": 86092
    },
-   "part": "cut:0dbc93f2f605b857ec65f0ac07f1336206cc654307cbd78644991de481ee9dde",
+   "part": "clip:9bd01faa147dba63e811d5196992e44423c6980dd427bcb59fd0ddb7db3de7d9",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "115936b22d0c343721e25d0442816ff14ab9a1aa2ed82bf12558e630a45c0bd2",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/25e7a032264c73df.azkp",
+    "sha256": "25e7a032264c73df60a11657acda84787dc3054cefb788fc07ca384dc4ba8205",
+    "size": 21233
+   },
+   "part": "clip:9c156017ac3c63d45bbf590bd54a4e605ecbdc2453bf9935ee6ea8b4cf56d6e5",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "8c86a3b9e8dfe2835690dc287d74f17da7b8ac8b58b06f92ae8f805e98aabbf7",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/510d84862c464aa5.azkp",
+    "sha256": "510d84862c464aa55be43f4729df48f47e12036e49ccce42aa8a7d5189d4e1c3",
+    "size": 164794
+   },
+   "part": "clip:9cd2b59dd67b1674b43627b23009dccf5bb4c62b625a2e002a9d971b322312fd",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "e09361ef4b6df56e8d2d2af545b933cacd333ab7ed5ebabfd45321bcb93a1c1c",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/2d889eeed2c777d5.azkp",
+    "sha256": "2d889eeed2c777d5f5b7491848030d7bb06915872c1e0008aa7abc0aa24262be",
+    "size": 38504
+   },
+   "part": "clip:a1a77a7e83489aab146bfb44d0a11691e79b21f3899ffa8e68496ca7fc648da4",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "dd5a5ccad3931b7f4d3186e526628375744a27ab60dba19b2347be6a3bd25a01",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/76dc078fa0efa22f.azkp",
+    "sha256": "76dc078fa0efa22f093ab6250ec4543e3e7965eef03df6c44988c5fee7885fce",
+    "size": 21259
+   },
+   "part": "clip:b999107482c6536b6c9396209e9ef338341b97680f99697c1895d2572220baa9",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "3d520b35edacc13c8ba15bac342362447afff797ccab13133517255043794e32",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/116f8e2fae48ef8c.azkp",
+    "sha256": "116f8e2fae48ef8cdcb420fe3e5c6026b02276d48d1ebeb0e4ac7d042f7343bb",
+    "size": 21792
+   },
+   "part": "clip:bc209246c0b9adb00bc3fe2a54766014a71018f53b296c6888720fa18a7530b1",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "35175f0a2cc23ed2016d4442c3a97a19fe2d5e1a549550bc1065faa3f54e6b05",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/dd04494de1b814d8.azkp",
+    "sha256": "dd04494de1b814d87403e2a9015d2d41bacca84b4648d33dc160626c0a91321b",
+    "size": 44683
+   },
+   "part": "clip:bdda94b33c142cb53d99c7774909c611314eb248299bef45a9eb1095d804fccb",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "ae156f36b879dc15b4a0c775eafcf0ee8d7fdc0c310613f6d9a848197fa43bc5",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/a86ec69eafc1fa42.azkp",
+    "sha256": "a86ec69eafc1fa42f988bb0029987589ca3373ed666324b2615ad73325399b3d",
+    "size": 21763
+   },
+   "part": "clip:ca02e3f9528a8c5dc0f8eabd322585884a4b49c7537c3221b951dd020573bdef",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "d04fc8cc321d9d8b7f03fa7663288103a7613f09929aad67507fdec82748d9dc",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/beb051247d37660a.azkp",
+    "sha256": "beb051247d37660a1c3b45c954444925265da1e5e1fbbc3fc7d20624afe972be",
+    "size": 84711
+   },
+   "part": "clip:cef77d08f501bb2c4e8f860613f6a62979d47dd875406d1add644b11523b331d",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "0fb9e237228b04ce9f826385a7980152ebd111ee6e84d6521e6f3419c633e0ca",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/d08ab59abd55769d.azkp",
+    "sha256": "d08ab59abd55769d88ae43b9e1aa3d3409bc6073e4c4c3bd4aae83e7c7bf4426",
+    "size": 25820
+   },
+   "part": "clip:d440cced1b79d0a61f8a0506dbea2ae8c52a61ab0e3998b0c2106e0d714da710",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "15ff3755327217dc1c831c5c4891c1d02a0f149c78cf4eae184fb3eafec4b9fd",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/248a9789edcb7ed1.azkp",
+    "sha256": "248a9789edcb7ed12a7da0be675df19a8bbbe44612e0df8e751c166081e3ad8b",
+    "size": 55344
+   },
+   "part": "clip:d9d2339072820c8dcce1cadc1efba5fad77da762cef67d01ae53566e4a0389e4",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "e01bf18fc8c136262ecc1c95671ffe6f5fa38b29559304c6266a69bc861736ed",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/3dd759fe906b090d.azkp",
+    "sha256": "3dd759fe906b090d8df68d85be03efd1fbc5733ece319e858906217058f27634",
+    "size": 48673
+   },
+   "part": "clip:db0e98afa6e79b2973a2c64cec7df26db1aacb16012112091c79c0173a0872f1",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "b64f473d8642112c37770aefdc44cc31dcdc4eb81f6e9f9c2719b98446dd1616",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/9518097626e95897.azkp",
+    "sha256": "9518097626e9589723d57e45c887551e35dc7e71dd3f5da0a4b0ab9a28391315",
+    "size": 55492
+   },
+   "part": "clip:e2205a2191d3670f0010cc7d5b788e6880bb13b60e62203a81e8263992bf0144",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "1c7e9784f8219e49d0983416d7728def4a53be0b03cc692f59939e050a42979f",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/9f10b9ebf204d4be.azkp",
+    "sha256": "9f10b9ebf204d4be3a755058f0410674485014fa95714b502d17bfeffad285c7",
+    "size": 24323
+   },
+   "part": "clip:eb977eaa546fb1bff0a6075ce1c60d3957214c47e8876aece00f38724369eb59",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "e6da87a57607503811bbac377e6600280c18ff7e6184d7ab859f734963b6a9f9",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/b529a64d74343108.azkp",
+    "sha256": "b529a64d743431087eaacafea38d62b1985edec64ad606abce57447cfc22f72d",
+    "size": 24368
+   },
+   "part": "clip:edff346113cb14a852f249a1c824966c590b48c05728a46975ca3922a5d591e5",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -689,8 +679,38 @@
     "sha256": "fb0eed0d154c0072840da157b89f3b6383f7fac018619a65ee514f395ff00b1b",
     "size": 149528
    },
-   "part": "cut:13e43150cc8d99c54e8d9bd11197c7d25668544150e0b5dfa94a76444b3a21b4",
+   "part": "cut:4f3fa19936116c37bd176eec4dd935808542225e929a23db50936f9cc24efeaa",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "5632b7fb59f3bd5fa65b3d6dce97ada306628c618e23038373d386a4bf838a88",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/c3b4461335d7bceb.azkp",
+    "sha256": "c3b4461335d7bcebd32f1dab4492f2b341c55ab0711875adde119763287904f1",
+    "size": 149330
+   },
+   "part": "cut:984885f193073518a7565700af2c8d5b05cf7c234c91974eddfc90fff263b1fc",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "5c408ffda4e475955be31e184c7ccc483d4ed86e62a9270d44d63c7a2eb6bf5d",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/806fc671b119c70f.azkp",
+    "sha256": "806fc671b119c70feb015882717f0163a5afa493fd259b17b1597768e4b90b02",
+    "size": 150306
+   },
+   "part": "cut:ad6b99b89ce3b5d2090e6648db4566263cba39f2dfb82677640db6d097207180",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
+  },
+  {
+   "answer": "5c408ffda4e475955be31e184c7ccc483d4ed86e62a9270d44d63c7a2eb6bf5d",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/806fc671b119c70f.azkp",
+    "sha256": "806fc671b119c70feb015882717f0163a5afa493fd259b17b1597768e4b90b02",
+    "size": 150306
+   },
+   "part": "cut:be61fd1b42812e94ce0d2316ecd1adb573ac593d2ba25eb906f642a98aee6a1a",
+   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
   },
   {
    "answer": "c397a602e95beada10adaf40bcb496895c0151846d46ec291a0a6715fe1e6137",
@@ -699,17 +719,7 @@
     "sha256": "fb0eed0d154c0072840da157b89f3b6383f7fac018619a65ee514f395ff00b1b",
     "size": 149528
    },
-   "part": "cut:290c7aa6f815d029de68b7dcd8cc82ac28e88a52268a76ec17701d7e5888631c",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "5c408ffda4e475955be31e184c7ccc483d4ed86e62a9270d44d63c7a2eb6bf5d",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/806fc671b119c70f.azkp",
-    "sha256": "806fc671b119c70feb015882717f0163a5afa493fd259b17b1597768e4b90b02",
-    "size": 150306
-   },
-   "part": "cut:46ad1365b09f45a5f7ccf29d32115e5b2eeef62d44c7f1b4ff4f001732d22e7a",
+   "part": "cut:cb0c17a377ae99332268758b5a6cb8ab22caa40c52bd4807b380f317b74ee257",
    "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
   },
   {
@@ -719,7 +729,27 @@
     "sha256": "c3b4461335d7bcebd32f1dab4492f2b341c55ab0711875adde119763287904f1",
     "size": 149330
    },
-   "part": "cut:6158ac940cb8622061aebdf6e0b36e703a086db351c086195e6c40f6a38924af",
+   "part": "cut:d88498ef31d039e57aeb5ccd3fb92d86d6f0bbd52ceaee2767f2e446580bf551",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "5c408ffda4e475955be31e184c7ccc483d4ed86e62a9270d44d63c7a2eb6bf5d",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/806fc671b119c70f.azkp",
+    "sha256": "806fc671b119c70feb015882717f0163a5afa493fd259b17b1597768e4b90b02",
+    "size": 150306
+   },
+   "part": "cut:e8122c3b3f54f69d0f692e14f9e3ed72ddc147e5af288a36d95d2cb27cc943ad",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "5c408ffda4e475955be31e184c7ccc483d4ed86e62a9270d44d63c7a2eb6bf5d",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/806fc671b119c70f.azkp",
+    "sha256": "806fc671b119c70feb015882717f0163a5afa493fd259b17b1597768e4b90b02",
+    "size": 150306
+   },
+   "part": "cut:e816507aa9a7dde2d55d3d891f4444af7515a6ef4dd51dcb932cc760a52f93d9",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -729,17 +759,7 @@
     "sha256": "fb334d38b6c4d20ca8e64f4670d4a50ba063116e7a30748ea5bf980c71da6ac8",
     "size": 150133
    },
-   "part": "cut:9c22d386b121652a56018b775b64f1892d56f08814bcf09209401c934fccdf6b",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "5c408ffda4e475955be31e184c7ccc483d4ed86e62a9270d44d63c7a2eb6bf5d",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/806fc671b119c70f.azkp",
-    "sha256": "806fc671b119c70feb015882717f0163a5afa493fd259b17b1597768e4b90b02",
-    "size": 150306
-   },
-   "part": "cut:b5b107bf824ae708773e9bb9807ed1d8d4c5f7358a9213c7509d92805726b2ad",
+   "part": "cut:e8857afa63f71ce1f494dae54533a8653d144dfb75c169db409dcc0ee3c06479",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -749,27 +769,7 @@
     "sha256": "fb334d38b6c4d20ca8e64f4670d4a50ba063116e7a30748ea5bf980c71da6ac8",
     "size": 150133
    },
-   "part": "cut:b6cbc7bd44f67ead9c93bb4f226b1a89d0bc39f07d9291588b85cd6e6ef775ca",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "5632b7fb59f3bd5fa65b3d6dce97ada306628c618e23038373d386a4bf838a88",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/c3b4461335d7bceb.azkp",
-    "sha256": "c3b4461335d7bcebd32f1dab4492f2b341c55ab0711875adde119763287904f1",
-    "size": 149330
-   },
-   "part": "cut:de83043af5473e35994199783c4dddf253a40e80831580e4c145882b4a7ea3e7",
-   "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
-  },
-  {
-   "answer": "5c408ffda4e475955be31e184c7ccc483d4ed86e62a9270d44d63c7a2eb6bf5d",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/806fc671b119c70f.azkp",
-    "sha256": "806fc671b119c70feb015882717f0163a5afa493fd259b17b1597768e4b90b02",
-    "size": 150306
-   },
-   "part": "cut:fc499db8897275b331404846ae500cd4541e837b2319366e249563fc49372063",
+   "part": "cut:fa913002f78584ad2867c0e887c7838b01e5deeb021817903d58c5e4029f24a7",
    "release": "77fb736e5656333080733ba894ceb1c505a83e53339441c8ac563fcccbc37e99"
   },
   {
@@ -779,17 +779,7 @@
     "sha256": "eb58cedee9de621c613fb4a6662b6a9dda5c808210752ebdffaf36aaaf73d098",
     "size": 82578
    },
-   "part": "kit clips:aca97a65e2c8b24ac488f3c1cf25408f5803b052f7285016eccc4dd91399acac",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "f758acb53c0da5631bdc4a709e54fa6891df8a31d2579e5590d6e144d24bbc2a",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/7410c807625865db.azkp",
-    "sha256": "7410c807625865dba7ac3d167f392cd2abd9c30b26cedbe9cd89dac52b97a63d",
-    "size": 11355
-   },
-   "part": "wav:0a56b02864a6dd69d32e71b8a38b6c9a79743492ddce6317bdbc2c9a4402bf56",
+   "part": "kit clips:7637ddf431dc67635fdd17472a1476ac6f0c82549589ef6f92de190eef1485aa",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -799,37 +789,17 @@
     "sha256": "e9dd7d52701db1cb91179b43a5c9a25b2b8351b063f2b646bb262d95b8ef9742",
     "size": 23099
    },
-   "part": "wav:0cbfbdc98a6f17b646ec3add6dfa18b4120bbdd8641e155a654ffad42f740890",
+   "part": "wav:1fca20354891fba3f3be69bab86f793eb70ea61854d1e8738a828cd97bb927e6",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "5c387a44bb6542002b0e610d271e0a6622f91a3cf1d7f112e8e21600c6f4eb06",
+   "answer": "f758acb53c0da5631bdc4a709e54fa6891df8a31d2579e5590d6e144d24bbc2a",
    "blob": {
-    "path": "variants/booblord/shipped/parts/56667645d1196995.azkp",
-    "sha256": "56667645d1196995e6f753f4224bb60f4f61aff9e330a5578d08f4fc99a587d5",
-    "size": 7080
+    "path": "variants/booblord/shipped/parts/7410c807625865db.azkp",
+    "sha256": "7410c807625865dba7ac3d167f392cd2abd9c30b26cedbe9cd89dac52b97a63d",
+    "size": 11355
    },
-   "part": "wav:11a98ad572aa5e6a9bef22db3c6841903e7b7dd0d45022004eff449e12f51e19",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "3e6bd875a30bfb482cc6373818857c9b466fa1f1945ae1deedd0222534de5c85",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/13c9683096072b95.azkp",
-    "sha256": "13c9683096072b9501b54e944294cc89694f528efb3f95efc8652e63e6008a56",
-    "size": 7051
-   },
-   "part": "wav:4b2b878c532e6d9798a7a94a68b93edbf8b15bc7f9de3a42b5ea434249690f9d",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "eba0da5e74f21a42b13d23a59fa66c1d8e4e62cc725c67a43a96ff55552c3598",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/2bea45bb929a6f3f.azkp",
-    "sha256": "2bea45bb929a6f3f6e1bba4e4d25de463f8c6de77721ea46e89e4bef4ea3a61e",
-    "size": 20649
-   },
-   "part": "wav:6593521d14ebd01c2246a926c2e67c1157ea363b8dfa61384536cbc400484d0a",
+   "part": "wav:2ca2c7f41a2d460f2a2a0bfe61c2471c54805c89452f7368654137f9c32fbb67",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -839,17 +809,17 @@
     "sha256": "1b731c283f2dc4ef942a532d075f72c982fb7d6634218c8d0c0eb874538258b9",
     "size": 18216
    },
-   "part": "wav:94d99c06b777e1ce3ff7268498341d3345b44d096bcef479adb3051d928fc265",
+   "part": "wav:3b4e1f3595233b588e2da7d7f242d4ff19c12332a6103c39ac3f17c0f5483a2d",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "f67851b9610c642024bb0fbe75fc0c5f8cbf795ab670680705213677b3954390",
+   "answer": "5c387a44bb6542002b0e610d271e0a6622f91a3cf1d7f112e8e21600c6f4eb06",
    "blob": {
-    "path": "variants/booblord/shipped/parts/5a167d25521ace68.azkp",
-    "sha256": "5a167d25521ace682740982bbc7bab62eb08430ce1b3a7440b1427c29c61366a",
-    "size": 9883
+    "path": "variants/booblord/shipped/parts/56667645d1196995.azkp",
+    "sha256": "56667645d1196995e6f753f4224bb60f4f61aff9e330a5578d08f4fc99a587d5",
+    "size": 7080
    },
-   "part": "wav:a88333bdd8abbefcaeaf1ae4cb88965f8cc66acd6034c46829b653a34dffba7b",
+   "part": "wav:3e6826750e1c8b5a6db255425ebc9c45d749fbe0ef003a7eeedc1ebf8db2c3f0",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -859,127 +829,37 @@
     "sha256": "8aaf701c5cc222ce73c8e9d045044533a220fbe96da53b8afe658c4bbd25138f",
     "size": 17477
    },
-   "part": "wav:b359f2532b6f4f5a9c97a4054af6871082790d513cf55a23307d9b6567328b2d",
+   "part": "wav:6aeeec0e9c52a4153fd60df25a9d9885eb3452ad014b172576fa206db392733b",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "25708e5ea9dd698f3c2bd36ede8de6a3aab90e8237975c9b9d40f64b02b14dcd",
+   "answer": "eba0da5e74f21a42b13d23a59fa66c1d8e4e62cc725c67a43a96ff55552c3598",
    "blob": {
-    "path": "variants/booblord/shipped/parts/17724a93f2b2edad.azkp",
-    "sha256": "17724a93f2b2edadba8ca59fae75a19af60ef1f8abb4f6d3e72f5b814b4a24b0",
-    "size": 4688
+    "path": "variants/booblord/shipped/parts/2bea45bb929a6f3f.azkp",
+    "sha256": "2bea45bb929a6f3f6e1bba4e4d25de463f8c6de77721ea46e89e4bef4ea3a61e",
+    "size": 20649
    },
-   "part": "wave:0480ce884fd882b1e8db4b595e9ecc43ef5e5876e6c84664e9468f26637c3914",
+   "part": "wav:7d704e6ebe4ece7d288ff6d7cd769bf365c0399d7ebe02b672b2384cf8485282",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "4e3a6634aea0318db8003be6a33dd972f5d158ea51202cfb363cd1d690b77c05",
+   "answer": "3e6bd875a30bfb482cc6373818857c9b466fa1f1945ae1deedd0222534de5c85",
    "blob": {
-    "path": "variants/booblord/shipped/parts/a72233b39c414117.azkp",
-    "sha256": "a72233b39c4141177a8b3b5decf0d65b76491b60e99daa9ec34d3c9658316a80",
-    "size": 5764
+    "path": "variants/booblord/shipped/parts/13c9683096072b95.azkp",
+    "sha256": "13c9683096072b9501b54e944294cc89694f528efb3f95efc8652e63e6008a56",
+    "size": 7051
    },
-   "part": "wave:05e30ff854963499cfc4dd3787532c08a8048cf79d074abf47ff00061f7b6505",
+   "part": "wav:adf066b3444e789848cb722030c325169cf4e598a8b03eed2746e687402f168f",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "bd5eb0220c292a1c3cda444b084dcfb17d3310af563a09efa653d14ad378fcec",
+   "answer": "f67851b9610c642024bb0fbe75fc0c5f8cbf795ab670680705213677b3954390",
    "blob": {
-    "path": "variants/booblord/shipped/parts/45cbd28f722d5b58.azkp",
-    "sha256": "45cbd28f722d5b5865efc8692c1713240daf8d5e6f8080d58a65e8ef15be4546",
-    "size": 2007
+    "path": "variants/booblord/shipped/parts/5a167d25521ace68.azkp",
+    "sha256": "5a167d25521ace682740982bbc7bab62eb08430ce1b3a7440b1427c29c61366a",
+    "size": 9883
    },
-   "part": "wave:07f423e40b6f7916e123181f418a726d2837c9442ae18ca349fabb4c057f1856",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "5b6225132c4b3457fe8d381870ea1d8d4b022c2c2896ef0e470e012c39484cdb",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/0715c949129eb894.azkp",
-    "sha256": "0715c949129eb894c7598286cbad243b8b37c0eba9f4c7798800669b087d5610",
-    "size": 5007
-   },
-   "part": "wave:22e4e1255c76e5e0cd50b149a419e4b537733318105a847c83e102f3b02b7d0a",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "546fdc632fd21b5885161b484d875945331a0768b720b4542aa3e9e37d170f35",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/346b4479357dd344.azkp",
-    "sha256": "346b4479357dd34435928bcfa7d725e8ff7b5c7c85e1663379c5bf85d16735e8",
-    "size": 2457
-   },
-   "part": "wave:2acba9ca89eb96dbbd53059d747bed3602df5dc56393b4364b8e0917f0f342c4",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "fce877c1531b0444b38c7cef8ee9a0a771bbbf7d08ad916edf960171a3c0cecf",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/1d75ee957bb53df8.azkp",
-    "sha256": "1d75ee957bb53df8dc07dec18d03c892a320bbe3dd67e7863684521a32459edb",
-    "size": 9283
-   },
-   "part": "wave:4a8747fa2935530d7dba67f842c80aafc6107fcce0ad2e59420d58e2ee39bb19",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "51da92b4271e8c1dce86289839dfb5e2b7698fd0d4a270f1c89c10607bfe756f",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/7eda569024cdebab.azkp",
-    "sha256": "7eda569024cdebabb14ffeab4122e7ee09767f3985b7be4a60a88f29d12cc03c",
-    "size": 9272
-   },
-   "part": "wave:65e7a04658e2de491d2cfde4c11378b82aa69b3011fdafd925f57c471640fc47",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "ae194e7be4fd8bc427cc08eb59ea1e8a78e3a9164d66a6322693587eb5840dd0",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/4f47c3208b2f5c2b.azkp",
-    "sha256": "4f47c3208b2f5c2b72bcd1db664d83a60b97708389cbde439abf45f8267ffa53",
-    "size": 2010
-   },
-   "part": "wave:6e0b87540573aaabc71e4265ff95eb69f0dcf45ed22d5cdffef5eecd4d7f4d65",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "3e3a4d564ef851e114f0f2d530f374d642c68c5aaebb2377fbff6ebac73a15e2",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/e63913eb5d5089cc.azkp",
-    "sha256": "e63913eb5d5089cc6c64d523a039ea5846a28d6c529d55b5c3fd2d7feab54ad0",
-    "size": 16118
-   },
-   "part": "wave:8a9c5c6e2dfcb70a064f9286a0aaee117899b3ad600b4d2e0e28b3ba681ec046",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "ee8ec7fc819079b0b187521b5acdf3bbd2ae414695655279bf1804fcb7fc4d5a",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/f22870f2f10a2c0f.azkp",
-    "sha256": "f22870f2f10a2c0f38a3910c16daef8700ae4090376ad63e22ef44fc807317d1",
-    "size": 5749
-   },
-   "part": "wave:8e2845ddb0bbe1177d38fb77c365f0a105714a7ed0919ee0a9674bc2009c7bfe",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "3751c6dd27f4e61847a3ceb5a6c1f82a7781ddaa629b880bbaa5984c071d2379",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/159b60a034b0d2c4.azkp",
-    "sha256": "159b60a034b0d2c4b36098feca8a591dd701e95a42ed74480ea089bf70090d44",
-    "size": 6983
-   },
-   "part": "wave:8fa77649b77019783fd6adf62d5615a0946cbd51400a93327cccbd367d64621d",
-   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
-  },
-  {
-   "answer": "abebdab76384612d45708f04cc2fcbbf8d47124755772f51f147afc08cbd212e",
-   "blob": {
-    "path": "variants/booblord/shipped/parts/3469991eafe54e7d.azkp",
-    "sha256": "3469991eafe54e7dde9f0bf92dfb5b6a08e037e3d544147966ad73d481cdd05c",
-    "size": 4723
-   },
-   "part": "wave:9b5f92304416c9534947c9b992d76f898c307cf05e29e058282cecec21a508d2",
+   "part": "wav:e3ac5cc6ab008d7661de522f1196e1361b98c7a62a557876fc3d1831d7c552ab",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -989,17 +869,27 @@
     "sha256": "8b79fa0349eaa009d31e069c9d0466eb514424da9cef781712e0d174a74ded78",
     "size": 11560
    },
-   "part": "wave:afd7cf0f63cad64caa361f64bd20936ef52c17718e6a1f341d3f57f942a133da",
+   "part": "wave:01826f2c9c1971d091b249df1d9ffce1bf5fbaa32c980ded50fce46aa3ff37d1",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "362d1cd3f6238ef272d1344ea28339e160ab88ff4941f078df2a619bf0da5c83",
+   "answer": "3751c6dd27f4e61847a3ceb5a6c1f82a7781ddaa629b880bbaa5984c071d2379",
    "blob": {
-    "path": "variants/booblord/shipped/parts/e5a850e06fd222ab.azkp",
-    "sha256": "e5a850e06fd222ab355fc6d351e8e0dd567a05904eb743a1a82a021027d48256",
-    "size": 16154
+    "path": "variants/booblord/shipped/parts/159b60a034b0d2c4.azkp",
+    "sha256": "159b60a034b0d2c4b36098feca8a591dd701e95a42ed74480ea089bf70090d44",
+    "size": 6983
    },
-   "part": "wave:b90aa9aef527b75dd4c23c8ca44ab2ef5c69958321ac577b517faae4fc24af0a",
+   "part": "wave:02f3cfe8e2fd1370e33ed5091b0c9acadd5fe5cb904aed22b760b47d784c36ac",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "ee8ec7fc819079b0b187521b5acdf3bbd2ae414695655279bf1804fcb7fc4d5a",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/f22870f2f10a2c0f.azkp",
+    "sha256": "f22870f2f10a2c0f38a3910c16daef8700ae4090376ad63e22ef44fc807317d1",
+    "size": 5749
+   },
+   "part": "wave:151de10db1a719dcbbfeeb2bf0a62034a1ba348f1107bc0d7d7e67b0959b911e",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -1009,17 +899,17 @@
     "sha256": "8acbfeff654ab53d6dcf9c4cf04f53c0ce157538eaa975beddd5af3de704ee44",
     "size": 6997
    },
-   "part": "wave:c846af313d320e4f4ff5fbdc4aa296d55c7678ea7d57c0dbbf32f039e7c9b8ba",
+   "part": "wave:24e2c73516241b04ea0b8d471e9e6a5c502d6bb742465b474e9ea527d0df851b",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "01f3b3bc8ed582a7cc4e9442a9be9de97951f534cfa96264a5b9531095e14ace",
+   "answer": "4e3a6634aea0318db8003be6a33dd972f5d158ea51202cfb363cd1d690b77c05",
    "blob": {
-    "path": "variants/booblord/shipped/parts/cb4db411a647ce0d.azkp",
-    "sha256": "cb4db411a647ce0d667f9a4e3590464b3b064800c9168a02e206d343b149380b",
-    "size": 3100
+    "path": "variants/booblord/shipped/parts/a72233b39c414117.azkp",
+    "sha256": "a72233b39c4141177a8b3b5decf0d65b76491b60e99daa9ec34d3c9658316a80",
+    "size": 5764
    },
-   "part": "wave:d250e6ecc9ce3a9ad4a9d969c4f7f52e297c2963d83449a171e39841a31ddf19",
+   "part": "wave:2601234d5b19049a865605e6ade26d666ffcdbbe74678eec5cb32086019c989e",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -1029,17 +919,27 @@
     "sha256": "25c9c6f4ff4da81d2f1c6738eabc8eb0a46637087c5a4050b74a15d71844542e",
     "size": 11579
    },
-   "part": "wave:d8490f083f56903cdaef361470d5281294a5a2e9a85b7476e645425943e88442",
+   "part": "wave:46bd04f62b5d3bfebccfc68044f8ede004660a065b6126ff9e2d0c3257acdb88",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
-   "answer": "1b224e7a843607c1eb80fbd93e6435722ed2dea4a22ce00447c4241e61571169",
+   "answer": "51da92b4271e8c1dce86289839dfb5e2b7698fd0d4a270f1c89c10607bfe756f",
    "blob": {
-    "path": "variants/booblord/shipped/parts/2400b977e6b35318.azkp",
-    "sha256": "2400b977e6b35318625b7326ee1a483c648e4bac3a8cd58f24d65b219d014685",
-    "size": 4728
+    "path": "variants/booblord/shipped/parts/7eda569024cdebab.azkp",
+    "sha256": "7eda569024cdebabb14ffeab4122e7ee09767f3985b7be4a60a88f29d12cc03c",
+    "size": 9272
    },
-   "part": "wave:dd59a8bde267082c9308c41552430f595a34123406044e5c064ae7ec2241f579",
+   "part": "wave:4ae07d4972bd7577346c2537477070a594930836f6a75ff5ca5905cc766f259b",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "25708e5ea9dd698f3c2bd36ede8de6a3aab90e8237975c9b9d40f64b02b14dcd",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/17724a93f2b2edad.azkp",
+    "sha256": "17724a93f2b2edadba8ca59fae75a19af60ef1f8abb4f6d3e72f5b814b4a24b0",
+    "size": 4688
+   },
+   "part": "wave:4f4c68706f11303fd077db3eacaae33e06e2d8c5597e8ca965de29a72c2399fb",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   },
   {
@@ -1049,7 +949,107 @@
     "sha256": "63f60a4a02dde763dab11e0f144f6561f7cb371083dd743385c707523a265d1c",
     "size": 4710
    },
-   "part": "wave:ec9361c35ee3fc36f4cae78beee82eb24e34fa5895b58559a9aeee11584b0878",
+   "part": "wave:514382f90ea85559802341da6452ffc7f8926733859c9c1fc6bd2063689cac08",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "546fdc632fd21b5885161b484d875945331a0768b720b4542aa3e9e37d170f35",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/346b4479357dd344.azkp",
+    "sha256": "346b4479357dd34435928bcfa7d725e8ff7b5c7c85e1663379c5bf85d16735e8",
+    "size": 2457
+   },
+   "part": "wave:5be9d545f79de219ed918c5bb9498404fe440403441a6f2bbb47731a5879f3d3",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "5b6225132c4b3457fe8d381870ea1d8d4b022c2c2896ef0e470e012c39484cdb",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/0715c949129eb894.azkp",
+    "sha256": "0715c949129eb894c7598286cbad243b8b37c0eba9f4c7798800669b087d5610",
+    "size": 5007
+   },
+   "part": "wave:76a897f2a84e7acab0813bddc896e244b53073ca141c235554b12b760e091b04",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "01f3b3bc8ed582a7cc4e9442a9be9de97951f534cfa96264a5b9531095e14ace",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/cb4db411a647ce0d.azkp",
+    "sha256": "cb4db411a647ce0d667f9a4e3590464b3b064800c9168a02e206d343b149380b",
+    "size": 3100
+   },
+   "part": "wave:7c6a7a2086ce4715c628705f9e295a808ceb9435cb4108581bb534e37e5dad7b",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "3e3a4d564ef851e114f0f2d530f374d642c68c5aaebb2377fbff6ebac73a15e2",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/e63913eb5d5089cc.azkp",
+    "sha256": "e63913eb5d5089cc6c64d523a039ea5846a28d6c529d55b5c3fd2d7feab54ad0",
+    "size": 16118
+   },
+   "part": "wave:8878f9aca6e056fd1cfdd25cc230befd28a9b1dbdbe36f180d79efb4e63b479f",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "362d1cd3f6238ef272d1344ea28339e160ab88ff4941f078df2a619bf0da5c83",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/e5a850e06fd222ab.azkp",
+    "sha256": "e5a850e06fd222ab355fc6d351e8e0dd567a05904eb743a1a82a021027d48256",
+    "size": 16154
+   },
+   "part": "wave:aa236572d65b52d27d6d01f7fafd6660e0dd861ff4a7ceef448c5201175bf75e",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "fce877c1531b0444b38c7cef8ee9a0a771bbbf7d08ad916edf960171a3c0cecf",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/1d75ee957bb53df8.azkp",
+    "sha256": "1d75ee957bb53df8dc07dec18d03c892a320bbe3dd67e7863684521a32459edb",
+    "size": 9283
+   },
+   "part": "wave:bca0caba1db183047a674c668b14e32f68e2478e0cbfbc9087273246cad05d75",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "bd5eb0220c292a1c3cda444b084dcfb17d3310af563a09efa653d14ad378fcec",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/45cbd28f722d5b58.azkp",
+    "sha256": "45cbd28f722d5b5865efc8692c1713240daf8d5e6f8080d58a65e8ef15be4546",
+    "size": 2007
+   },
+   "part": "wave:bdb2c6f89df0eab85528a6db3a292e97b4f44830f67a2c636031a308d27dd2dc",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "abebdab76384612d45708f04cc2fcbbf8d47124755772f51f147afc08cbd212e",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/3469991eafe54e7d.azkp",
+    "sha256": "3469991eafe54e7dde9f0bf92dfb5b6a08e037e3d544147966ad73d481cdd05c",
+    "size": 4723
+   },
+   "part": "wave:d24ae1adbfe4358524603f5956ed911e49b50ec7390319b99708b3e6f92ba05e",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "ae194e7be4fd8bc427cc08eb59ea1e8a78e3a9164d66a6322693587eb5840dd0",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/4f47c3208b2f5c2b.azkp",
+    "sha256": "4f47c3208b2f5c2b72bcd1db664d83a60b97708389cbde439abf45f8267ffa53",
+    "size": 2010
+   },
+   "part": "wave:d86e883ed3a735ae16e422d02fc41a27e4f36d68c938c0509209cad5965ea3fe",
+   "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
+  },
+  {
+   "answer": "1b224e7a843607c1eb80fbd93e6435722ed2dea4a22ce00447c4241e61571169",
+   "blob": {
+    "path": "variants/booblord/shipped/parts/2400b977e6b35318.azkp",
+    "sha256": "2400b977e6b35318625b7326ee1a483c648e4bac3a8cd58f24d65b219d014685",
+    "size": 4728
+   },
+   "part": "wave:f8d7beff4963b6f299ceb91b669bc922fce4fac51fa1ddf794edd411c4d2204b",
    "release": "6989c84e96ebcb5d668ccdd9942f737d2e36843e7db459996ed077e6161d84be"
   }
  ],
