@@ -1677,7 +1677,7 @@ class Kit:
 
     # -- the floor under the centre (a guest call per tick) -----------------------------------------------------------
     @staticmethod
-    def cast_needs(sb, verb: str) -> int:
+    def cast_needs(sb, verb: str) -> dict:
         """AZ-865, AZ-871: what a floor cast needs, checked before it writes the guest, else raised naming ``verb``:
         the guest halted at the player tick (the game's thread at the state machine's entry, the stack below ESP
         free) with that tick's breakpoint armed, as inside a capture's tick (``Sandbox.capture`` arms it with its
@@ -1739,7 +1739,7 @@ class Kit:
 
     def floor_tick(self, length: float = 8.0):
         """An on_tick: per tick the cast ``length`` m down and the clock [critter+0xE4]+0x10 (a double), kept by k;
-        called outside a capture's tick it is refused by name (``cast_needs``)."""
+        the on_tick it returns, run outside a capture's tick, is refused by name (``cast_needs``)."""
         self.floor, self.floor_len = {}, length
 
         def f(sb, row, rows):

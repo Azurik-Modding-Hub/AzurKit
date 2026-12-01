@@ -1467,9 +1467,9 @@ from (`od`; since Step 2.106 0x42070's blend of +0x1B0 to +0x1BC during
 a glide, `glide_t`, where they read the glide's start before), and the
 floor cast takes a length and gives the hit's normal z and flags. It
 runs only inside a capture's tick (`floor_tick` as an `on_tick`), where
-the tick's breakpoint stops the call's return; `sweep_down` or
-`floor_tick` anywhere else is refused by name before it writes the guest
-(AZ-865).
+the tick's breakpoint stops the call's return; the on_tick `floor_tick`
+returns, or `sweep_down`, run anywhere else is refused by name before it
+writes the guest (AZ-865, AZ-871).
 **The frame's cost (Step 2.173; the owner's D603, "measure and warn,
 never refuse", and D604):** `row_cost` boots at a1's save, warps to w1
 and e2, settles each (`settle`: 30 ticks, then until the stick is the
