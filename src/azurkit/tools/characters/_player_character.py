@@ -1286,16 +1286,23 @@ STEP_BAND = 0.01
 bind height of its lowest point in the clip: the band the batch's sitting
 judged slides by (Step 4.90i, AZ-869).  :data:`PLANT_BAND`'s 0.005 caught
 only the end of a hoof's stance, where it slows as it lifts: good_noreht's
-walk read 0.392 against the 0.49-0.54 its hooves move at in game (0.505
+walk read 0.392 against the 0.48-0.54 its hooves move at in game (0.505
 at this band)."""
-ANKLE_LIFT = 0.1
-"""An ankle (a foot bone named so) whose lowest point in the clip stays
-more than this share of the body's bind height over the lowest foot's
-is off the floor while the feet under it are down, so :func:`plants`
-leaves it out (Step 4.90i, AZ-869): the sleeths' ankles stay 0.14 and 0.15
-up and moved back 0.15 and 0.34 while their feet moved 0.67-1.02, so their
-run read 0.605 against the 0.77-0.86 its feet move at in game (0.856
-without them); a walking body's ankle stays 0.047-0.067 up."""
+FOOT_LIFT = 0.1
+"""A foot whose lowest point in the clip stays more than this share of
+the body's bind height over the lowest foot's is off the floor while the
+feet under it are down, so :func:`plants` leaves it out where it is an
+ankle or the last foot of its chain (Step 4.90i, Step 4.90k, AZ-869):
+the sleeths' ankles stay 0.14 and 0.15 up and moved back 0.15 and 0.34
+while their feet moved 0.67-1.02, so their run read 0.605 against the
+0.77-0.86 its feet move at in game (0.856 without them); the rider's
+feet of "overlord and golem" (ol_foot_left and ol_foot_right, his legs'
+last bones) stay 0.45 and 0.44 up and moved back 0.46 and 0.09 while the
+golem's six moved 1.57-1.91, so its run read 1.391 (1.763 without them).
+A foot with another under it moves with that leg and stays: the skrits'
+foot_*_1, 0.47 up in their walk (0.900, which the sitting passed), and
+catalisk's left_foot and right_foot, 0.30-0.34 in its run.  A walking
+body's ankle stays 0.042-0.070 up."""
 FLOAT_BAND = 0.03
 """How near the floor a gait :func:`plants` times comes, as a share of the
 body's bind height: the lowest any of its feet comes in the clip, over
@@ -1384,13 +1391,14 @@ def plants(characters_xbr: bytes, body: str, clip: str) -> tuple[float | None, s
     rate 1, or ``None``; how, or why not).  Its feet (:func:`_feet`) plant
     where one comes down (:data:`FLOAT_BAND`), more than half of those with
     5 samples within :data:`STEP_BAND` of their lowest point move back
-    (their median), an ankle more than :data:`ANKLE_LIFT` over the lowest
-    foot left out, and their mean, the speed, is at least :data:`PLANT_MIN`
-    of its height a second.  Where a few move forward it is the mean of
-    those that move back (a toe tip rolling forward as the foot lifts: the
-    sleeths' 0.856, 3 of their 4; guard_earth's walk 4.84, 4 of its 6).
-    No walk or run of a body that floats passes (Step 4.90i: the band and
-    the ankles, from the batch's sitting)."""
+    (their median), an ankle or the last foot of a chain more than
+    :data:`FOOT_LIFT` over the lowest foot left out, and their mean, the
+    speed, is at least :data:`PLANT_MIN` of its height a second.  Where a
+    few move forward it is the mean of those that move back (a toe tip
+    rolling forward as the foot lifts: the sleeths' 0.856, 3 of their 4;
+    guard_earth's walk 4.84, 4 of its 6).  No walk or run of a body that
+    floats passes (Step 4.90i: the band and the ankles, from the batch's
+    sitting; Step 4.90k: a rider's feet)."""
     try:
         rig, motion = Rig.read(characters_xbr, body), named_clip(characters_xbr, body, clip)
     except ValueError:
@@ -1403,9 +1411,9 @@ def plants(characters_xbr: bytes, body: str, clip: str) -> tuple[float | None, s
     hover = min(min(low - rig.positions[k][2], low) for k, (_, low) in zip(feet, soles)) / tall
     if hover > FLOAT_BAND:
         return None, f"no foot comes down, the lowest {hover:.3f} of its height up"
-    floor = min(low for _, low in soles)
+    floor, over = min(low for _, low in soles), {j for k in feet for j in rig.ancestors(k)}
     speeds = [speed for k, (speed, low) in zip(feet, soles) if speed is not None and (
-        "ankle" not in rig.bones[k].name.lower() or low - floor <= ANKLE_LIFT * tall)]
+        low - floor <= FOOT_LIFT * tall or (k in over and "ankle" not in rig.bones[k].name.lower()))]
     back = [speed for speed in speeds if speed > 0.0]
     if not speeds:
         return None, "no foot stays down"

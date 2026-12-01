@@ -825,11 +825,12 @@ def test_a_gaits_planted_speed_reads_its_whole_stance_and_leaves_out_an_ankle_of
     a slot it can't calibrate by ``plants``, each foot within 0.005 of
     the body's height of its own lowest point, every foot named so in the
     mean.  In game the sleeths' run (their walk there) outran the ground
-    by 0.41 of it at every band: their ankles stay 0.14 and 0.15 of the
+    by 0.41-0.45 of it at the wider bands (the sitting's 0.01 caught 5
+    lift-off ticks, -0.16): their ankles stay 0.14 and 0.15 of the
     height over the floor while the feet and toes under them are down and
     moved back a fifth as fast, so it read 0.605 against the 0.77-0.86 the
     feet move at in game; good_noreht's hooves slow as they lift, which
-    is all the tight band caught, 0.392 against 0.49-0.54 (its walk and
+    is all the tight band caught, 0.392 against 0.48-0.54 (its walk and
     run outran the ground by 0.33, its control's slid 0.19).  Each foot
     now reads within 0.01 (the sitting's band), and an ankle more than 0.1
     of the height over the lowest foot is left out: 0.856 by 3 of the
@@ -841,6 +842,22 @@ def test_a_gaits_planted_speed_reads_its_whole_stance_and_leaves_out_an_ankle_of
             ("nice_noreht", "walk", 0.505, "by its planted feet"),
             ("townspeople/female_2", "walk", 0.478, "by its planted feet")):
         assert plants(characters, body, clip) == (pytest.approx(speed, abs=0.0005), how), body
+
+
+def test_a_riders_feet_that_never_reach_the_floor_are_left_out_of_a_gaits_planted_speed():
+    """AZ-869 (Step 4.90k, the review of Step 4.90i): ``plants`` left out
+    only an ankle more than 0.1 of the height over the lowest foot, so
+    "overlord and golem"'s run (golem_ol's walk there) counted its rider's
+    feet, ol_foot_left and ol_foot_right, the last bones of his legs,
+    0.44-0.45 of the height up and never on the floor: 1.391 against the
+    1.763 the golem's six feet move at, so its feet would outrun the
+    ground by 0.27 of it.  A foot that high with no foot under it in its
+    chain is left out too; one with a foot under it moves with that leg
+    and stays (the skrits' foot_*_1, 0.47 up: their walk 0.900, which the
+    sitting passed)."""
+    characters = _vanilla("gamedata/characters.xbr")
+    for body, clip, speed in (("golem_ol", "walk", 1.763), ("skrit", "walk", 0.900)):
+        assert plants(characters, body, clip) == (pytest.approx(speed, abs=0.0005), "by its planted feet"), body
 
 
 def test_a_body_with_no_run_of_its_own_runs_on_garrets_baked_run_timed_by_its_planted_feet():
