@@ -460,11 +460,12 @@ _BUILD_REFUSALS = (
      "slots.run: idle plants no foot that moves back (at least 0.05 of its height a second)"),
     (_with(clips={"spin": SPIN, "back": {"generator": "reverse", "clip": "nap"}}), "tspin", {},
      "clips.back.clip: 'nap' is neither a clip of the recipe nor one of townspeople/female_2's"),
-    (_with(clips={"spin": SPIN, "g4_walk": {"generator": "bake", "body": "garret4", "clip": "walk"},
-                  "g4_back": {"generator": "bake", "body": "garret4", "clip": "walk_backwards"}},
-           slots={"walk": "g4_walk", "walk_backwards": "g4_back"}), "tspin", {},
-     'one cell times both. A recipe clip {"generator": "reverse", "clip": "g4_walk"} plays slots.walk\'s clip '
-     'backward, and {"generator": "bake", "body": "garret4", "clip": "walk"} bakes another humanoid body\'s clip'),
+    (_with(clips={"spin": SPIN, "g4_run": {"generator": "bake", "body": "garret4", "clip": "run"},
+                  "g4_back": {"generator": "bake", "body": "garret4", "clip": "run_backwards"}},
+           slots={"run": "g4_run", "run_backwards": "g4_back"}), "tspin", {},
+     'one cell times both. A recipe clip {"generator": "reverse", "clip": "g4_run"} plays slots.run\'s clip '
+     'backward, and {"generator": "bake", "body": "garret4", "clip": "run"} bakes another humanoid body\'s run '
+     '(Garret\'s) onto this one, for slots.run and a reverse of it'),
     (_with(slots={"victory_1": "spin"}), "tspin", {},
      "slots.victory_1: v/spin keys m_damage above 0, which a victory never"),
     ({"base": "town_child_1", "mesh": {"joints": {"tail": [0, 0, 1]}}}, "tspin", {},

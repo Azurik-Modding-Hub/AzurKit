@@ -9748,8 +9748,8 @@ def gait_checks(characters: bytes, body: Body, variant, who: str) -> dict[str, f
                              f"{-speeds[twin]:+.3f} within {TWIN_SHARE:.0%} (slots.{twin}'s {clips[twin]}, run "
                              "backwards): one cell times both. A recipe clip {\"generator\": \"reverse\", \"clip\": "
                              f"\"{variant.slots[twin]}\"}} plays slots.{twin}'s clip backward, and "
-                             "{\"generator\": \"bake\", \"body\": \"garret4\", \"clip\": \"walk\"} bakes another "
-                             "humanoid body's clip (Garret's walk) onto this one")
+                             f"{{\"generator\": \"bake\", \"body\": \"garret4\", \"clip\": \"{twin}\"}} bakes another "
+                             f"humanoid body's {twin} (Garret's) onto this one, for slots.{twin} and a reverse of it")
         speeds[slot] = speed
     return speeds
 

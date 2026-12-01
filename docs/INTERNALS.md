@@ -1387,9 +1387,9 @@ are the Characters section's.
   glTF rule read a column's clip by its generator), so it plays in slots
   and idles alone. Footsteps are no markers: the walk state sounds them
   as the top layer's phase crosses 0.1 and 0.6 (0x86515-0x865C8), so a
-  reversed walk still steps on a footfall. The Moves tab offers a reverse
-  in the slots' menus alone and drops an unpicked one with the bake it
-  plays (`moves.mjs`'s `prune`).
+  reversed walk still steps on a footfall (`RE_XBE.md`). The Moves tab
+  offers a reverse in the slots' and idles' menus, never a column's, and
+  drops an unpicked one with the bake it plays (`moves.mjs`'s `prune`).
 - **What a swap writes with** (Step 4.3a1): `core/xbr/append.py`
   (`append_resources`: new resources on pages after the last payload, their
   named rows, names and relocation rows; `rewrite_payloads`: a payload
