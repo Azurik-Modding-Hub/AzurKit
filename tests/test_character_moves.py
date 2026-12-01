@@ -661,7 +661,6 @@ def test_a_recoloured_bodys_budget_counts_its_copy_alone_where_no_level_places_t
                                                f"{(copy if alone else both) / mi.MiB:.2f} MiB"), base
 
 
-
 @pytest.mark.parametrize("region", REGIONS)
 def test_a_body_the_game_brings_in_by_mutation_or_by_name_is_never_served_alone(region):
     """AZ-872 (Step 4.90e): no level places a critter in evil_noreht,
@@ -689,6 +688,7 @@ def test_a_body_the_game_brings_in_by_mutation_or_by_name_is_never_served_alone(
     placed = functools.partial(mi.placed_species, vanilla)
     assert {body: (swapper.copy_alone(game, body), mi.served_alone(copies, config, body, placed))
             for body in brought + alone} == {body: (body in alone,) * 2 for body in brought + alone}
+
 
 GARRET_GREEN = {"garret_green": {
     "title": "Garret recoloured", "base": "garret4",

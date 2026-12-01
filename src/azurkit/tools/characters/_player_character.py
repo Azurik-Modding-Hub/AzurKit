@@ -444,9 +444,9 @@ X25's camera rig when the body is drawn at another size than his:
   of 'characters/%s' (VA 0x4B900) formats the copy's key for the
   player's species alone, so every NPC wearing the body keeps its own
   (:func:`install_body_key_shim`).  **P2** (Step 2.203, D543): a picked
-  prop (W31-W33) or a recipe's mesh (:func:`remeshes`) on a body some
-  level places a critter wearing takes the copy too, and the body's own
-  entries go back to vanilla's but the bones and markers the build
+  prop (W31-W33) or a recipe's mesh (:func:`remeshes`) on a body the
+  game brings in a critter wearing (AZ-872) takes the copy too, and the
+  body's own entries go back to vanilla's but the bones and markers the build
   appended (:func:`~azurik_mod.assets.paint.npc_body`), so they are the
   player's alone.  A recipe on garret4's own body
   (Step 2.170c, D748) takes W38 in place after his own build: his rows
@@ -10157,9 +10157,9 @@ def apply_player_model(game, species: str, *, mode: str = DEFAULT_MODE, size: st
     :class:`~azurik_mod.assets.mesh_edit.MeshPlan`, the one the build
     writes; none for a recipe with no ``mesh``: ``azurik-mod model dress``).
     ``player_only`` (P2, Step 2.203, D543): a picked prop (W31-W33) or a
-    recipe's mesh (:func:`remeshes`) on a body some level places a critter
-    wearing goes into W38's copy, which X47 binds for the player alone,
-    and the body's own entries back to vanilla's for its NPCs
+    recipe's mesh (:func:`remeshes`) on a body the game brings in a critter
+    wearing (AZ-872) goes into W38's copy, which X47 binds for the player
+    alone, and the body's own entries back to vanilla's for its NPCs
     (:func:`~azurik_mod.assets.paint.npc_body`); false (``model dress``'s
     preview build) leaves them in the body, as its readers read it.
     :class:`ValueError` names why
@@ -11058,7 +11058,7 @@ def apply_player_model(game, species: str, *, mode: str = DEFAULT_MODE, size: st
     copied = tinted and not himself   # Step 2.206: on his own rig his rows in place, no copy
     worn_only = player_only and body.name.casefold() != PLAYER and (lo.copied or lo.hide or remeshes(variant))
     alone = (copied or worn_only) and copy_alone(game, body.name)   # AZ-761: the game loads W38's copy without it
-    restored = worn_only and not alone   # P2 (Step 2.203, D543): where a level places a critter wearing the body
+    restored = worn_only and not alone   # P2 (Step 2.203, D543): where the game brings in a critter wearing it
     if tinted or restored:   # W38 and X47 (Step 2.170b; D539, D734): the player's copy of its body, recoloured
         # after every other write of it, which the player's species alone binds; P2: its prop and mesh in it alone
         try:

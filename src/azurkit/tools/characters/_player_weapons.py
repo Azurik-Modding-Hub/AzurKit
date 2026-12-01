@@ -55,7 +55,7 @@ weapon, and a build with its default is today's build, byte for byte.
   wearer's own hand frame (:func:`carried_copy`, the twin of :func:`carried`),
   X3's rows the box around it there (:func:`held_window`'s twin); a body
   holding a loose prop of its own wearing another hides it (W33,
-  :func:`hide_own`).  Where a level places a critter wearing the body,
+  :func:`hide_own`).  Where the game brings in a critter wearing the body,
   the prop is the player's alone (P2, Step 2.203, D543): W38's copy of
   the body holds it and X47 binds the copy for the player, every NPC
   keeping vanilla's body.  :func:`offers` lists what each body takes and how

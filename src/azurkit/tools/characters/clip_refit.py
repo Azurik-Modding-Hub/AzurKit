@@ -29,8 +29,8 @@ moves with the rest:
   by the clip's rotations), and keeps every other track (rotations,
   scales, markers, the unmoved bones') as it was; a miss fails the build
   naming the clip and the bone.
-- **The player's copies** (:func:`player_copies`, A4): where a level places
-  a critter wearing the body, P2 gives its NPCs vanilla's records back; the
+- **The player's copies** (:func:`player_copies`, A4): where the game brings
+  in a critter wearing the body, P2 gives its NPCs vanilla's records back; the
   re-fitted clips then go into copies only the player plays,
   ``characters/<body>/j/<clip>`` (:data:`REFIT_DIR`, X11's table and W3's
   strings naming them), and the body's own entries back to vanilla's bytes,
