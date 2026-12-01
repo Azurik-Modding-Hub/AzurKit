@@ -249,6 +249,16 @@ def _probe() -> dict:
     return next(case["variants"] for case in cases.values() if "variants" in case)["probe"]
 
 
+BACK_SASH = {"loincloth_back_3": {"freq": 1.9, "damping": 0.45}, "loincloth_back_4": {"freq": 1.6, "damping": 0.55}}
+"""v3's back sash's lower two links, over her shipped springs (Step 4.90j,
+AZ-875): v3 has no run of its own, so since Step 4.90f (D1377) her run
+slot plays garret4's run baked onto her rig at its planted feet's cell
+(x1.56 at 7 m/s, where her walk had played x1.22), and her shipped links
+(1.6 and 1.3 Hz at 0.35) left the back hem's run 22 % apart between 30
+and 60 Hz and its stop 2.7 mm past its idle's reach + 5 mm; stiffer and
+damped so, every target passes."""
+
+
 def _v3(sash: bool = False) -> dict:
     """booblord v3, the recipe Modkit's model tests build on (her v4's 54
     mesh ops dress for minutes): her shipped recipe with the probe's mesh
@@ -256,7 +266,8 @@ def _v3(sash: bool = False) -> dict:
     poses, textures, slots, victory_cancel, lods, places, weapon, idles or moves
     (their clips key v4's bones), nor her sounds' files (installed content's
     here); with ``sash`` her shipped ``jiggle.springs`` (her hair's and her
-    sash's chains) but her ponytail's, which v3 lacks."""
+    sash's chains) but her ponytail's, which v3 lacks, her back sash's
+    lower links :data:`BACK_SASH`'s."""
     probe, recipe = _probe(), json.loads(BUILTIN.read_text(encoding="utf-8"))["booblord"]
     springs = recipe["jiggle"]["springs"]
     for key in ("poses", "textures", "slots", "victory_cancel", "lods", "places", "weapon", "idles", *UNGRADED):
@@ -268,14 +279,16 @@ def _v3(sash: bool = False) -> dict:
     ops = [op for op in probe["mesh"]["ops"] if op["op"] not in ("subdivide", "tube")]
     recipe |= {"mesh": {**probe["mesh"], "ops": ops}, "arms": probe["arms"], "jiggle": probe["jiggle"]}
     if sash:
-        recipe["jiggle"] = {**probe["jiggle"], "springs": [r for r in springs if not r["bone"].startswith("ponytail")]}
+        recipe["jiggle"] = {**probe["jiggle"], "springs": [{**r, "spring": r["spring"] | BACK_SASH.get(r["role"], {})}
+                                                          for r in springs if not r["bone"].startswith("ponytail")]}
     return recipe
 
 
 def test_model_jiggle_previews_a_variants_springs_over_its_clips(usa_iso, tmp_path, monkeypatch, capsys):
     """``model jiggle`` (Modkit's Step 2.156, D443): booblord v3's preview
     (from a file, without her sounds) runs every physics scenario and every
-    clip her slots play (her walk, the ladder's climb loops in place and
+    clip her slots play (her walk, garret4's run baked onto her rig at the
+    cell her build times it by, AZ-875, the ladder's climb loops in place and
     carried) for every spring row (her hair chain's and her sash's too), and
     every acceptance target passes at her defaults (idle, the run's bust,
     the stop's ring, the landing, the walk slots', 30 against 60 Hz, a run
@@ -303,7 +316,8 @@ def test_model_jiggle_previews_a_variants_springs_over_its_clips(usa_iso, tmp_pa
     assert code == 0 and set(jiggle_rt.SCENARIOS) <= set(names) and all(
         set(r["peak"]) == {"bust", "glutes", "hair1", "hair2", "hair3"} | sash and set(r["chain"]) == sash
         for r in doc["runs"])
-    assert {"clip walk x5.41 (loop)", "clip g4/climb_up x2 (loop)", "clip g4/climb_up x2 (loop, carried)"} <= set(names)
+    assert {"clip walk x5.41 (loop)", "clip g4/run x1.56 (loop)", "clip g4/climb_up x2 (loop)",
+            "clip g4/climb_up x2 (loop, carried)"} <= set(names)
     assert len(names) > 60 and doc["targets"] == dict.fromkeys(("idle", "run", "stop", "landing", "walk", "rate",
                                                                 "start", "chain"), True)
     _, still = preview("v3lord", "--clip", "none", "--set", "bust.gain=0", "--set", "bust.gravity=0")
