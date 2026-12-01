@@ -74,10 +74,10 @@
   "gamedata/index/index.xbr": "1051f923c398b93a2809d6213958147dbc8c5aea3dbb61b34c4e28490f765e54"
  },
  "randomize-full:player-character=booblord": {
-  "ISO": "43debf569be5becda654f85b69be71161990f71a1c00a902e04f510a9db29c77",
+  "ISO": "7acc20850260a4f1de463a5b4b04a0a25f60960b54c492e870a016790b4cb3ef",
   "default.xbe": "bdd92b8f4afe86b213bf76efb0d6d82d6e48c12fd64b1cf29293129d1d22d4d3",
-  "filelist.txt": "2ce0811bbbdcbb4d562c61ca1e359289d30006152a372de5ac5f929e6049c246",
-  "gamedata/characters.xbr": "e282e38c6f884b97d03b47dd0393c34fe625e4c9268f8a23ebbb75d238ea12b2",
+  "filelist.txt": "f06d7bb4fe52deeca3828135ef03040f0bd5727584891394e5141195f565adba",
+  "gamedata/characters.xbr": "91f0ee60695581ec54902e725ebc6bfa77b97380d665c60e220ec648b4bd5f30",
   "gamedata/config.xbr": "64f117d9918ee0b4fbd812fd13941a737162984594291fb6358c81276b84853e",
   "gamedata/fx.xbr": "948a260995297705eaadc97bbba04fd6f72007e34a38608103bc88ffe441dfb5",
   "gamedata/index/index.xbr": "55d1ff224f1a95f5d41016991f5c99917f5359dbeb306eb6e0fee5a47930b82b"
@@ -92,28 +92,28 @@
   "gamedata/index/index.xbr": "9bd87def34be152bb5701271cc40e8ae07d7acc6df2fb53545dc6d7b3041af6c"
  },
  "randomize-full:player-character=booblord_high": {
-  "ISO": "516bab4a43fee1eedac65c063f117b244940f29d728fcc48a1a27c811f0509db",
+  "ISO": "904ab4544d8ad29be83854ef162906d47264ed7d1e00584202702ddbbbe16732",
   "default.xbe": "c374e91bb73d44f0f69dcf694f5a67497387ec50c5b69b56ecf3b7a0cab05657",
-  "filelist.txt": "b9e59e97296739916e783a4221cdf74d1a6787ccc941b6cf89541165296cc3fb",
-  "gamedata/characters.xbr": "681df292b20b27607d9f252b48d567185a954c47271bfc9088ac06f82fffa3d4",
+  "filelist.txt": "48e1fb88f0348e244ef1f1631e02c6d7e2524bf416e72771d700983c1681ba70",
+  "gamedata/characters.xbr": "ec960acde8a13b69a99be69a342789038ff651ca7b26a1a0cce91580988eb58c",
   "gamedata/config.xbr": "64f117d9918ee0b4fbd812fd13941a737162984594291fb6358c81276b84853e",
   "gamedata/fx.xbr": "8b817685515116c7e4cf774abe0fcba54bf729887b9ad3b8ccf139132270c609",
   "gamedata/index/index.xbr": "72897f764b0842c9311fbe540e83aa0345ee5e10ebd0fd6b6b72ffcacfbce82e"
  },
  "randomize-full:player-character=booblord_high_human": {
-  "ISO": "fd3c78d2c1ee6ec90fffa4167c5b241e36d697b7d914a9b378a02a5e6dbec0eb",
+  "ISO": "efc34798f77088df68771f14c9781bb766b14ca2678e3bb0b1407c230fe1a9f6",
   "default.xbe": "1dea2d88ced07e23015c05d6e10caf94901e1fe17c94a63c4bfab66f2b2588ba",
-  "filelist.txt": "706431800ae2601bc63688a6b980a630e8df579a4fa7c36c1669c21725bdd0f7",
-  "gamedata/characters.xbr": "61fc3d2d27033a8a4f7d892a6175c1d3d243aba840b4675941a54fb35c8dc9ab",
+  "filelist.txt": "3da7fd3246867d6cdaeedab329237f762826c39f45c4321ee7d014328edf2159",
+  "gamedata/characters.xbr": "3b9696de2ab3c9baf787cc5685d5bb24ed83d5be9a7d9a01d4ed7d87cc5369ff",
   "gamedata/config.xbr": "64f117d9918ee0b4fbd812fd13941a737162984594291fb6358c81276b84853e",
   "gamedata/fx.xbr": "175730af103df28408d0dd78789012a391e5a978d85dfcc151d1b826ba08562d",
   "gamedata/index/index.xbr": "b780e79cb0f648b6862484b9ac5f2232971a75757324a0bcd704733e3e7c3b1a"
  },
  "randomize-full:player-character=booblord_human": {
-  "ISO": "9d244f889392a216f472a48ba0b73418f0496336196e1df481ff469dea5624f9",
+  "ISO": "e17e406bc5dd951bb679635bf77bf6ad5136048bea4ed4c6abce45fb6246b659",
   "default.xbe": "cf05f6d0c1ee07ff7710bef688563f116a8b355a64828b3a4d39887c4e179682",
-  "filelist.txt": "59ad870d97927bf46276b5437a6209ef3e1d113eb85f01db5f9a6a5286939576",
-  "gamedata/characters.xbr": "383d52b8c71c91084583ea0543c3725498779687c555648523d5371ab6a93757",
+  "filelist.txt": "bc3f799be9c2b7f1b5f4a1b9bfeaa988864ecd5f6174d0ca3725f86d5d58093b",
+  "gamedata/characters.xbr": "2237b093f334f0c1a75037d91a098de951be98f517d70ccb8524c5326d81543a",
   "gamedata/config.xbr": "64f117d9918ee0b4fbd812fd13941a737162984594291fb6358c81276b84853e",
   "gamedata/fx.xbr": "079e47c958ac568e47aea6eb7be595249e2643db464e1c9b681c6dacfa6fd626",
   "gamedata/index/index.xbr": "ad1dee4d977fd0965523db71db261126122296fe565ff90086b0bbd575b5d49f"
