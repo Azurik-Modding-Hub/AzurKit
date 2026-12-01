@@ -145,9 +145,11 @@ polish, after the next session's research (group 6, D1304).
 2. ~~The content push~~: the hub's `main` is booblord v14 (b5ba4c9, which
    needs 1.5.1) since 1.5.1's publish (2.11), after v13 (db880f7) from
    1.4.0's, v12 (baef191) from 1.3.1's and v11 (a3bf5e7) from 1.2.0's
-   (D1266). CI's `CONTENT_COMMIT` pins v15 (c4922ee) since 4.87c (her
+   (D1266). CI's `CONTENT_COMMIT` pins v16 (26e3822) since 4.90h (her
+   Check parts re-recorded for 1.5.3), after v15 (c4922ee) from 4.87c (her
    Axion fix and the Check parts re-recorded for 1.5.2, 2.12); the hub's
-   `main` moves to v15's needs commit (9a44e50) at 1.5.2's publish.
+   `main` moves to v15's needs commit (9a44e50) at 1.5.2's publish and to
+   v16's (ac66763) at 1.5.3's.
 3. ~~1.1~~: out on 2026-11-13 (tag `v1.1.0`, d226ddad), with 4.38a and
    4.38b.
 4. ~~1.0.3~~: out on 2026-11-11 (tag `v1.0.3`, 7a4bab60), with 4.37r and

@@ -329,7 +329,7 @@ jobs:
         # push ahead of AzurKit's re-record, or between two parts, tested other content than this commit's. The commit
         # whose re-record needs a newer entry (scripts/record_shipped.py --content) moves the pin.
         env:
-          CONTENT_COMMIT: c4922ee7d6bb83dc267daea3ab5a7b6554e982cd   # booblord v15, beamlord v2 (2026-12-01): main takes it, with its needs, at AzurKit 1.5.2
+          CONTENT_COMMIT: 26e3822613db763e412898da66e508eb03dd0aef   # booblord v16, beamlord v2 (2026-12-01): main takes it, with its needs, at AzurKit 1.5.3
         run: |
           . scripts/ci_retry.sh
           # Step 4.52a: a transfer under 1000 bytes a second for 60 s ends its try, as the game data's ssh ends a silent
