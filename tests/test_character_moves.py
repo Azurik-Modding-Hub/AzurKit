@@ -661,6 +661,35 @@ def test_a_recoloured_bodys_budget_counts_its_copy_alone_where_no_level_places_t
                                                f"{(copy if alone else both) / mi.MiB:.2f} MiB"), base
 
 
+
+@pytest.mark.parametrize("region", REGIONS)
+def test_a_body_the_game_brings_in_by_mutation_or_by_name_is_never_served_alone(region):
+    """AZ-872 (Step 4.90e): no level places a critter in evil_noreht,
+    gargoyle, golem_ol, the three water tentacles or the boulder, yet the
+    game brings each in: a mutation of a placed species (good_noreht's
+    evil_noreht, overlord's "overlord and gargoyle" and "overlord and
+    golem") or a name default.xbe loads (water_tentacle1-3, boulder). On
+    each release the build's rule (``copy_alone``) and model inspect's
+    (``served_alone``, on a file holding each body's player copy) count
+    them as the game's, so P2 keeps their NPCs' vanilla records, while
+    town_female_2 and key_fire2 (f3 shows only its fx's own model) stay the
+    player's copy alone."""
+    from azurkit.core.xbr.append import NewResource, append_resources
+    from azurkit.tools.characters import model_inspect as mi
+    from azurkit.tools.characters.paint import SKIN
+
+    brought = ("evil_noreht", "gargoyle", "golem_ol", "bosses/watertentacle_01", "bosses/watertentacle_02",
+               "bosses/watertentacle_03", "bosses/boulder")
+    alone = ("townspeople/female_2", "key_fire2")
+    vanilla = ports._build().vanilla
+    game = ports.IsoStaging(vanilla)
+    config = game.stored("config.xbr")
+    copies = append_resources(game.stored("characters.xbr"),
+                              [NewResource(f"characters/{body}/{SKIN}", "banm", bytes(16)) for body in brought + alone])
+    placed = functools.partial(mi.placed_species, vanilla)
+    assert {body: (swapper.copy_alone(game, body), mi.served_alone(copies, config, body, placed))
+            for body in brought + alone} == {body: (body in alone,) * 2 for body in brought + alone}
+
 GARRET_GREEN = {"garret_green": {
     "title": "Garret recoloured", "base": "garret4",
     "colours": [{"ops": [{"op": "hsv", "hue": -100, "window": [195, 238]}]},

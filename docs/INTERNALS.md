@@ -1316,8 +1316,10 @@ are the Characters section's.
   take) plays them on the moved joints; a kit keyed on the body's own rig
   is re-fitted and checked so as the bake reads it
   (`clip_refit.refit_kit`). Marker tracks are model-space and stay where
-  vanilla keys them: a clip's markers don't follow moved joints. Where a
-  level places a creature wearing the body (P2), the re-fitted clips become
+  vanilla keys them: a clip's markers don't follow moved joints. Where the
+  game brings in a creature wearing the body (P2: a level places one, a
+  placed species' mutation makes one or `default.xbe` loads one by name,
+  `model_inspect.placed_species`, AZ-872), the re-fitted clips become
   the player's copies `j/<clip>`, which X11's table and W3's strings name
   (but a column a borrowing weapon keeps on its vanilla string, which plays
   garret4's baked clip), and the body's own entries go back to vanilla's

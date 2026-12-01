@@ -357,15 +357,17 @@ _PLACED: dict[str, frozenset[str]] = {}
 
 
 def placed_species(iso) -> frozenset[str]:
-    """The ``critters_engine`` species some level of the image ``iso``
-    places (AZ-761, Step 2.198): each ``critterGenerator``'s critter in the
-    node graphs of every ``gamedata/*.xbr`` (its name up to a ``:`` path,
-    case-folded; about 0.25 s over the USA image's 41 files).  The USA
-    image's town places town_female_3, _4 and _sleep, town_girlchild_1 and
-    town_male_3, _6 and _sleep, and no level town_female_2 (D361).  Worked
-    out once a release (:data:`_PLACED`), each level read with ``iso.peek``,
-    so the 850 MiB of levels a dress never otherwise reads aren't held
-    through it."""
+    """The ``critters_engine`` species the game of the image ``iso`` brings
+    in (AZ-761, Step 2.198; AZ-872, Step 4.90e): each ``critterGenerator``'s
+    critter in the node graphs of every ``gamedata/*.xbr`` (its name up to a
+    ``:`` path, case-folded; about 0.25 s over the USA image's 41 files),
+    the species its ``default.xbe`` loads by a name of its own
+    (:func:`named_in_xbe`) and what its ``config.xbr``'s mutations turn any
+    of those into (:func:`mutated`).  The USA image's town places
+    town_female_3, _4 and _sleep, town_girlchild_1 and town_male_3, _6 and
+    _sleep, and no level town_female_2 (D361).  Worked out once a release
+    (:data:`_PLACED`), each level read with ``iso.peek``, so the 850 MiB of
+    levels a dress never otherwise reads aren't held through it."""
     import re
 
     from azurkit.tools.characters.ports import XisoReader
@@ -374,25 +376,113 @@ def placed_species(iso) -> frozenset[str]:
     release = iso.release_key
     if release in _PLACED:
         return _PLACED[release]
-    out = set()
+    out, config = set(), None
     with XisoReader(iso) as rd:
-        schema = nodes.Schema(bytes(rd.read_file("default.xbe")))
+        xbe = bytes(rd.read_file("default.xbe"))
+        schema = nodes.Schema(xbe)
         for path, entry in rd.walk():
             if entry.is_dir or not re.fullmatch(r"gamedata/[^/]+\.xbr", path.lower()):
                 continue
-            for g in nodes.graphs(iso.peek(path), schema):
+            data = iso.peek(path)
+            config = data if path.lower() == "gamedata/config.xbr" else config
+            for g in nodes.graphs(data, schema):
                 out |= {name.split(":")[0].casefold() for i, kind in enumerate(g.types)
                         if kind == "critterGenerator" and (name := g.pstr(g.recs[i], 0x1C))}
+    out |= named_in_xbe(xbe, iso.release)
+    out = mutated(config, out) if config is not None else frozenset(out)
     if release is not None:
-        _PLACED[release] = frozenset(out)
+        _PLACED[release] = out
+    return out
+
+
+LOADER = "species_get_by_name"
+"""The game function that loads a species by its name (fastcall, the name in
+ECX), a ``functions`` entry of each release's facts (:func:`named_in_xbe`)."""
+
+
+def named_in_xbe(xbe: bytes, release) -> frozenset[str]:
+    """The species the vanilla ``default.xbe`` of ``release`` loads by a name
+    of its own (AZ-872, Step 4.90e): each C string that a ``mov ecx, imm32``
+    in the 16 bytes before a direct call to :data:`LOADER` (the release's
+    facts) points at, case-folded.  On both releases, at the same VAs: the
+    three water tentacles (0x2E9AF, 0x2F722, 0x2F71B; 0x2E9D7 spawns the
+    first), the boulder or rock_shard_boss (0x28D18, 0x28D1F),
+    air_elemental_boss (0x26953) and guard_air_clone (0x26B67)."""
+    from azurkit.core import facts, xbe as image
+
+    loader = facts.of(release).functions.get(LOADER)
+    table = image.sections(xbe)
+    text = next((s for s in table if s.name == ".text"), None)
+    if loader is None or text is None:
+        return frozenset()
+    lo, hi = text.raw, text.raw + min(text.raw_size, text.vsize)
+    out, at = set(), lo
+    while (at := xbe.find(b"\xe8", at, hi - 4)) >= 0:
+        if text.va + at - lo + 5 + struct.unpack_from("<i", xbe, at + 1)[0] == loader.va:
+            for mov in range(max(lo, at - 16), at - 4):
+                if xbe[mov] == 0xB9 and (name := _cstring(xbe, table, struct.unpack_from("<I", xbe, mov + 1)[0])):
+                    out.add(name)
+        at += 1
+    return frozenset(out)
+
+
+def _cstring(xbe: bytes, table, va: int) -> str | None:
+    """The printable C string (up to 64 characters) at ``va`` in ``xbe``,
+    case-folded, or ``None``."""
+    from azurkit.core import xbe as image
+
+    try:
+        at = image.offset(table, va)
+    except ValueError:
+        return None
+    end = xbe.find(b"\0", at, at + 65)
+    text = xbe[at:end] if end > at else b""
+    return text.decode("ascii").casefold() if text and all(0x20 <= c < 0x7F for c in text) else None
+
+
+MUTATIONS = ("critters_mutate", "critter 1", ("new critter 1", "new critter 2"))
+"""``config.xbr``'s mutations: the table, the row naming the species a
+column turns and the rows naming what it turns into (:func:`mutated`)."""
+
+
+def mutated(config_xbr: bytes, species) -> frozenset[str]:
+    """``species`` (case-folded names) and every species ``config_xbr``'s
+    mutations turn one of them into, and what those turn into (AZ-872,
+    Step 4.90e): each :data:`MUTATIONS` column whose ``critter 1`` is in the set
+    gives its new critters.  The game brings them in with it: fetching a
+    species the table names (``species_get_by_name`` 0x45E52, its +0x78
+    set by the table's loader 0x36906) runs 0x370B0, which loads each such
+    column's new critters (0x4B8E0) and theirs, and a mutation spawns them
+    (0x36D32, 0x36E6A).  Vanilla's: good_noreht's evil_noreht and back,
+    fire_elemental's air_elemental, overlord's "overlord and gargoyle" and
+    "overlord and golem" (bodies gargoyle and golem_ol)."""
+    from azurkit.tools.characters.ports import XbrDocument
+
+    name, into = MUTATIONS[1], MUTATIONS[2]
+    table = XbrDocument.from_bytes(config_xbr).keyed_section(MUTATIONS[0])
+    rows = table.row_names()
+
+    def cell(col: int, row: str) -> str:
+        c = table.read_cell(col, rows.index(row)) if row in rows else None
+        return c.string_value.casefold() if c is not None and c.type_code == 2 and c.string_value else ""
+    turns: dict[str, set[str]] = {}
+    for col in range(len(table.col_names())):
+        turns.setdefault(cell(col, name), set()).update(new for row in into if (new := cell(col, row)))
+    out = set(species)
+    todo = list(out)
+    while todo:
+        for new in turns.get(todo.pop(), set()) - out:
+            out.add(new)
+            todo.append(new)
     return frozenset(out)
 
 
 def unplaced(config_xbr: bytes, body: str, placed: frozenset[str]) -> bool:
-    """Whether no level places a critter wearing ``body`` (AZ-761): no
-    species ``config_xbr`` dresses in it (:func:`~azurkit.tools.characters.lods.wearers`)
-    is among ``placed`` (:func:`placed_species`), so the player's copy of
-    it (W38's ``v/skin``) loads without it: the build's rule
+    """Whether the game brings in no critter wearing ``body`` (AZ-761; a
+    mutation's and the XBE's own, AZ-872): no species ``config_xbr``
+    dresses in it (:func:`~azurkit.tools.characters.lods.wearers`) is among
+    ``placed`` (:func:`placed_species`), so the player's copy of it (W38's
+    ``v/skin``) loads without it: the build's rule
     (``_player_character.copy_alone``) and :func:`served_alone`'s."""
     return not {w.species.casefold() for w in lods.wearers(config_xbr, body)} & placed
 
@@ -729,9 +819,9 @@ def lines(report: dict) -> list[str]:
     return out
 
 
-__all__ = ["BAKE_MAX", "BUDGET", "DEFAULT_RAM", "EDGES", "EDGES_128", "EDGES_256", "OWN_ERROR", "OWN_ERROR_128",
-           "OWN_ERROR_256", "OWN_WARNING", "OWN_WARNING_128", "OWN_WARNING_256", "PROJECTILE", "RAMS", "ROOM", "RUN",
-           "RUN_ERROR_128",
-           "RUN_ERROR_256", "UPPER256_PACK", "UPPER_PACKS", "VANILLA_MAX", "budget_of", "default_budget", "inspect",
-           "lines", "lines_for", "lines_ram", "lod_line", "lod_runs", "own_runs", "own_words", "placed_species",
-           "run_line_for", "served_alone", "unplaced", "upper_of"]
+__all__ = ["BAKE_MAX", "BUDGET", "DEFAULT_RAM", "EDGES", "EDGES_128", "EDGES_256", "LOADER", "MUTATIONS", "OWN_ERROR",
+           "OWN_ERROR_128", "OWN_ERROR_256", "OWN_WARNING", "OWN_WARNING_128", "OWN_WARNING_256", "PROJECTILE", "RAMS",
+           "ROOM", "RUN", "RUN_ERROR_128", "RUN_ERROR_256", "UPPER256_PACK", "UPPER_PACKS", "VANILLA_MAX", "budget_of",
+           "default_budget", "inspect", "lines", "lines_for", "lines_ram", "lod_line", "lod_runs", "mutated",
+           "named_in_xbe", "own_runs", "own_words", "placed_species", "run_line_for", "served_alone", "unplaced",
+           "upper_of"]

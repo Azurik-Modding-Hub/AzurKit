@@ -2435,7 +2435,8 @@ def test_a_dress_scans_the_levels_once_a_release_and_keeps_none_of_them(usa_iso,
     first, again = ports.Vanilla(gate.USA, usa_iso), ports.Vanilla(gate.USA, usa_iso)
     handed = ports.Vanilla(gate.USA, {"default.xbe": first.read("default.xbe")})
 
-    assert model_inspect.placed_species(handed) == frozenset() and model_inspect._PLACED == {}
+    assert model_inspect.placed_species(handed) == model_inspect.named_in_xbe(handed.read("default.xbe"), gate.USA)
+    assert model_inspect._PLACED == {}
     placed = model_inspect.placed_species(first)
     assert "town_female_3" in placed and "town_female_2" not in placed
     assert sum(map(bool, map(level.fullmatch, first.digests))) > 1 and not any(map(level.fullmatch, first._cache))

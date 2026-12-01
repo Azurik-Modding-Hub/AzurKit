@@ -11738,8 +11738,9 @@ def remeshes(variant) -> bool:
 
 def copy_alone(game, body: str) -> bool:
     """Whether the game loads W38's copy of ``body`` (``v/skin``) without
-    the body (AZ-761, Step 2.198): no level of ``game``'s image places a
-    critter wearing it (:func:`~azurik_mod.assets.model_inspect.placed_species`,
+    the body (AZ-761, Step 2.198): the game of ``game``'s image brings in no
+    critter wearing it, by a level, a mutation or a name of its XBE's
+    (AZ-872, Step 4.90e: :func:`~azurkit.tools.characters.model_inspect.placed_species`,
     the wearers its stored config.xbr names:
     :func:`~azurik_mod.assets.lods.wearers`), so only the player's copy
     loads: booblord's town_female_2 (D361; in xemu booblord_high_human's

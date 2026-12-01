@@ -65,7 +65,12 @@ column name are read otherwise:
 - `critters_mutate` (`good_noreht` 0 and 1, `overlord` 4 and 5): its
   loader (0x36906) flags each named critter (+0x78 = 1) for every
   column, and the mutation check 0x36A3A accepts any column whose
-  name and two more cells match, so both duplicates are live.
+  name and two more cells match, so both duplicates are live.  Fetching
+  a flagged critter (`species_get_by_name` 0x45E52) runs 0x370B0, which
+  loads the `new critter 1` and `2` of each column whose `critter 1` it
+  is, and theirs; a mutation spawns them by name (0x36D32, 0x36E6A), so
+  evil_noreht and the overlord's two pairs are brought in with what a
+  level places (AZ-872, `model_inspect.mutated`).
 - `armor_hit_fx` and `attacks_transitions` repeat their row-0 strings
   (an fx path, a letter), which name no column; not traced.
 
