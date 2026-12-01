@@ -44,7 +44,7 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0   # every commit, for the history's scan
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
         with:
           version: "0.13.7"
           manifest-file: ${{ env.SETUP_UV_MANIFEST }}
@@ -82,7 +82,7 @@ jobs:
           if [ -d src/azurkit/core/_native ]; then echo "here=true" >> "$GITHUB_OUTPUT"
           else echo "src/azurkit/core/_native/ isn't on this commit: nothing to check"; fi
       - if: steps.native.outputs.here == 'true'
-        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2  # v10.3.3
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
         with:
           version: "0.13.7"
           manifest-file: ${{ env.SETUP_UV_MANIFEST }}
