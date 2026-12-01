@@ -1367,9 +1367,16 @@ are the Characters section's.
   are the bones named foot, toe, ankle or heel, else each leg chain's last
   bone (spideyzar's leg tips, the noreht's hooves); one must come within
   `FLOAT_BAND` (0.03 of the body's height) of its own bind height or the
-  model's floor, more than half of those that plant must move back (a toe
-  tip rolls forward as a foot lifts: golem 5 of 6, guard_earth 4 of 6),
-  and their mean, the speed, must be at least `PLANT_MIN`. Where they
+  model's floor; each foot's planted speed is its median over the samples
+  within `STEP_BAND` (0.01 of the height, the sitting's band; recipe slots
+  keep `planted`'s 0.005) of its own lowest point, an ankle more than
+  `ANKLE_LIFT` (0.1) over the lowest foot left out (the sleeths' turn with
+  the leg while the feet under them are down; Step 4.90i, from the
+  batch's sitting: their run read 0.605 against the 0.77-0.86 its feet
+  move at in game, the noreht's hooves 0.392 against 0.49-0.54, now 0.856
+  and 0.505); more than half of those that plant must move back (a toe
+  tip rolls forward as a foot lifts: the sleeths 3 of 4, guard_earth 4 of
+  6), and their mean, the speed, must be at least `PLANT_MIN`. Where they
   don't (a floating body: the air and fire elementals, firedrake, the
   gargoyle; a rig with no foot or leg) the species' own cell stays, or
   none is written.
@@ -1381,8 +1388,8 @@ are the Characters section's.
   baked run_backwards (slot 14 plays at the run's cell, so its walk there
   would play as fast). In own mode the run is timed by its planted feet,
   not his calibration, which would keep his own feet's slide: the town
-  women 3.890, the town men and farmers 3.871, the children farmers
-  2.612, golem and kingkong 4.865; garret4's exact moves keep his own
+  women 3.824, the town men and farmers 3.822, the children farmers
+  2.586, golem and kingkong 4.895; garret4's exact moves keep his own
   cells and his slide. A rig the bake can't map keeps its closest own
   clip in both (the sleeths', guard_earth's, spideyzar's and the
   noreht's walk), as does anims own, timed by its planted feet; a

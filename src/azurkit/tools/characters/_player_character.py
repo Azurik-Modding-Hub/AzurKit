@@ -1281,6 +1281,21 @@ PLANT_MIN = 0.05
 """The least planted speed (:func:`planted`) of a gait a recipe's ``slots``
 names, as a share of its body's bind height a second (:func:`gait_checks`):
 town_female_2's walk 0.30, her idles 0.001-0.002."""
+STEP_BAND = 0.01
+"""A foot is planted, for :func:`plants`, within this share of the body's
+bind height of its lowest point in the clip: the band the batch's sitting
+judged slides by (Step 4.90i, AZ-869).  :data:`PLANT_BAND`'s 0.005 caught
+only the end of a hoof's stance, where it slows as it lifts: good_noreht's
+walk read 0.392 against the 0.49-0.54 its hooves move at in game (0.505
+at this band)."""
+ANKLE_LIFT = 0.1
+"""An ankle (a foot bone named so) whose lowest point in the clip stays
+more than this share of the body's bind height over the lowest foot's
+is off the floor while the feet under it are down, so :func:`plants`
+leaves it out (Step 4.90i, AZ-869): the sleeths' ankles stay 0.14 and 0.15
+up and moved back 0.15 and 0.34 while their feet moved 0.67-1.02, so their
+run read 0.605 against the 0.77-0.86 its feet move at in game (0.856
+without them); a walking body's ankle stays 0.047-0.067 up."""
 FLOAT_BAND = 0.03
 """How near the floor a gait :func:`plants` times comes, as a share of the
 body's bind height: the lowest any of its feet comes in the clip, over
@@ -1341,13 +1356,14 @@ def _feet(rig: Rig) -> tuple[int, ...]:
 
 
 @functools.lru_cache(maxsize=64)
-def _soles(rig: Rig, motion: Clip, feet: tuple[int, ...]) -> tuple[tuple[float | None, float], ...] | None:
+def _soles(rig: Rig, motion: Clip, feet: tuple[int, ...],
+           band: float = PLANT_BAND) -> tuple[tuple[float | None, float], ...] | None:
     """Each of ``feet`` as ``motion`` plays on ``rig``: (its median
     backward speed over the samples at :data:`STRIDE_HZ` in which it is
-    within :data:`PLANT_BAND` of the bind height of its own lowest point,
-    ``None`` with fewer than 5; that lowest point's height), one sample
-    of the clip for :func:`planted` and :func:`plants`; ``None`` with no
-    foot, sample or height."""
+    within ``band`` (:data:`PLANT_BAND` for :func:`planted`,
+    :data:`STEP_BAND` for :func:`plants`) of the bind height of its own
+    lowest point, ``None`` with fewer than 5; that lowest point's height);
+    ``None`` with no foot, sample or height."""
     n = int(motion.length * STRIDE_HZ)
     tall = max(p[2] for p in rig.positions) - min(p[2] for p in rig.positions)
     if n < 2 or not feet or tall <= 0.0:
@@ -1356,7 +1372,7 @@ def _soles(rig: Rig, motion: Clip, feet: tuple[int, ...]) -> tuple[tuple[float |
     out = []
     for k in feet:
         low = min(p[k][2] for p in at)
-        stance = [(at[i][k][1] - at[i + 1][k][1]) * STRIDE_HZ for i in range(n) if at[i][k][2] - low <= PLANT_BAND * tall]
+        stance = [(at[i][k][1] - at[i + 1][k][1]) * STRIDE_HZ for i in range(n) if at[i][k][2] - low <= band * tall]
         out.append((statistics.median(stance) if len(stance) >= 5 else None, low))
     return tuple(out)
 
@@ -1367,26 +1383,29 @@ def plants(characters_xbr: bytes, body: str, clip: str) -> tuple[float | None, s
     Step 4.90b, AZ-869, D1372, D1379): (the speed, model units a second at
     rate 1, or ``None``; how, or why not).  Its feet (:func:`_feet`) plant
     where one comes down (:data:`FLOAT_BAND`), more than half of those with
-    5 planted samples move back (their median, :func:`planted`'s samples)
-    and their mean, the speed, is at least :data:`PLANT_MIN` of its height
-    a second.  Where every one moves back the speed is :func:`planted`'s
-    to the bit; where a few move forward it is the mean of those that move
-    back (a toe tip rolling forward as the foot lifts: golem's run 2.14, the
-    sleeths' 0.605, guard_earth's walk 5.45, 4 of its 6).  No walk or run
-    of a body that floats passes."""
+    5 samples within :data:`STEP_BAND` of their lowest point move back
+    (their median), an ankle more than :data:`ANKLE_LIFT` over the lowest
+    foot left out, and their mean, the speed, is at least :data:`PLANT_MIN`
+    of its height a second.  Where a few move forward it is the mean of
+    those that move back (a toe tip rolling forward as the foot lifts: the
+    sleeths' 0.856, 3 of their 4; guard_earth's walk 4.84, 4 of its 6).
+    No walk or run of a body that floats passes (Step 4.90i: the band and
+    the ankles, from the batch's sitting)."""
     try:
         rig, motion = Rig.read(characters_xbr, body), named_clip(characters_xbr, body, clip)
     except ValueError:
         return None, "no such clip"
     feet = _feet(rig)
-    soles = _soles(rig, motion, feet)
+    soles = _soles(rig, motion, feet, STEP_BAND)
     if soles is None:
         return None, "no foot bone"
     tall = max(p[2] for p in rig.positions) - min(p[2] for p in rig.positions)
     hover = min(min(low - rig.positions[k][2], low) for k, (_, low) in zip(feet, soles)) / tall
     if hover > FLOAT_BAND:
         return None, f"no foot comes down, the lowest {hover:.3f} of its height up"
-    speeds = [speed for speed, _ in soles if speed is not None]
+    floor = min(low for _, low in soles)
+    speeds = [speed for k, (speed, low) in zip(feet, soles) if speed is not None and (
+        "ankle" not in rig.bones[k].name.lower() or low - floor <= ANKLE_LIFT * tall)]
     back = [speed for speed in speeds if speed > 0.0]
     if not speeds:
         return None, "no foot stays down"
@@ -1415,7 +1434,7 @@ def stride_cells(characters_xbr: bytes, body: Body, plays: dict[int, str], own: 
     stride under or over the cadence (catalisk's run 0.37, the skrits' 2.9)
     or none (no foot bone named), and the run slot's baked run (X11's
     :data:`~azurkit.tools.characters._player_slots.RUNS`, a body with no
-    run of its own; Step 4.90f, D1377: town_female_2's 3.890, where his
+    run of its own; Step 4.90f, D1377: town_female_2's 3.824, where his
     calibration gave 5.366, his own feet's slide) takes the played clip's
     own :func:`plants` speed, so its planted feet keep pace with the ground
     (Step 4.90b, AZ-869, D1372: a town woman's walk on legs 1.1 times as

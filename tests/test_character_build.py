@@ -34,7 +34,7 @@ from azurkit.tools.characters._player_character import (
     STANCE_HOOK, STANCE_SHIM, SUPPORT, SURFACE_FLOOR, SURFACE_SLOTS, SWIM_BOB, SWIM_MARGINS, TOUCH_HOOK, UNSEEN,
     WINDUP_MAX, ActionPoint, AttackLogic, _FEET, _STRIDE, _doubles, _refusal, _species, action_point, at_point,
     attack_move, attacks, bakes, camera_plan, camera_shape, field_damage, field_switches, follow_hands, hang_loop,
-    hang_scale, hang_top, hold_ahead, loose_bones, move_window, movement_size, planted, plants, player_models,
+    hang_scale, hang_top, hold_ahead, loose_bones, move_window, movement_size, plants, player_models,
     quiet_fills, rest_distance, scripted_switches, size_scale, size_shape, staff_scales, standard_rate, stride,
     stride_cells, substitutes, swim_margins, touch_query, windup,
 )
@@ -635,7 +635,7 @@ def _param(built: bytes, hook, shim, symbol: str) -> float:
      {"walkAnimSpeed": pytest.approx(1.431, abs=0.005), "runAnimSpeed": pytest.approx(2.061, abs=0.005),
       "walkSpeed": pytest.approx(5.241, abs=0.005)}, {"roll forward"}, {"X7"}),
     ("spideyzar", "own", {"body": "balthazar_spider", "scale": 1.5, "boundRadius": 2.25},   # W7 by its leg tips (AZ-869)
-     {"walkAnimSpeed": pytest.approx(0.994, abs=0.005), "runAnimSpeed": pytest.approx(0.994, abs=0.005),
+     {"walkAnimSpeed": pytest.approx(0.939, abs=0.005), "runAnimSpeed": pytest.approx(0.939, abs=0.005),
       "walkSpeed": pytest.approx(6.301, abs=0.005)},
      {"roll forward", "elemental2"}, {"X7"}),
     ("bot", "own", {"body": "bot"}, {"walkAnimSpeed": 1.0, "runAnimSpeed": 2.0,
@@ -643,7 +643,7 @@ def _param(built: bytes, hook, shim, symbol: str) -> float:
     ("fire_shard", "own", {"body": "fire_shard"}, {"walkAnimSpeed": 1.0, "runAnimSpeed": 2.0,
                                                     "walkSpeed": pytest.approx(1.028, abs=0.005)}, ALL, {"X3", "X7"}),
     ("sleeth_x", "own", {"body": "water_lizardX", "scale": 2.5, "boundRadius": 3.75},
-     {"walkAnimSpeed": pytest.approx(1.0, abs=0.005), "runAnimSpeed": pytest.approx(0.605, abs=0.005),
+     {"walkAnimSpeed": pytest.approx(1.0, abs=0.005), "runAnimSpeed": pytest.approx(0.856, abs=0.005),
       "walkSpeed": pytest.approx(4.384, abs=0.005)},
      {"roll forward"}, {"X7"}),
     ("gargoylestone", "own", {"body": "gargoylestone", "boundRadius": 1.8},
@@ -747,7 +747,7 @@ def test_each_gameplay_mode_writes_its_own_attributes(species, mode, engine, dat
 
 @pytest.mark.parametrize("species, walk, run", [
     ("balthazar", 0.924, 3.792), ("keylord", 1.431, 2.061), ("air_elemental", 4.0, 7.0),
-    ("town_female_1", 0.643, 3.890)])
+    ("town_female_1", 0.643, 3.824)])
 def test_a_worn_bodys_walk_and_run_clips_keep_pace_with_the_ground_as_garret4s_do(species, walk, run):
     """AZ-610 (Step 2.133, D342; the owner on Balthazar: "his running
     animation looks like he is running faster than he actually is"): the
@@ -761,8 +761,8 @@ def test_a_worn_bodys_walk_and_run_clips_keep_pace_with_the_ground_as_garret4s_d
     keylord 1.431 and 2.061; a floating body's feet plant nowhere
     (air_elemental: its own 4.0 and 7.0), and a slot playing a stand-in
     takes its planted feet's speed (AZ-869's tests below): town_female_1, who
-    has no run, runs on garret4's run baked onto her rig, 3.890 (Step
-    4.90f; her walk played there, 0.506, Step 4.90b)."""
+    has no run, runs on garret4's run baked onto her rig, 3.824 (Step
+    4.90f; her walk played there, Step 4.90b)."""
     game = _swap(species, sounds="garret4")
     data = XbrDocument.from_bytes(bytes(game["config.xbr"])).keyed_section("critters_critter_data")
     cells = [data.find_cell("garret4", prop, None).double_value for prop in ("walkAnimSpeed", "runAnimSpeed")]
@@ -777,13 +777,12 @@ def test_a_gait_w7_cant_calibrate_is_timed_by_its_own_planted_feet_and_a_floatin
     mesh.joints table, her clips re-fitted as W24 does) strides 0.494, so
     her walk and run kept cell 5.0 and her planted feet slid 0.89 of the
     ground. Such a slot now takes the played clip's planted speed where
-    its feet plant (``plants``): hers 0.537 in both; vanilla
+    its feet plant (``plants``): hers 0.508 in both; vanilla
     town_female_2's walk stays on the calibration (0.643) and her run slot,
-    which plays her walk under anims own (Step 4.90f), takes it at 0.506,
-    :func:`planted`'s to the bit; golem's run slot (its walk there) 2.142
-    by the 5 of its 6 feet that move back (a toe tip rolls forward as it
-    lifts); flicken's walk, 2.73 times garret4's cadence, 0.704;
-    spideyzar, whose rig names no foot, by its six leg tips, 0.994; and
+    which plays her walk under anims own (Step 4.90f), takes it at 0.478;
+    golem's run slot (its walk there) 1.948; flicken's walk, 2.73 times
+    garret4's cadence, 0.699; spideyzar, whose rig names no foot, by its
+    six leg tips, 0.939 (Step 4.90i's band, 0.01 of the height); and
     air_elemental, whose feet never come down (the lowest 0.061 of its
     height up), keeps its own 4.0 and 7.0. ``said``
     names each such slot's clip and how it was timed, or why its cell
@@ -804,15 +803,13 @@ def test_a_gait_w7_cant_calibrate_is_timed_by_its_own_planted_feet_and_a_floatin
     longer = bytes(longer)
     mine, his = stride(longer, her, "walk"), stride(longer, "garret4", "walk")
     assert 0.49 < (mine[0] / mine[1]) / (his[0] / his[1]) < 0.5
-    assert plants(characters, her, "walk") == (planted(characters, her, "walk"), "by its planted feet")
     walk, run, by_feet = "walkAnimSpeed", "runAnimSpeed", "walk: by its planted feet"
     for xbr, species, body, plays, cells, said in (
-            (longer, "town_female_2", her, ("walk", "walk"), (0.537, 0.537), {walk: by_feet, run: by_feet}),
-            (characters, "town_female_2", her, ("walk", "walk"), (0.643, 0.506), {run: by_feet}),
-            (characters, "golem", "golem", ("walk", "walk"), (2.027, 2.142),
-             {run: "walk: by the 5 of its 6 planted feet that move back"}),
-            (characters, "flicken", "flicken", ("walk", "run"), (0.704, 2.917), {walk: by_feet}),
-            (characters, "spideyzar", "balthazar_spider", ("walk", "walk"), (0.994, 0.994), {walk: by_feet, run: by_feet}),
+            (longer, "town_female_2", her, ("walk", "walk"), (0.508, 0.508), {walk: by_feet, run: by_feet}),
+            (characters, "town_female_2", her, ("walk", "walk"), (0.643, 0.478), {run: by_feet}),
+            (characters, "golem", "golem", ("walk", "walk"), (2.027, 1.948), {run: by_feet}),
+            (characters, "flicken", "flicken", ("walk", "run"), (0.699, 2.917), {walk: by_feet}),
+            (characters, "spideyzar", "balthazar_spider", ("walk", "walk"), (0.939, 0.939), {walk: by_feet, run: by_feet}),
             (characters, "air_elemental", "air_elemental", ("walk", "run"), (4.0, 7.0),
              {walk: "walk: no foot comes down, the lowest 0.061 of its height up; the species' own",
               run: "run: no foot comes down, the lowest 0.088 of its height up; the species' own"})):
@@ -823,6 +820,29 @@ def test_a_gait_w7_cant_calibrate_is_timed_by_its_own_planted_feet_and_a_floatin
         assert heard == said, species
 
 
+def test_a_gaits_planted_speed_reads_its_whole_stance_and_leaves_out_an_ankle_off_the_floor():
+    """AZ-869 (Step 4.90i, the batch's sitting and its skeptic): W7 timed
+    a slot it can't calibrate by ``plants``, each foot within 0.005 of
+    the body's height of its own lowest point, every foot named so in the
+    mean.  In game the sleeths' run (their walk there) outran the ground
+    by 0.41 of it at every band: their ankles stay 0.14 and 0.15 of the
+    height over the floor while the feet and toes under them are down and
+    moved back a fifth as fast, so it read 0.605 against the 0.77-0.86 the
+    feet move at in game; good_noreht's hooves slow as they lift, which
+    is all the tight band caught, 0.392 against 0.49-0.54 (its walk and
+    run outran the ground by 0.33, its control's slid 0.19).  Each foot
+    now reads within 0.01 (the sitting's band), and an ankle more than 0.1
+    of the height over the lowest foot is left out: 0.856 by 3 of the
+    sleeth's 4 feet on the floor, 0.505 the noreht; a town woman's
+    ankles, 0.07 up, still count (all 6 of her feet)."""
+    characters = _vanilla("gamedata/characters.xbr")
+    for body, clip, speed, how in (
+            ("water_lizard", "walk", 0.856, "by the 3 of its 4 planted feet that move back"),
+            ("nice_noreht", "walk", 0.505, "by its planted feet"),
+            ("townspeople/female_2", "walk", 0.478, "by its planted feet")):
+        assert plants(characters, body, clip) == (pytest.approx(speed, abs=0.0005), how), body
+
+
 def test_a_body_with_no_run_of_its_own_runs_on_garrets_baked_run_timed_by_its_planted_feet():
     """AZ-869 (Step 4.90f, D1377 "Give them Garret's run"): X11 filled the
     run slot of a body with no run clip of its own with its run chain's
@@ -831,10 +851,10 @@ def test_a_body_with_no_run_of_its_own_runs_on_garrets_baked_run_timed_by_its_pl
     second at a full run, the town men's about 4. On a body the bake
     serves, under garret4's rule, the run slot now plays garret4's run
     baked onto its rig (``g4/run``), timed by that clip's planted feet:
-    town_female_1 3.890 (the build's own cell, the clip in its
+    town_female_1 3.824 (the build's own cell, the clip in its
     characters.xbr, X11's table naming it and the note saying how), golem
-    4.865; town_male_farmer_1, who played it already on garret4's
-    calibration (5.313: his own feet's slide), 3.871. Its run_backwards
+    4.895; town_male_farmer_1, who played it already on garret4's
+    calibration (5.313: his own feet's slide), 3.822. Its run_backwards
     slot 14, which plays at the run's cell, plays garret4's baked
     run_backwards with it, not its walk at the new cell (its walk's feet
     7.7 times too fast on a town woman). Under anims own (no bake) and on
@@ -845,14 +865,14 @@ def test_a_body_with_no_run_of_its_own_runs_on_garrets_baked_run_timed_by_its_pl
     data = XbrDocument.from_bytes(_vanilla("gamedata/config.xbr")).keyed_section("critters_critter_data")
     garret4, run = read_body(characters, "garret4"), "runAnimSpeed"
     for species, name, anims, plays, back, cell, said in (
-            ("town_female_2", "townspeople/female_2", "garret4", "g4/run", "g4/run_backwards", 3.890,
+            ("town_female_2", "townspeople/female_2", "garret4", "g4/run", "g4/run_backwards", 3.824,
              "g4/run: by its planted feet"),
-            ("town_male_farmer_1", "townspeople/male_farmer_1", "garret4", "g4/run", "g4/run_backwards", 3.871,
+            ("town_male_farmer_1", "townspeople/male_farmer_1", "garret4", "g4/run", "g4/run_backwards", 3.822,
              "g4/run: by its planted feet"),
-            ("golem", "golem", "garret4", "g4/run", "g4/run_backwards", 4.865, "g4/run: by its planted feet"),
-            ("town_female_2", "townspeople/female_2", "own", "walk", "walk", 0.506, "walk: by its planted feet"),
-            ("sleeth", "water_lizard", "garret4", "walk", "walk", 0.605,
-             "walk: by the 5 of its 6 planted feet that move back"),
+            ("golem", "golem", "garret4", "g4/run", "g4/run_backwards", 4.895, "g4/run: by its planted feet"),
+            ("town_female_2", "townspeople/female_2", "own", "walk", "walk", 0.478, "walk: by its planted feet"),
+            ("sleeth", "water_lizard", "garret4", "walk", "walk", 0.856,
+             "walk: by the 3 of its 4 planted feet that move back"),
             ("keylord", "keylord", "garret4", "run", "run", 2.061, None)):
         body = read_body(characters, name)
         fills = slot_fills(body, garret4, anims, baked=bakes(body, anims))
@@ -877,7 +897,7 @@ def test_a_body_with_no_run_of_its_own_runs_on_garrets_baked_run_timed_by_its_pl
     assert _clip(built, "characters/townspeople/female_1/g4/run")[1] > 0
     assert _clip(built, "characters/townspeople/female_1/g4/run_backwards")[1] > 0
     assert cells.find_cell("garret4", run, None).double_value == pytest.approx(speed, abs=1e-5)
-    assert speed == pytest.approx(3.890, abs=0.0005)
+    assert speed == pytest.approx(3.824, abs=0.0005)
     assert any(f"{run} {speed:g} (g4/run: by its planted feet)" in note for note in notes)
 
 
