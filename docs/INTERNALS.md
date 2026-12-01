@@ -1333,9 +1333,10 @@ are the Characters section's.
   times his `runAnimSpeed` (`docs/RE_XBE.md`), so a clip whose planted
   feet move back P model units a clip second keeps pace with the ground
   at a cell of P (its slide is 1 - P / cell). `stride_cells` writes his
-  two cells for a worn body in own mode (garret4's exact and his own body
-  write none): a recipe's slot by its clip's planted speed (D440); a slot
-  playing the body's own walk or run (or its bake) that strides within
+  two cells for a worn body in own mode (garret4's exact writes none; on
+  his own body only a recipe's named slots, by their planted feet): a
+  recipe's slot by its clip's planted speed (D440); a slot playing the
+  body's own walk or run (or its bake) that strides within
   0.5-2.0 of garret4's cadence a bind height on his calibration (his
   cells are 2.00 and 1.48 times his clips' stance foot speed, so its feet
   slide as his do); any other played clip, a stand-in (the town women's
@@ -1348,8 +1349,9 @@ are the Characters section's.
   model's floor, more than half of those that plant must move back (a toe
   tip rolls forward as a foot lifts: golem 5 of 6, guard_earth 4 of 6),
   and their mean, the speed, must be at least `PLANT_MIN`. Where they
-  don't (a floating body: the elementals, firedrake, the gargoyle; a rig
-  with no foot or leg) the species' own cell stays, or none is written.
+  don't (a floating body: the air and fire elementals, firedrake, the
+  gargoyle; a rig with no foot or leg) the species' own cell stays, or
+  none is written.
   The build's note names each such slot's clip and how it was timed, or
   why its cell stayed. The cost: a body with no run clip runs on its walk
   played fast (the town women about 6.7 steps a second at a full run).
