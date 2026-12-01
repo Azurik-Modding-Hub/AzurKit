@@ -1367,6 +1367,29 @@ are the Characters section's.
   clip in both (the sleeths', guard_earth's, spideyzar's and the
   noreht's walk), as does anims own, timed by its planted feet; a
   recipe's `run` and `run_backwards` win over both.
+- **The backward twins** (Step 4.90c, AZ-870, D1375, D1378): the game
+  plays `walk_backwards` and `run_backwards` at their forward twin's cell
+  and a positive rate, so a backward clip's own keys must walk the body
+  back: `gait_checks` refuses one whose planted feet don't move forward
+  within `TWIN_SHARE` (5 %) of the twin's back (garret4's own pair misses
+  by 48 % and 32 % on his rig; the rule stays), saying how to reverse the
+  twin's clip and how to bake another body's. A recipe's `reverse` clip
+  (`_player_variants.reversed_made`, `retarget.reversed_clip`) plays
+  another clip backward with no glTF: every bone and marker track key for
+  key, a key (t, v, in, out) becoming (length - t, v, -out, -in) in
+  reversed order with the pre and post modes swapped, read back at its
+  keys and midway between them within `REVERSE_GAP` (D35); a held key (a
+  glTF's STEP) or two keys at one time are refused by name (no vanilla
+  clip has either). Its source is another recipe clip, made first and
+  reversed as written, or one of the body's own. A reverse of a reverse
+  is refused (no chain, so no cycle and a reverse is its source's size),
+  and so is one in `columns` (X13's fill, W5's rate, X39 and the boxless
+  glTF rule read a column's clip by its generator), so it plays in slots
+  and idles alone. Footsteps are no markers: the walk state sounds them
+  as the top layer's phase crosses 0.1 and 0.6 (0x86515-0x865C8), so a
+  reversed walk still steps on a footfall. The Moves tab offers a reverse
+  in the slots' menus alone and drops an unpicked one with the bake it
+  plays (`moves.mjs`'s `prune`).
 - **What a swap writes with** (Step 4.3a1): `core/xbr/append.py`
   (`append_resources`: new resources on pages after the last payload, their
   named rows, names and relocation rows; `rewrite_payloads`: a payload

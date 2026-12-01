@@ -458,6 +458,13 @@ _BUILD_REFUSALS = (
      "tspin", {}, "slots.run: v/turn doesn't end where it starts"),
     (_with(slots={"run": "idle", "run_backwards": "idle"}), "tspin", {},
      "slots.run: idle plants no foot that moves back (at least 0.05 of its height a second)"),
+    (_with(clips={"spin": SPIN, "back": {"generator": "reverse", "clip": "nap"}}), "tspin", {},
+     "clips.back.clip: 'nap' is neither a clip of the recipe nor one of townspeople/female_2's"),
+    (_with(clips={"spin": SPIN, "g4_walk": {"generator": "bake", "body": "garret4", "clip": "walk"},
+                  "g4_back": {"generator": "bake", "body": "garret4", "clip": "walk_backwards"}},
+           slots={"walk": "g4_walk", "walk_backwards": "g4_back"}), "tspin", {},
+     'one cell times both. A recipe clip {"generator": "reverse", "clip": "g4_walk"} plays slots.walk\'s clip '
+     'backward, and {"generator": "bake", "body": "garret4", "clip": "walk"} bakes another humanoid body\'s clip'),
     (_with(slots={"victory_1": "spin"}), "tspin", {},
      "slots.victory_1: v/spin keys m_damage above 0, which a victory never"),
     ({"base": "town_child_1", "mesh": {"joints": {"tail": [0, 0, 1]}}}, "tspin", {},
@@ -483,9 +490,11 @@ def test_a_recipe_that_cant_build_fails_by_name_at_build(usa_iso, tmp_path, reci
     starts, a ring edit or stand trigger its graph lacks, a weapon that
     isn't one, an effects row beside the kit's throw, on no column, of size
     0, on a ring turned off or fading past 16 bits of ms, an idle, gait or
-    victory clip that doesn't loop, plant or stay harmless, a bake from
-    a clip its body lacks or onto a body it doesn't serve, and a joint moved
-    on a bone the body lacks (Step 4.88a)."""
+    victory clip that doesn't loop, plant or stay harmless, a backward
+    gait clip off its twin's pace (saying how to reverse and how to bake:
+    Step 4.90c), a reverse of a clip neither the recipe's nor the body's, a
+    bake from a clip its body lacks or onto a body it doesn't serve, and a
+    joint moved on a bone the body lacks (Step 4.88a)."""
     with pytest.raises(ValueError) as caught:
         _planned(usa_iso, tmp_path, recipe, name, **given)
     assert said in str(caught.value)
@@ -1169,6 +1178,50 @@ def test_a_recipes_slots_play_its_gait_and_victories_untimed_and_a_wrong_one_is_
         with pytest.raises(ValueError) as caught:
             _planned(usa_iso, tmp_path, _with(clips=stills, slots=slots))
         assert said in str(caught.value)
+
+
+REVERSED = {"base": "town_female_2", "clips": {
+    "dash": {"generator": "bake", "body": "garret4", "clip": "run"},
+    "walk_back": {"generator": "reverse", "clip": "walk"}, "dash_back": {"generator": "reverse", "clip": "dash"}},
+    "slots": {"walk": "walk", "run": "dash", "walk_backwards": "walk_back", "run_backwards": "dash_back"}}
+"""town_female_2's walk and garret4's run baked onto her in her forward gait slots, each played backward by a
+``reverse`` clip in its backward twin."""
+
+
+def test_a_recipes_reversed_clip_plays_its_source_backward_markers_and_all_and_makes_a_backward_twin(usa_iso, tmp_path):
+    """AZ-870, D1375 (Step 4.90c): a ``reverse`` clip plays another clip, the recipe's or the body's own, backward,
+    every bone and marker track key for key (garret4's walk and its 59 marker tracks: a key (t, v, in, out) at (length
+    - t, v, -out, -in), the keys in reversed order, so each track at t is the walk's at length - t), so a recipe's
+    backward gait slots need no glTF: town_female_2's walk and the run baked onto her, each reversed, play in slots 13
+    and 14 as their sources run back, their planted feet within 5 % of the forward twin's (garret4's own backward pair
+    baked onto her, 59 % off, is still refused: :data:`_BUILD_REFUSALS`); worn with a weapon, the clip a slot's
+    reverse plays stays with it."""
+    from azurkit.tools.characters._player_character import planted
+    from azurkit.tools.characters.retarget import reversed_clip, write_clip
+
+    lone = {**REVERSED, "slots": {**REVERSED["slots"], "run": "walk"}}   # the bake played by its reverse alone
+    assert sorted(_player_variants.unarmed(load_variants(json.dumps({"lone": lone}), "test")["lone"]).clips) == [
+        "dash", "dash_back", "walk_back"]
+    vanilla, body = _vanilla_characters(usa_iso), "townspeople/female_2"
+    walk = named_clip(vanilla, "garret4", "walk")
+    back = reversed_clip(walk)
+    assert (back.length, len(back.bones), len(back.markers)) == (walk.length, len(walk.bones), 59)
+    assert [(tr.target, tr.comp, tr.keys, tr.modes) for tr in (*back.bones, *back.markers)] == [
+        (tr.target, tr.comp, tuple((walk.length - t, v, -o, -i) for t, v, i, o in reversed(tr.keys)), tr.modes[::-1])
+        for tr in (*walk.bones, *walk.markers)]
+    times = [walk.length * k / 16 for k in range(17)]
+    assert max(abs(evaluate(b.keys, t) - evaluate(w.keys, walk.length - t))
+               for b, w in zip((*back.bones, *back.markers), (*walk.bones, *walk.markers)) for t in times) < 1e-6
+    built = _files(usa_iso, tmp_path, REVERSED, "reversed")
+    xbe, data = built[XBE], built[CHARACTERS]
+    with _building(usa_iso):
+        assert _slots(xbe, (8, 9, 13, 14)) == (["walk", "v/dash", "v/walk_back", "v/dash_back"], [0.0] * 4)
+    for twin, source in (("v/walk_back", named_clip(vanilla, body, "walk")), ("v/dash_back", named_clip(data, body,
+                                                                                                        "v/dash"))):
+        assert named_clip(data, body, twin) == read_clip(write_clip(reversed_clip(source)), 0)
+    for forward, twin in (("walk", "v/walk_back"), ("v/dash", "v/dash_back")):
+        speed = planted(data, body, forward)
+        assert speed > 0 and planted(data, body, twin) == pytest.approx(-speed, rel=0.05)
 
 
 def _content_source() -> str:

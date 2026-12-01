@@ -116,16 +116,18 @@ function clipMenu(clips, spec) {
   return [...[...words].filter(([, names]) => names.length > 1), ...other.length ? [["other", other]] : []]
     .map(([word, names]) => ({ label: `${word} (${names.length})`, entries: names.map(item) }));
 }
-// A slot's menu (Modkit's _fill): the build's pick, the body's own clips, the recipe's own and, unless its weapon plays
-// every column, a submenu per body (the townsfolk in one) and built-in the bake lends from. An entry is {label, value}
-// (value: null the build's pick, a name, or a bake clip's parameters), {separator} or {label, entries}.
-export function menuOf(sources, recipe, read) {
+// A slot's menu (Modkit's _fill): the build's pick, the body's own clips, the recipe's own (a reverse in slots and idles
+// alone, as the loader takes it) and, unless its weapon plays every column, a submenu per body (the townsfolk in one)
+// and built-in the bake lends from. An entry is {label, value} (value: null the build's pick, a name, or a bake clip's
+// parameters), {separator} or {label, entries}.
+export function menuOf(sources, recipe, read, field = "slots") {
   const out = [{ label: `${AS_BUILT} the build's pick`, value: null }];
   const own = sources?.own ?? [];
   if (own.length) out.push({ separator: true });
   out.push(...own.map((clip) => ({ label: clip, value: clip })));
   const clips = clipsOf(recipe, read);
-  const mine = Object.keys(clips).filter((c) => object(clips[c]) && clips[c].generator !== "bake").sort();
+  const mine = Object.keys(clips).filter((c) => object(clips[c]) && clips[c].generator !== "bake"
+    && (field !== "columns" || clips[c].generator !== "reverse")).sort();
   if (mine.length) out.push({ separator: true });
   out.push(...mine.map((clip) => ({ label: `${clip} (${say(clips[clip].generator)})`, value: clip })));
   const lends = sources && (Object.keys(sources.lenders).length || Object.keys(sources.variants).length);
@@ -181,7 +183,8 @@ export function pick(recipe, field, key, clip, sources = null) {
   else delete recipe[field];
   prune(recipe);
 }
-// Each bake clip no idle, slot, column, arm turn or pose names dropped (an empty clips too).
+// Each bake or reverse clip no idle, slot, column, arm turn or pose names dropped (an empty clips too); a reverse's clip
+// counts as played only while the reverse is, so an unpicked reverse takes the bake it plays with it.
 export function prune(recipe) {
   const clips = recipe.clips;
   if (!object(clips)) return;
@@ -192,7 +195,10 @@ export function prune(recipe) {
   if (object(recipe.arms) && object(recipe.arms.clips)) for (const c of Object.keys(recipe.arms.clips)) played.add(c);
   if (Array.isArray(recipe.poses)) for (const p of recipe.poses) if (object(p)) played.add(p.clip);
   for (const [name, p] of Object.entries(clips)) {
-    if (object(p) && p.generator === "bake" && !played.has(name)) delete clips[name];
+    if (object(p) && p.generator === "reverse" && played.has(name)) played.add(p.clip);
+  }
+  for (const [name, p] of Object.entries(clips)) {
+    if (object(p) && (p.generator === "bake" || p.generator === "reverse") && !played.has(name)) delete clips[name];
   }
   if (!Object.keys(clips).length) delete recipe.clips;
 }
@@ -310,7 +316,8 @@ export function picksTab(ctx, { id, tip = TIP }) {
     button.dataset.key = key;
     button.addEventListener("click", () => {
       const [sources] = ctx.clips();
-      ctx.menus.open(`${label.replace(/:$/, "")}: the clip it plays`, menuOf(sources, ctx.v.recipe, ctx.read()), (clip) => {
+      const menu = menuOf(sources, ctx.v.recipe, ctx.read(), field);
+      ctx.menus.open(`${label.replace(/:$/, "")}: the clip it plays`, menu, (clip) => {
         pick(ctx.v.recipe, field, key, clip, sources);
         ctx.edit();
       });

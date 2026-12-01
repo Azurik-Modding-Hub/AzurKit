@@ -1759,7 +1759,9 @@ def test_untrusted_content_is_refused_quickly_by_name(tmp_path):
     case, and an Update whose ``installed.json`` lists a path outside the content folder, which it leaves
     (SEC-15); a file whose suffix its folder doesn't take (``content.SUFFIXES``: a listed ``.html``, a
     picture in ``packs/``, a suffix-less file, a shipped answer outside ``variants/``; SEC-3's allow-list); a
-    recipe whose clip or mesh file leaves the recipe's folder (``..``, an absolute path; SEC-14); and a shipped
+    recipe whose clip or mesh file leaves the recipe's folder (``..``, an absolute path; SEC-14); a recipe's
+    ``reverse`` clip of no clip, of what is no name, with a key it lacks, of itself or of another reverse, or in a
+    column, and a reverse of a clip that holds a key (Step 4.90c: no chain, so a reverse is its source's size); and a shipped
     answer (``shipped.py``, D995) whose file isn't its row's size and sha256, never inflated, or that inflates
     past the size its head lists, stopped there (SEC-5's rule); and a WAV whose header gives a rate under
     ``xbox_adpcm.MIN_RATE`` (refused before it is resampled: 2 bytes at 1 Hz were 22,050 samples, 2 s of work),
@@ -1863,6 +1865,24 @@ def test_untrusted_content_is_refused_quickly_by_name(tmp_path):
              r"'clips/a/usa-0\.azkp' is a \.azkp file: clips/ holds only \.glb, "),
             ("to a picture in packs/", "packs/a/x.png", r"'packs/a/x\.png' is a \.png file: packs/ holds only \.json, "),
             ("to a suffix-less file", "sounds/a/x", r"'sounds/a/x' is a suffix-less file: sounds/ holds only \.wav, "))},
+        **{f"a recipe's reverse clip {what}": (lambda text=text: _player_variants.load_variants(
+            json.dumps({"mine": {"base": "town_female_2", **text}}), str(tmp_path / "variant.json")),
+            rf"^variant 'mine' \([^)]*\): {why}") for what, text, why in (
+            ("of no clip", {"clips": {"back": {"generator": "reverse"}}}, r"clips\.back: missing 'clip'$"),
+            ("of no name", {"clips": {"back": {"generator": "reverse", "clip": ["walk"]}}},
+             r"clips\.back\.clip: \['walk'\] is not a name$"),
+            ("with a key it lacks", {"clips": {"back": {"generator": "reverse", "clip": "walk", "speed": -1}}},
+             r"clips\.back: unknown key 'speed'$"),
+            ("of itself", {"clips": {"back": {"generator": "reverse", "clip": "back"}}},
+             r"clips\.back\.clip: a reverse can't play itself$"),
+            ("of a reverse", {"clips": {"back": {"generator": "reverse", "clip": "fore"},
+                                        "fore": {"generator": "reverse", "clip": "walk"}}},
+             r"clips\.back\.clip: 'fore' is a reverse already: reverse its clip instead$"),
+            ("in a column", {"clips": {"back": {"generator": "reverse", "clip": "walk"}}, "columns": {"basic1": "back"}},
+             r"columns\.basic1: 'back' is a reverse, which plays in slots and idles alone$"))},
+        "a reverse of a clip that holds a key": (lambda: retarget.reversed_clip(retarget.Clip(1.0, (retarget.Track(
+            0, 3, ((0.0, 0.0, 0.0, math.inf), (1.0, 1.0, 0.0, 0.0))),), ()), ["root"], what="hop"),
+            r"^reverse: hop's bone 'root' \(component 3\) holds a key or has a tangent past a float32"),
         **{f"a recipe's {what} outside its folder": (lambda text=text: _player_variants.load_variants(
             text, str(tmp_path / "variant.json")), rf"^variant 'mine' \([^)]*\): {field}: '{re.escape(name)}' is not "
             r"a file in the recipe's folder") for what, text, field, name in (

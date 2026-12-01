@@ -29,7 +29,10 @@ variant as it measures any build.
   generator reads a clip made in Blender, with its own hit window and
   Rate: :func:`gltf_clip`, Step 2.158; the ``bake`` generator another
   humanoid body's clip or a built-in's Blender clip retargeted onto the
-  body: :func:`baked_clip`, Step 2.164c, D785; any clip's ``seek``, true
+  body: :func:`baked_clip`, Step 2.164c, D785; the ``reverse`` generator
+  another clip of the recipe or one of the body's played backward, its
+  markers with it, for the slots and idles alone: :func:`reversed_made`,
+  Step 4.90c, AZ-870; any clip's ``seek``, true
   or false, turns the columns playing it to their target at the attack's
   start, X49: :func:`seeking`, Step 2.194b, D762), ``columns``
   ({column: a recipe clip or a base clip}; the roll never; the rest keep
@@ -1528,6 +1531,11 @@ def _check_bake(where: str, p: dict) -> None:
         raise ValueError(f"{where}.variant: {p['variant']!r} is not a variant's name")
 
 
+def _check_reverse(where: str, p: dict) -> None:
+    _keys(where, p, ("generator", "clip"))
+    _string(f"{where}.clip", p["clip"])
+
+
 @functools.cache
 def _builtin_clips() -> dict:
     """The built-in recipes' own ``clips`` as ``variants.json`` holds them
@@ -1585,12 +1593,29 @@ def baked_clip(characters: bytes, body: Body, p: dict, markers: dict[str, int]) 
     return bake_clip(rt, source)
 
 
+def reversed_made(characters: bytes, body: Body, p: dict, markers: dict[str, int], made: dict[str, Clip]) -> Clip:
+    """A recipe's ``reverse`` clip (Step 4.90c, AZ-870, D1375): ``clip``,
+    one of the recipe's other clips (``made``, as :func:`grow` writes
+    them) or else one of ``body``'s own, played backward, every bone and
+    marker track key for key (:func:`~azurik_mod.assets.retarget.
+    reversed_clip`), so a backward gait slot plays its forward twin's clip
+    run back with no glTF. :class:`ValueError` names a clip ``body``
+    lacks and a track that can't be turned so (a held key: a glTF's STEP)."""
+    from azurkit.tools.characters.retarget import reversed_clip
+
+    source = p["clip"]
+    clip = made[source] if source in made else named_clip(characters, body.name, source)
+    return reversed_clip(read_clip(write_clip(clip), 0), [n for n, _ in body.bones], list(markers), what=source)
+
+
 GENERATORS = {"t_spin": Generator(_check_t_spin, t_spin), "hand_spin": Generator(_check_hand_spin, hand_spin),
               "beam": Generator(_check_beam, beam), "nova": Generator(_check_nova, nova),
               "gust": Generator(_check_gust, gust), "air_blast": Generator(_check_air_blast, air_blast),
-              "gltf": Generator(_check_gltf, gltf_clip), "bake": Generator(_check_bake, baked_clip)}
+              "gltf": Generator(_check_gltf, gltf_clip), "bake": Generator(_check_bake, baked_clip),
+              "reverse": Generator(_check_reverse, reversed_made)}
 """The built-in clip generators, by the name a recipe's ``generator`` gives
-(``gltf``'s ``make`` also takes the folder its file is in)."""
+(``gltf``'s ``make`` also takes the folder its file is in, ``reverse``'s
+the recipe's other clips as made)."""
 
 
 def _int(where: str, value, low: int, high: int) -> int:
@@ -3083,6 +3108,13 @@ def _variant(name: str, recipe, source: str, files: str = "") -> Variant:
         if not isinstance(params.get("seek", False), bool):
             raise ValueError(f"{at}.seek: {params['seek']!r} is not true or false")
         GENERATORS[params["generator"]].check(at, {k: v for k, v in params.items() if k != "seek"})
+    reverses = {clip for clip, params in clips.items() if params["generator"] == "reverse"}
+    for clip in sorted(reverses):   # Step 4.90c: no chain, so no cycle and a reverse is its source's size
+        if clips[clip]["clip"] == clip:
+            raise ValueError(f"{where}: clips.{clip}.clip: a reverse can't play itself")
+        if clips[clip]["clip"] in reverses:
+            raise ValueError(f"{where}: clips.{clip}.clip: {clips[clip]['clip']!r} is a reverse already: reverse "
+                             "its clip instead")
     columns = recipe.get("columns", {})
     if not isinstance(columns, dict):
         raise ValueError(f"{where}: columns {columns!r} is not an object")
@@ -3090,6 +3122,9 @@ def _variant(name: str, recipe, source: str, files: str = "") -> Variant:
         _string(f"{where}: columns.{column}", clip)
         if column == ROLL:
             raise ValueError(f"{where}: columns.{column}: the roll keeps garret4's roll")
+        if clip in reverses:   # Step 4.90c: X13's fill, W5's rate and X39 read a column's clip by its generator
+            raise ValueError(f"{where}: columns.{column}: {clip!r} is a reverse, which plays in slots and idles "
+                             "alone")
     carry, held = recipe.get("carry", []), recipe.get("held", [])
     for key, names, why in (("carry", carry, "moves with the stick"), ("held", held, "chains while held")):
         if not isinstance(names, list):
@@ -3990,13 +4025,15 @@ def unarmed(variant: Variant) -> Variant:
     whooshes its moves bind), so the weapon's style plays every column,
     its look, voice and ``wavs`` its own, and the clips its ``idles`` and
     ``slots`` name (her stance, gait and victories are no attack: Steps
-    2.168 and 2.171).  Its ``shouts`` (Step 2.183; D705, the owner: "she
+    2.168 and 2.171), with the clip each ``reverse`` among them plays
+    (Step 4.90c).  Its ``shouts`` (Step 2.183; D705, the owner: "she
     should use her voice for these attacks") are then its one ``sfx``, a
     take at random at the start of each column Garret shouts in
     (:data:`~azurik_mod.patches._player_sounds.SHOUTED`), as his do, no
     pacing added ("dont worry about pacing")."""
     from azurkit.tools.characters._player_sounds import SHOUTED
     kept = {*variant.idles.values(), *variant.slots.values()}
+    kept |= {variant.clips[c]["clip"] for c in kept if variant.clips.get(c, {}).get("generator") == "reverse"}
     voiced = {SHOUT: {"generator": "wav", "files": list(variant.shouts), "columns": list(SHOUTED)}}
     return replace(variant, clips={k: c for k, c in variant.clips.items() if k in kept}, columns={}, carry=(),
                    held=(), rotate=False, markers=(), reach=1.0, damage=1.0, speed=1.0, balance=None, ground=None,
@@ -4091,7 +4128,8 @@ def refusal(variant: Variant, species: dict, columns: list[str], body: Body) -> 
         if column not in columns:
             return f"columns.{column}: no such attacks_anims column"
         if clip not in variant.clips and clip not in body.clips:
-            return f"columns.{column}: {clip!r} is neither a clip of the recipe nor one of {body.name}'s"
+            return (f"columns.{column}: {clip!r} is neither a clip of the recipe nor one of {body.name}'s (another "
+                    "body's clip: a recipe clip with generator bake)")
     for key, names in (("carry", variant.carry), ("held", variant.held)):
         for column in names:
             if column not in columns:
@@ -4099,7 +4137,11 @@ def refusal(variant: Variant, species: dict, columns: list[str], body: Body) -> 
     for key, named in (("idles", variant.idles), ("slots", variant.slots)):
         for slot, clip in named.items():
             if clip not in variant.clips and clip not in body.clips:
-                return f"{key}.{slot}: {clip!r} is neither a clip of the recipe nor one of {body.name}'s"
+                return (f"{key}.{slot}: {clip!r} is neither a clip of the recipe nor one of {body.name}'s (another "
+                        "body's clip: a recipe clip with generator bake)")
+    for clip, p in sorted(variant.clips.items()):
+        if p["generator"] == "reverse" and p["clip"] not in variant.clips and p["clip"] not in body.clips:
+            return f"clips.{clip}.clip: {p['clip']!r} is neither a clip of the recipe nor one of {body.name}'s"
     impacts = {variant.clips[clip]["impact"] for clip in variant.columns.values()
                if variant.clips.get(clip, {}).get("generator") == "air_blast"}
     if len(impacts) > 1:
@@ -4282,11 +4324,13 @@ def grow(characters: bytes, index_xbr: bytes | None, body: Body, variant: Varian
         from azurkit.tools.characters import clip_refit
 
         moved = clip_refit.moved_rests(stored, characters, body.name)
-    for clip, params in sorted(variant.clips.items()):
+    made = {}
+    for clip, params in sorted(variant.clips.items(), key=lambda item: (item[1]["generator"] == "reverse", item[0])):
         where = {"folder": clip_folder(variant), "builtin": files_shipped(variant), "moved": moved} \
-            if params["generator"] == "gltf" else {}
-        made = GENERATORS[params["generator"]].make(characters, body, params, markers, **where)
-        new.append(NewResource(f"characters/{body.name}/{VARIANT_DIR}{clip}".casefold(), "banm", write_clip(made)))
+            if params["generator"] == "gltf" else {"made": made} if params["generator"] == "reverse" else {}
+        made[clip] = GENERATORS[params["generator"]].make(characters, body, params, markers, **where)
+    new += [NewResource(f"characters/{body.name}/{VARIANT_DIR}{clip}".casefold(), "banm", write_clip(made[clip]))
+            for clip in sorted(made)]   # a reverse made after its source, each written in name order
     index, at = body_at(characters, body.name)
     rewrite = {index: grow_markers(bytes(characters[at:at + parse_toc(characters)[index].size]), added)} if added else {}
     if variant.fx_edits:   # Step 2.157 (D446): on the player's clone, every NPC's graph vanilla

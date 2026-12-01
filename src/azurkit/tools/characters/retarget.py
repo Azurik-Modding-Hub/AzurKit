@@ -1045,6 +1045,47 @@ def stretched(clip: Clip, length: float) -> Clip:
     return Clip(length, tuple(map(keys, clip.bones)), tuple(map(keys, clip.markers)))
 
 
+REVERSE_GAP = 1e-6
+"""How far (per unit of the value) a :func:`reversed_clip` track may sit
+from its source's at the clip's length less the time, at each key and
+midway between keys: its read-back (D35)."""
+
+
+def reversed_clip(clip: Clip, bones=(), markers=(), what: str = "the clip") -> Clip:
+    """``clip`` played backward (Step 4.90c, AZ-870): every track, bone and
+    marker alike, key for key, a key (t, value, in, out) becoming (length -
+    t, value, -out, -in), the keys in reversed order and the pre and post
+    modes swapped, so each segment is its source's cubic Hermite run back
+    (0xD8300: its ends and their slopes turned) and the clip at t is
+    ``clip`` at its length less t; the same length. Each track is read back
+    so at its keys and midway between them (:data:`REVERSE_GAP`).
+    :class:`ValueError` names a track of ``what`` (by ``bones``' or
+    ``markers``' name for its index, where given) that holds a key (an
+    out-tangent past FLT_MAX: a step, which run back would step at the
+    other end of its span) or whose curve a tangent past a float32 or two
+    keys at one time keep from playing back the same."""
+    def name(tr: Track, group: str, names) -> str:
+        return f"{group} {names[tr.target]!r}" if 0 <= tr.target < len(names) else f"{group} track {tr.target}"
+
+    def turn(tr: Track, group: str, names) -> Track:
+        used = [k[3] for k in tr.keys[:-1]] + [k[2] for k in tr.keys[1:]]
+        why = f"reverse: {what}'s {name(tr, group, names)} (component {tr.comp})"
+        if not all(math.isfinite(x) and abs(x) < FLT_MAX for x in used):
+            raise ValueError(f"{why} holds a key or has a tangent past a float32, which played backward steps at "
+                             "the other end of its span")
+        back = Track(tr.target, tr.comp, tuple((clip.length - t, v, -o, -i) for t, v, i, o in reversed(tr.keys)),
+                     (tr.modes[1], tr.modes[0]))
+        for t in sorted({k[0] for k in back.keys} | {(a[0] + b[0]) / 2 for a, b in zip(back.keys, back.keys[1:])}):
+            want = evaluate(tr.keys, clip.length - t)
+            if abs(evaluate(back.keys, t) - want) > REVERSE_GAP * max(1.0, abs(want)):
+                raise ValueError(f"{why} doesn't play back as it plays at {clip.length - t:.4f} s (two keys at one "
+                                 "time)")
+        return back
+
+    return Clip(clip.length, tuple(turn(tr, "bone", bones) for tr in clip.bones),
+                tuple(turn(tr, "marker", markers) for tr in clip.markers))
+
+
 def turned(rig: Rig, clip: Clip, turns: dict[int, Quat]) -> Clip:
     """``clip`` with each bone ``k`` of ``turns`` turned by its rotation
     ``r`` before its own: q'(t) = r x q(t) (Step 2.143, D428: a variant's
@@ -1401,7 +1442,7 @@ def add_clips(characters_xbr: bytes, index_xbr: bytes, body: str, clips: dict[st
 
 
 __all__ = ["ADDED_MARKERS", "AIM", "BAKED_DIR", "CENTRAL", "Clip", "FAMILIES", "FLOOR_FINE", "FLOORED", "LIFTS", "MAPS",
-           "REQUIRED", "Retarget", "Rig", "Rigs", "SAMPLE_HZ", "TARGETS", "TARGETS_EXTRA", "Track", "add_clips", "bake_body",
+           "REQUIRED", "REVERSE_GAP", "Retarget", "Rig", "Rigs", "SAMPLE_HZ", "TARGETS", "TARGETS_EXTRA", "Track", "add_clips", "bake_body",
            "bake_clip", "bake_kept", "baked_key",
            "centred", "evaluate", "floored", "grow_markers", "named_clip", "origins", "pose", "qangle", "qinv", "qmul",
-           "quiet", "read_clip", "role_map", "stretched", "turned", "write_clip"]
+           "quiet", "read_clip", "reversed_clip", "role_map", "stretched", "turned", "write_clip"]

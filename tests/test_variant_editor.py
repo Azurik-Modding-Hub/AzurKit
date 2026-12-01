@@ -991,6 +991,13 @@ const lone = moves.menuOf(barnacle, { base: "barnacle", mode: "own" }, null);
 out.barnacle = [lone.some((e) => e.entries), leaves(lone).length > 1];
 out.fixed = [moves.whyFixed({ from: "beamlord" }, null), moves.whyFixed({ base: "keylord", mode: "garret4" }, null),
              moves.whyFixed({ base: "garret4" }, { mode: "own" })];
+const backed = { base: "town_female_3", mode: "own", slots: { walk: "g4_walk", walk_backwards: "back" }, clips: {
+  g4_walk: { generator: "bake", body: "garret4", clip: "walk" }, back: { generator: "reverse", clip: "g4_walk" } } };
+out.reversed = [["slots", "columns"].map((f) => leaves(moves.menuOf(sources, backed, null, f)).includes("back (reverse)"))];
+moves.pick(backed, "slots", "walk", "walk", sources);
+out.reversed.push(copy(backed));
+moves.pick(backed, "slots", "walk_backwards", "listen", sources);
+out.reversed.push(copy(backed));
 """
 
 
@@ -1001,7 +1008,9 @@ def test_a_moves_pick_writes_the_recipes_slot_and_offers_only_what_the_loader_ta
     body's the bake can put on it (the townsfolk in one submenu, each by its species) and booblord's Blender clips; a
     pick of another's writes a ``bake`` clip under a short name (W3 holds a column's in a vanilla string, Modkit's
     names) that the slot plays, shown as its clip and body, and "—" takes the slot out and drops the clip no slot
-    plays. A fidget waits for the slot before it ("—" on the base clears those after it); the idles' wait takes both
+    plays (a ``reverse`` clip, offered in the slots' menus and never a column's, keeps the bake it plays while it is
+    picked, and goes with it once it isn't: Step 4.90c). A fidget waits for the slot before it ("—" on the base clears
+    those after it); the idles' wait takes both
     ends or neither, after a base, and Cancel after a number, each named otherwise. A recipe whose weapon plays every
     column, and a body the bake doesn't serve, are offered their own clips alone; a recipe from another is read-only
     and Skin only plays Garret's. Every recipe written is one the loader takes."""
@@ -1026,9 +1035,15 @@ def test_a_moves_pick_writes_the_recipes_slot_and_offers_only_what_the_loader_ta
     assert got["barnacle"] == [False, True]
     assert got["fixed"] == [["beamlord's moves (read-only): New from this… makes one to edit.", True],
                             ["Skin only plays Garret's moves.", False], ["", True]]
-    worn = [_loaded(recipe, tmp_path) for recipe in (lent, got["dropped"], got["fidgets"], got["armed"][2])]
-    assert (worn[0].clips["g4_jump"], worn[2].idle_wait, worn[2].victory_cancel, worn[3].idles) == (
-        lent["clips"]["g4_jump"], (2.5, 8.0), 0.75, {"idle": "listen"})
+    backed = {"base": "town_female_3", "mode": "own", "slots": {"walk": "walk", "walk_backwards": "back"},
+              "clips": {"g4_walk": {"generator": "bake", "body": "garret4", "clip": "walk"},
+                        "back": {"generator": "reverse", "clip": "g4_walk"}}}
+    assert got["reversed"] == [[True, False], backed, {"base": "town_female_3", "mode": "own",
+                                                       "slots": {"walk": "walk", "walk_backwards": "listen"}}]
+    worn = [_loaded(recipe, tmp_path) for recipe in (lent, got["dropped"], got["fidgets"], got["armed"][2],
+                                                     *got["reversed"][1:])]
+    assert (worn[0].clips["g4_jump"], worn[2].idle_wait, worn[2].victory_cancel, worn[3].idles, worn[4].clips) == (
+        lent["clips"]["g4_jump"], (2.5, 8.0), 0.75, {"idle": "listen"}, backed["clips"])
 
 
 ATTACKS = """

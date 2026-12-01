@@ -9725,8 +9725,9 @@ def gait_checks(characters: bytes, body: Body, variant, who: str) -> dict[str, f
     whose planted feet don't move back (:data:`PLANT_MIN`: W7 can't time
     it) and a backward one whose planted feet don't move forward within
     :data:`TWIN_SHARE` of its twin's speed: 0x30D90 plays both at a
-    positive rate, so the backward clip's own keys must walk it back, as
-    garret4's walk_backwards and run_backwards do (D35)."""
+    positive rate, so the backward clip's own keys must walk it back, as a
+    ``reverse`` of the twin's clip does (D35; the refusal says how, and
+    how to bake another body's clip: Step 4.90c, D1375)."""
     clips, speeds = variant.slot_clips(), {}
     for slot in ("walk", "run", "walk_backwards", "run_backwards"):
         if slot not in clips:
@@ -9745,7 +9746,10 @@ def gait_checks(characters: bytes, body: Body, variant, who: str) -> dict[str, f
                                  or abs(-speed - speeds[twin]) > TWIN_SHARE * speeds[twin]):
             raise ValueError(f"{why}{clip}'s planted feet move {speed or 0.0:+.3f} model units a second (+ back), not "
                              f"{-speeds[twin]:+.3f} within {TWIN_SHARE:.0%} (slots.{twin}'s {clips[twin]}, run "
-                             "backwards): one cell times both")
+                             "backwards): one cell times both. A recipe clip {\"generator\": \"reverse\", \"clip\": "
+                             f"\"{variant.slots[twin]}\"}} plays slots.{twin}'s clip backward, and "
+                             "{\"generator\": \"bake\", \"body\": \"garret4\", \"clip\": \"walk\"} bakes another "
+                             "humanoid body's clip (Garret's walk) onto this one")
         speeds[slot] = speed
     return speeds
 

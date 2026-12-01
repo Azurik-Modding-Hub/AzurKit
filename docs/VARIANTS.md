@@ -193,8 +193,11 @@ then. Lengths are model units (about a metre), in the body's frame: x right, y f
   - `gltf` (`file`, `sha256`, `animation`; `active` [on, off] in clip seconds and `box` {`centre`, `half`}
     together, `rate`): an animation of a glTF beside the recipe, the root travelling no more than 10 % of the
     body's height;
-  - `bake` (`body`, `clip`; `variant`): another humanoid body's clip (Garret's, a townsman's) baked onto this one.
-- `columns`: `{column: clip}`, a recipe clip or one of the base's. The columns are `basic1`-`basic3`, `finish`,
+  - `bake` (`body`, `clip`; `variant`): another humanoid body's clip (Garret's, a townsman's) baked onto this one;
+  - `reverse` (`clip`): another clip of the recipe (not a `reverse`), or one of the base's own, played backward, its
+    markers with it, for `slots` and `idles` (never a column): a backward walk or run with no glTF. It is a recipe
+    clip, so `arms` turns it only through its `clips`.
+- `columns`: `{column: clip}`, a recipe clip (not a `reverse`) or one of the base's. The columns are `basic1`-`basic3`, `finish`,
   `finish2`, `finish3`, `sweep1`, `sweep2`, `sweep ledge`, `elemental1`-`elemental3`, `hose_attack_3`, `jump
   attack`, `right1`, `right2`, `left1`, `left2`, `back1`, `back2`, `up1`, `up2` and `down`; `roll forward` always
   keeps Garret's roll. A column it doesn't name keeps the swap's own pick.
@@ -203,7 +206,8 @@ then. Lengths are model units (about a metre), in the body's frame: x right, y f
 - `idles`: `idle` (the base, which loops while it stands), `idle_1`-`idle_6` (each played once, as a fidget),
   filled from `idle` on with no gap, and `wait` [low, high], the seconds of standing before a fidget (default
   [10, 10]; under 10 acts as 10). The base must end where it starts. Own mode only.
-- `slots`: `walk`, `run`, `walk_backwards`, `run_backwards` (named with its forward twin, or neither),
+- `slots`: `walk`, `run`, `walk_backwards`, `run_backwards` (named with its forward twin, or neither; its planted
+  feet must move forward as fast as the twin's move back, within 5 %, which a `reverse` of the twin's clip does),
   `victory_1`-`victory_6`, `jump`, `jump_standing`, `superjump`, `climb_drop` and `touchdown`, each a clip. A gait
   clip loops, so it ends where it starts, and its planted feet must move; it plays at the pace they keep with the
   ground, as does a walk or run the recipe leaves to the body where Garret's stride can't time it (a body whose
