@@ -497,11 +497,12 @@ def served_alone(characters_xbr: bytes, config_xbr: bytes | None, body: str, pla
     body (Step 4.88b): ``characters_xbr`` holds the copy
     (``characters/<body>/v/skin``, which a build writes for a recolour) and
     :func:`unplaced` holds, ``placed`` (a callable giving
-    :func:`placed_species` of the image's release, called only then: an
-    image no release holds reads every level) being what the build reads.  Exactly then a build
-    counts the body's own runs with ``body_entry`` false (:func:`own_runs`),
-    so :func:`inspect` does too.  False with no ``config_xbr`` or
-    ``placed``."""
+    :func:`placed_species` of the image's release, called only then: a
+    release's image answers from its facts, and only files handed over as
+    a mapping are scanned, :func:`scan_placed`) being what the build
+    reads.  Exactly then a build counts the body's own runs with
+    ``body_entry`` false (:func:`own_runs`), so :func:`inspect` does too.
+    False with no ``config_xbr`` or ``placed``."""
     from azurkit.tools.characters.paint import SKIN
 
     if config_xbr is None or placed is None:

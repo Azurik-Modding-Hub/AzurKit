@@ -34,7 +34,7 @@ import pytest
 
 from azurkit import sdk
 from azurkit.app import engine
-from azurkit.core import iso
+from azurkit.core import facts, gate, iso
 from azurkit.tools import characters
 from azurkit.tools.characters import _player_variants, colour_preview, library, mesh_edit, model_inspect, parts, ports
 from azurkit.tools.characters import retarget
@@ -262,6 +262,7 @@ def test_a_check_of_a_recolour_reads_no_level_for_the_species_the_game_brings_in
     read, level = set(), re.compile(r"gamedata/[^/]+\.xbr", re.I)
     checked = ports.Vanilla._checked
     monkeypatch.setattr(ports.Vanilla, "_checked", lambda self, path: read.add(path) or checked(self, path))
+    assert model_inspect.placed_species(ports.Vanilla(gate.USA, usa_iso)) is facts.of(gate.USA).placed   # no memo
     found = sdk.variant_check(_given(usa_iso, tmp_path, {"base": "town_child_1",
                                                          "colours": [{"ops": [{"op": "hsv", "hue": 120}]}]}))
     assert found["load"]["own"] == 2560000
