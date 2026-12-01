@@ -1084,9 +1084,10 @@ are the Characters section's.
     `load` counts the body's own runs as the build's line does (Step
     4.90a, AZ-863): where the dress holds the player's copy
     (`<body>/v/skin`) and the game brings in no creature wearing the body
-    (`model_inspect.served_alone`, the build's `copy_alone` rule, from
-    `placed_species`: read once a release, by the Check itself where no
-    dress of its process read it first, a kept or shipped dress), what
+    (P2's rule, below: `model_inspect.served_alone`, the build's
+    `copy_alone`, from `placed_species`: read once a release, by the Check
+    itself where no dress of its process read it first, a kept or shipped
+    dress), what
     only the body's own entry reaches is left out, as the game loads the
     copy alone. That entry stays in the image as the swap wrote it (under
     a recolour, a `textures` row's painted texture too: about 0.7 MB a
