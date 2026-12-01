@@ -2212,9 +2212,9 @@ class Kit:
 
     def poke(self, t: int, off: int, data: bytes) -> bool:
         """A driver's own write to target ``t`` (``data`` at ``t + off``: its hit timer +0x1E0, its flags +0x168),
-        made only while ``t`` is a live critter (``Sitting.is_critter``): any other is refused, nothing written, and
-        False returned (AZ-868: 4.87b's stun write through a target gone stale set a bit of a new anim instance's
-        bone array pointer, and the guest bugchecked, AZ-867)."""
+        made only while ``t`` is a live non-player critter (``Sitting.is_critter``): any other, the player too, is
+        refused, nothing written, and False returned (AZ-868: 4.87b's stun write through a target gone stale set a bit
+        of a new anim instance's bone array pointer, and the guest bugchecked, AZ-867)."""
         if not self.s.is_critter(t):
             return False
         self.sb.write(t + off, data)

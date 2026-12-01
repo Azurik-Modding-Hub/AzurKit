@@ -1230,12 +1230,12 @@ no census, run or stack read.
 vtable and +0x178 are as when it was made, a freed and reused one skipped
 and logged (AZ-530). `is_critter(t)` is that live check: the critter
 class's vtable and a def at +0x178 (USA's; on Europe it raises, naming
-the vtable its address map lacks). The model kit names and writes a target
-only once it passes (AZ-868): `Arena.enemies()` and `find` drop the rest,
-`hp_up` skips them, and a driver's own write to a target (its hit timer,
-its stun bit) goes through `Kit.poke(t, off, data)`, which refuses one,
-writing nothing (a stun write through a stale target bugchecked the
-guest, AZ-867).
+the vtable its address map lacks), which the player, of its own subclass,
+fails too. The model kit names and writes a target only once it passes
+(AZ-868): `Arena.enemies()` and `find` drop the rest, `hp_up` skips
+them, and a driver's own write to a target (its hit timer, its stun bit)
+goes through `Kit.poke(t, off, data)`, which refuses one, writing nothing
+(a stun write through a stale target bugchecked the guest, AZ-867).
 `guest_str(va)` reads a string as a known name or `sha12:<hash>`.
 
 **The game's own cheat codes and level warp (Step X.17).** `cheat(name)`
