@@ -205,8 +205,9 @@ then. Lengths are model units (about a metre), in the body's frame: x right, y f
   [10, 10]; under 10 acts as 10). The base must end where it starts. Own mode only.
 - `slots`: `walk`, `run`, `walk_backwards`, `run_backwards` (named with its forward twin, or neither),
   `victory_1`-`victory_6`, `jump`, `jump_standing`, `superjump`, `climb_drop` and `touchdown`, each a clip. A gait
-  clip loops, so it ends where it starts, and its planted feet must move; a victory clip may not deal damage. Own
-  mode only.
+  clip loops, so it ends where it starts, and its planted feet must move; it plays at the pace they keep with the
+  ground, as does a walk or run the recipe leaves to the body (but a floating body's, at its species' rate). A
+  victory clip may not deal damage. Own mode only.
 - `victory_cancel`: seconds after which a push of the stick ends a victory (left out, it plays whole).
 - `drain`: `{"targets": "nearest"}` (the default) or `"all"`: whom a column playing the base's own life drain
   takes life from.

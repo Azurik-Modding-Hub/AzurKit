@@ -475,9 +475,11 @@ much of the body's own gameplay the player takes (:data:`MODES`):
   :data:`WINDUP_MAX` into its move gets the ``Rate`` that opens it then:
   :func:`windup`), **W7** the stride (garret4's ``walkAnimSpeed`` and
   ``runAnimSpeed`` := the clip its walk or run slot plays measured on his
-  calibration, else the species', when nonzero; a variant's own gait,
-  its ``slots``, its planted feet's speed, so they keep pace with the
-  ground: :func:`stride_cells`, :func:`planted`, Step 2.171), X3 also on every
+  calibration, else that clip's planted feet's speed where they plant
+  (:func:`plants`, Step 4.90b), else the species', when nonzero; a
+  variant's own gait, its ``slots``, its planted feet's speed, so they
+  keep pace with the ground: :func:`stride_cells`, :func:`planted`, Step
+  2.171), X3 also on every
   attack whose own box can't hit a target on the ground (the reach test,
   :func:`reach_misses`, Step 2.69; X10's ring keeping the clips that
   can, :func:`hitting_ring`), X7's 0.4 s hit, and by default the
@@ -1062,6 +1064,7 @@ MODE_SHARES: dict[tuple[str, str], dict[str, tuple[str, str, bool]]] = {
         "catalisk_grp": ("catalisk", "5aa90839ad91", False),
         "catalisk_baby_grp": ("catalisk_baby", "cb117933e41c", False),
         "flicken of peril": ("flicken", "d72a7c4d1403", True),
+        "24hr": ("good_noreht", "ce890d49131d", True),   # Step 4.90b: its slots by its clips' planted feet
         "guard_air_clone": ("guard_air", "780f4c20f1a9", False),
         "harvester_train": ("harvester", "e1d46a25608a", True),
         "rock_shard_boss": ("rock_shard", "b3f186e3bb2b", True),
@@ -1075,6 +1078,7 @@ MODE_SHARES: dict[tuple[str, str], dict[str, tuple[str, str, bool]]] = {
         "town_girlchild_sleep": ("town_girlchild_1", "a83ff24a2807", False),
         "town_male_stand": ("town_male_3", "55e7747b2e2d", False),
         "town_male_sleep": ("town_male_6", "e98b745369b4", False),
+        "town_male_6B": ("town_male_6", "65b41751da2d", False),   # Step 4.90b: its run by its walk's planted feet
     },
     ("garret4", "own"): {
         "air_elemental_boss": ("air_elemental", "bb9487071a60", False),
@@ -1113,7 +1117,10 @@ sounds; its census table):
 own body splits 24hr, guard_fire2 and 3, town_male_6B and lava_shard
 from their :data:`SAME_BUILD` partners (their own stride, W7), which
 garret4's exact joins again, with catalisk_baby to catalisk
-and kingkong to golem.  B0 built no pair at garret4's size, so none
+and kingkong to golem; since Step 4.90b (AZ-869) W7 times 24hr's and
+town_male_6B's slots by the planted feet of the clips their bodies play,
+as their partners', so own body joins them again too (each pair's ISO
+measured on that step's build), and their own grades there went.  B0 built no pair at garret4's size, so none
 shares there.  Each later sitting's recheck held (sitting S4's on
 ``0334b2e4``, its census table of 546 rows; sitting
 2.96's on AZ-489's fix, whose X9 ISOs no longer hash as these: its
@@ -1273,6 +1280,16 @@ PLANT_MIN = 0.05
 """The least planted speed (:func:`planted`) of a gait a recipe's ``slots``
 names, as a share of its body's bind height a second (:func:`gait_checks`):
 town_female_2's walk 0.30, her idles 0.001-0.002."""
+FLOAT_BAND = 0.03
+"""How near the floor a gait :func:`plants` times comes, as a share of the
+body's bind height: the lowest any of its feet comes in the clip, over
+that bone's own bind height or the model's floor (z 0), whichever is
+lower (Step 4.90b, AZ-869).  Every walk and run clip of a body that walks
+comes within 0.0075 (the town women's walk on legs 1.3 times as long; the
+sleeths' bind pose stands under z 0, so their walk reads 0.39 over its
+bind height and -0.018 over the floor), every one of a body that floats
+over 0.06 (the air elemental's walk 0.061, the fire elemental's 0.097,
+firedrake's and the gargoyle's fly 0.150 and 0.180)."""
 
 
 def planted(characters_xbr: bytes, body: str, clip: str) -> float | None:
@@ -1297,38 +1314,116 @@ def bind_height(characters_xbr: bytes, body: str) -> float:
     return max(p[2] for p in rig.positions) - min(p[2] for p in rig.positions)
 
 
-@functools.lru_cache(maxsize=64)
 def _planted(rig: Rig, motion: Clip) -> float | None:
+    soles = _soles(rig, motion, _named_feet(rig))
+    speeds = [speed for speed, _ in soles or () if speed is not None]
+    return statistics.mean(speeds) if speeds else None
+
+
+def _named_feet(rig: Rig) -> tuple[int, ...]:
+    """``rig``'s bones named foot, toe, ankle or heel (:data:`_FEET`)."""
+    return tuple(k for k, bone in enumerate(rig.bones) if any(w in bone.name.lower() for w in _FEET))
+
+
+def _feet(rig: Rig) -> tuple[int, ...]:
+    """The feet :func:`plants` watches: the bones :data:`_FEET` names,
+    else the last bone of each leg chain (a bone with no child under a
+    bone named leg, or itself named so: spideyzar's six leg tips,
+    the noreht's hooves; Step 4.90b, D1379)."""
+    named = _named_feet(rig)
+    if named:
+        return named
+    legs = [k for k, bone in enumerate(rig.bones)
+            if any("leg" in rig.bones[j].name.lower() for j in (k, *rig.ancestors(k)))]
+    parents = {bone.parent for bone in rig.bones}
+    return tuple(k for k in legs if k not in parents)
+
+
+@functools.lru_cache(maxsize=64)
+def _soles(rig: Rig, motion: Clip, feet: tuple[int, ...]) -> tuple[tuple[float | None, float], ...] | None:
+    """Each of ``feet`` as ``motion`` plays on ``rig``: (its median
+    backward speed over the samples at :data:`STRIDE_HZ` in which it is
+    within :data:`PLANT_BAND` of the bind height of its own lowest point,
+    ``None`` with fewer than 5; that lowest point's height), one sample
+    of the clip for :func:`planted` and :func:`plants`; ``None`` with no
+    foot, sample or height."""
     n = int(motion.length * STRIDE_HZ)
-    feet = [k for k, bone in enumerate(rig.bones) if any(w in bone.name.lower() for w in _FEET)]
     tall = max(p[2] for p in rig.positions) - min(p[2] for p in rig.positions)
     if n < 2 or not feet or tall <= 0.0:
         return None
     at = origins_at(rig, motion, [i / STRIDE_HZ for i in range(n + 1)])
-    speeds = []
+    out = []
     for k in feet:
         low = min(p[k][2] for p in at)
         stance = [(at[i][k][1] - at[i + 1][k][1]) * STRIDE_HZ for i in range(n) if at[i][k][2] - low <= PLANT_BAND * tall]
-        if len(stance) >= 5:
-            speeds.append(statistics.median(stance))
-    return statistics.mean(speeds) if speeds else None
+        out.append((statistics.median(stance) if len(stance) >= 5 else None, low))
+    return tuple(out)
+
+
+def plants(characters_xbr: bytes, body: str, clip: str) -> tuple[float | None, str]:
+    """How fast ``body``'s ``clip`` moves its planted feet back where they
+    plant, for W7 to time a slot it can't calibrate (:func:`stride_cells`;
+    Step 4.90b, AZ-869, D1372, D1379): (the speed, model units a second at
+    rate 1, or ``None``; how, or why not).  Its feet (:func:`_feet`) plant
+    where one comes down (:data:`FLOAT_BAND`), more than half of those with
+    5 planted samples move back (their median, :func:`planted`'s samples)
+    and their mean, the speed, is at least :data:`PLANT_MIN` of its height
+    a second.  Where every one moves back the speed is :func:`planted`'s
+    to the bit; where a few move forward it is the mean of those that move
+    back (a toe tip rolling forward as the foot lifts: golem's run 2.14, the
+    sleeths' 0.605, guard_earth's walk 5.45, 4 of its 6).  No walk or run
+    of a body that floats passes."""
+    try:
+        rig, motion = Rig.read(characters_xbr, body), named_clip(characters_xbr, body, clip)
+    except ValueError:
+        return None, "no such clip"
+    feet = _feet(rig)
+    soles = _soles(rig, motion, feet)
+    if soles is None:
+        return None, "no foot bone"
+    tall = max(p[2] for p in rig.positions) - min(p[2] for p in rig.positions)
+    hover = min(min(low - rig.positions[k][2], low) for k, (_, low) in zip(feet, soles)) / tall
+    if hover > FLOAT_BAND:
+        return None, f"no foot comes down, the lowest {hover:.3f} of its height up"
+    speeds = [speed for speed, _ in soles if speed is not None]
+    back = [speed for speed in speeds if speed > 0.0]
+    if not speeds:
+        return None, "no foot stays down"
+    if 2 * len(back) <= len(speeds):
+        return None, f"its planted feet disagree, {len(back)} of {len(speeds)} move back"
+    speed = statistics.mean(back)
+    if speed < PLANT_MIN * tall:
+        return None, f"its planted feet barely move, {speed / tall:.3f} of its height a second"
+    return speed, ("by its planted feet" if len(back) == len(speeds)
+                   else f"by the {len(back)} of its {len(speeds)} planted feet that move back")
 
 
 def stride_cells(characters_xbr: bytes, body: Body, plays: dict[int, str], own: dict[str, float | None],
-                 his: dict[str, float | None], recipe=frozenset()) -> dict[str, float]:
+                 his: dict[str, float | None], recipe=frozenset(),
+                 said: dict[str, str] | None = None) -> dict[str, float]:
     """W7's ``walkAnimSpeed`` and ``runAnimSpeed`` for ``body`` (Step 2.133,
     D342, AZ-610): per slot (:data:`STRIDE_SLOTS`) the :func:`stride` of the
     clip it plays (``plays``: slot -> clip) times garret4's cell (``his``)
     over his own clip's stride, so its feet keep pace with the ground as
     his do (2.00 x his walk's, 1.48 x his run's; Balthazar's 2.5 was his
     own run's stride, so at 7 m/s his run played at 2.88 against garret4's
-    1.33); the species' own cell (``own``; none without one) where the
-    slot plays a stand-in (no ``walk``/``run`` of its own or baked), no
-    foot plants, or the stride per bind height isn't within
-    :data:`STRIDE_CADENCE` of garret4's (a floating body).  A slot of
-    ``recipe`` (a variant's ``slots``, Step 2.171) takes its clip's
-    :func:`planted` speed itself: no factor of garret4's, so its feet
-    don't slide (D440)."""
+    1.33), where the slot plays its own ``walk``/``run`` (or its baked
+    one) and that strides within :data:`STRIDE_CADENCE` of garret4's
+    cadence a bind height.  Any other slot, one playing a stand-in (no
+    clip of its kind: the town women's run slot plays their walk), or a
+    stride under or over the cadence (catalisk's run 0.37, the skrits' 2.9)
+    or none (no foot bone named), takes the played clip's own
+    :func:`plants` speed, so its planted feet keep pace with the ground
+    (Step 4.90b, AZ-869, D1372: a town woman's walk on legs 1.1 times as
+    long strides 0.494 and kept her cell 5.0, its feet sliding 0.89 of the
+    ground); where its feet don't plant (a floating body) the species' own
+    cell (``own``; none without one).  ``said`` hears each slot that
+    isn't on the calibration or a recipe's, by its cell's name: the
+    played clip and how it was timed, or why the species' cell stayed
+    (nothing for an object's: no foot bone and no cell).
+    A slot of ``recipe`` (a variant's ``slots``, Step 2.171) takes its
+    clip's :func:`planted` speed itself: no factor of garret4's, so its
+    feet don't slide (D440)."""
     out = {}
     for prop, slot in zip(_STRIDE, STRIDE_SLOTS):
         kind, clip = BASE_CLIPS[slot], plays.get(slot)
@@ -1346,8 +1441,19 @@ def stride_cells(characters_xbr: bytes, body: Body, plays: dict[int, str], own: 
             if STRIDE_CADENCE[0] <= share <= STRIDE_CADENCE[1]:
                 out[prop] = mine[0] * his[prop] / g4[0]
                 continue
-        if own[prop]:
-            out[prop] = own[prop]
+        if not clip:
+            if own[prop]:
+                out[prop] = own[prop]
+            continue
+        speed, how = plants(characters_xbr, body.name, clip)
+        if speed is not None:
+            out[prop] = speed
+        elif own[prop]:
+            out[prop], how = own[prop], f"{how}; the species' own"
+        elif how != "no foot bone":
+            how = f"{how}; the species has none"
+        if said is not None and (speed is not None or own[prop] or how != "no foot bone"):   # not an object's
+            said[prop] = f"{clip}: {how}"
     return out
 
 ROLL = "roll forward"
@@ -10142,6 +10248,7 @@ def apply_player_model(game, species: str, *, mode: str = DEFAULT_MODE, size: st
     sped: list[str] = []   # W14's basics chaining inside the stun at the speed slider (AZ-568)
     his_time = 0   # the columns W5 plays in garret4's time with his windows (garret4's exact), which AZ-568 reads
     stride: dict[str, float] = {}
+    strode: dict[str, str] = {}   # W7's slots off the calibration: how each was timed, or why its cell stayed
     timed = {i: length for i, (_, length) in fills.items() if length > 0}
     borrow_hooks = needed_hooks(timed, (timers or bool(borrowed)) and not d.ahead)
     _progress.note("the dress, 2 of 5")   # the attacks, the reach and the stride
@@ -10436,15 +10543,17 @@ def apply_player_model(game, species: str, *, mode: str = DEFAULT_MODE, size: st
                 finish = finish_line(reads(f, owner, clip)[0], reach_of(f))
             except ValueError as exc:
                 raise ValueError(f"--player-character {species!r}: {exc}") from None
-        # W7 (own body): its stride on garret4's calibration (Step 2.133, AZ-610), else the species'; a
-        # variant's own gait by its planted feet (Step 2.171); X11's fill first, as the slot plays it
+        # W7 (own body): its stride on garret4's calibration (Step 2.133, AZ-610), else the played clip's planted
+        # feet (Step 4.90b, AZ-869), else the species'; a variant's own gait by its planted feet (Step 2.171); X11's
+        # fill first, as the slot plays it
         if mode != "garret4" and not himself:
             data = doc.keyed_section("critters_critter_data")
             plays = {i: c for i, name in enumerate(BASE_CLIPS) for c in body.clips if c.casefold() == name} | {
                 i: c for i, (c, _) in fills.items()}
             stride = stride_cells(characters, body, plays, _doubles(data, species, _STRIDE),
                                   _doubles(data, PLAYER, _STRIDE),
-                                  frozenset(recipe_fills(worn.slot_clips())) if worn is not None else frozenset())
+                                  frozenset(recipe_fills(worn.slot_clips())) if worn is not None else frozenset(),
+                                  strode)
             for prop, value in stride.items():
                 set_keyed_double(data, PLAYER, prop, value)
         if worn is not None and worn.through_walls:   # W22 (Step 2.140, D385): its hits skip the wall test
@@ -11035,8 +11144,10 @@ def apply_player_model(game, species: str, *, mode: str = DEFAULT_MODE, size: st
         named += ", its own size (no height to measure)"
     if model_scale != 1.0:
         named += f", drawn x{model_scale:g} that size"
-    if stride:
-        named += f", its stride ({', '.join(f'{k} {v:g}' for k, v in stride.items())})"
+    if stride or strode:   # a slot off the calibration says what timed it, or why the species' cell stayed
+        named += ", its stride ({})".format(", ".join(
+            (f"{k} {stride[k]:g}" if k in stride else f"{k} garret4's") + (f" ({strode[k]})" if k in strode else "")
+            for k in _STRIDE if k in stride or k in strode))
     sized_eye = plan.x8 and sized is not None and math.isclose(plan.aim * sized, eye_height(characters))
     aim = ("garret4's eye height" + (f" x{model_scale:g}" if model_scale != 1.0 else "")
            if sized_eye else "garret4's share of the body's height")

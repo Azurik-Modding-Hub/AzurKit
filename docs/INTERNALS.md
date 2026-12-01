@@ -1327,6 +1327,32 @@ are the Characters section's.
   read as it is. The table lives in `mesh`, so the recipe's sha and W24's
   part key hold it and `from` keeps the parent's; it is refused beside
   `places` and on garret4's own body.
+- **The walk and run rates** (W7; Step 2.133, AZ-610; Step 4.90b, AZ-869,
+  D1372, D1379): the game plays the walk slots (8, 13) at the speed over
+  the drawn scale times garret4's `walkAnimSpeed`, the run slots (9, 14)
+  times his `runAnimSpeed` (`docs/RE_XBE.md`), so a clip whose planted
+  feet move back P model units a clip second keeps pace with the ground
+  at a cell of P (its slide is 1 - P / cell). `stride_cells` writes his
+  two cells for a worn body in own mode (garret4's exact and his own body
+  write none): a recipe's slot by its clip's planted speed (D440); a slot
+  playing the body's own walk or run (or its bake) that strides within
+  0.5-2.0 of garret4's cadence a bind height on his calibration (his
+  cells are 2.00 and 1.48 times his clips' stance foot speed, so its feet
+  slide as his do); any other played clip, a stand-in (the town women's
+  run slot plays their walk, the children's walk slot their run), a
+  stride outside the band (catalisk's run 0.37, the skrits' 2.9, a town
+  woman on legs 1.1 times as long 0.494) or none, by `plants`: its feet
+  are the bones named foot, toe, ankle or heel, else each leg chain's last
+  bone (spideyzar's leg tips, the noreht's hooves); one must come within
+  `FLOAT_BAND` (0.03 of the body's height) of its own bind height or the
+  model's floor, more than half of those that plant must move back (a toe
+  tip rolls forward as a foot lifts: golem 5 of 6, guard_earth 4 of 6),
+  and their mean, the speed, must be at least `PLANT_MIN`. Where they
+  don't (a floating body: the elementals, firedrake, the gargoyle; a rig
+  with no foot or leg) the species' own cell stays, or none is written.
+  The build's note names each such slot's clip and how it was timed, or
+  why its cell stayed. The cost: a body with no run clip runs on its walk
+  played fast (the town women about 6.7 steps a second at a full run).
 - **What a swap writes with** (Step 4.3a1): `core/xbr/append.py`
   (`append_resources`: new resources on pages after the last payload, their
   named rows, names and relocation rows; `rewrite_payloads`: a payload

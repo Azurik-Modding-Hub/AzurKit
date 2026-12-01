@@ -134,7 +134,8 @@ In the page's Characters tab, or from the command line (`azurkit build --charact
 - **Two ways to play:** the creature's own moves (the default), or Garret's exact moves in its skin.
 - **Any size:** the body's own or Garret's height, times any scale you like.
 - **Borrowed moves:** Garret's moves fill a body's gaps.
-- **Speed that fits:** walk and roll speed scale with the body, and the speed toggle flips to its own pace.
+- **Speed that fits:** walk and roll speed scale with the body, its feet keep pace with the ground as it walks and
+  runs, and the speed toggle flips to its own pace.
 - **Weapons:** Garret's Axion staff, the farmer's hoe, Balthazar's magic, the spin attack or bare hands. With the
   staff or the hoe, a body that walks can't steer a swing with the stick, as Garret can't; the spin attack moves
   with the stick.

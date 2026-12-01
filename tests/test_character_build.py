@@ -7,6 +7,7 @@ what Modkit's asserted on the same inputs; the simulator checks run on ``devkit.
 from __future__ import annotations
 
 import math
+import statistics
 import struct
 from collections import Counter, OrderedDict
 from dataclasses import replace
@@ -21,7 +22,7 @@ from azurkit.core.xbr.nodes import named_resources, parse_toc
 from azurkit.edits.manifest import image
 from azurkit.tools import characters as _characters
 from azurkit.tools import mods
-from azurkit.tools.characters import ports, retarget
+from azurkit.tools.characters import body_codec, clip_refit, mesh_edit, ports, retarget, skeleton
 from azurkit.tools.characters._player_borrow import BIND as BORROW_BIND, REUSE as BORROW_REUSE
 from azurkit.tools.characters._player_character import (
     ATTACK_BOX_HOOK, ATTACK_BOX_SHIM, CAMERA_RIG, CLIMB_HOOKS, CLIMB_OFFSETS_HOOK, CLIMB_SHIM, EASE_STATE,
@@ -31,10 +32,11 @@ from azurkit.tools.characters._player_character import (
     MODES, OVER_HOIST_HOOK, OVER_TOP_HOOK, OVER_TOP_SHIM, PLAYER_RADIUS, RATE_MARGIN, RIG_FLOOR, RIG_SITES, ROLL_HOOK,
     ROLL_HOOK_VA, SEARCH_HOOK, SEARCH_SHIM, SEARCH_SITES, SHIM_HOOKS, SIZED_ROLL, STAFF_WALLS, STAFF_X1,
     STANCE_HOOK, STANCE_SHIM, SUPPORT, SURFACE_FLOOR, SURFACE_SLOTS, SWIM_BOB, SWIM_MARGINS, TOUCH_HOOK, UNSEEN,
-    WINDUP_MAX, ActionPoint, AttackLogic, _refusal, _species, action_point, at_point, attack_move, attacks, bakes,
-    camera_plan, camera_shape, field_damage, field_switches, follow_hands, hang_loop, hang_scale, hang_top, hold_ahead,
-    loose_bones, move_window, movement_size, player_models, quiet_fills, rest_distance, scripted_switches, size_scale,
-    size_shape, staff_scales, standard_rate, substitutes, swim_margins, touch_query, windup,
+    WINDUP_MAX, ActionPoint, AttackLogic, _FEET, _STRIDE, _doubles, _refusal, _species, action_point, at_point,
+    attack_move, attacks, bakes, camera_plan, camera_shape, field_damage, field_switches, follow_hands, hang_loop,
+    hang_scale, hang_top, hold_ahead, loose_bones, move_window, movement_size, planted, plants, player_models,
+    quiet_fills, rest_distance, scripted_switches, size_scale, size_shape, staff_scales, standard_rate, stride,
+    stride_cells, substitutes, swim_margins, touch_query, windup,
 )
 from azurkit.tools.characters._player_damage_marker import (
     BOX, BOXES_SIZE, DAMAGE_MARKER, GARRET4_FORWARD, SHIM as DAMAGE_MARKER_SHIM, garret4_boxes,
@@ -632,15 +634,17 @@ def _param(built: bytes, hook, shim, symbol: str) -> float:
     ("keylord", "own", {"body": "keylord", "scale": 2.0},   # W7 on garret4's calibration (Step 2.133)
      {"walkAnimSpeed": pytest.approx(1.431, abs=0.005), "runAnimSpeed": pytest.approx(2.061, abs=0.005),
       "walkSpeed": pytest.approx(5.241, abs=0.005)}, {"roll forward"}, {"X7"}),
-    ("spideyzar", "own", {"body": "balthazar_spider", "scale": 1.5, "boundRadius": 2.25},
-     {"walkAnimSpeed": 1.3, "runAnimSpeed": 1.3, "walkSpeed": pytest.approx(6.301, abs=0.005)},
+    ("spideyzar", "own", {"body": "balthazar_spider", "scale": 1.5, "boundRadius": 2.25},   # W7 by its leg tips (AZ-869)
+     {"walkAnimSpeed": pytest.approx(0.994, abs=0.005), "runAnimSpeed": pytest.approx(0.994, abs=0.005),
+      "walkSpeed": pytest.approx(6.301, abs=0.005)},
      {"roll forward", "elemental2"}, {"X7"}),
     ("bot", "own", {"body": "bot"}, {"walkAnimSpeed": 1.0, "runAnimSpeed": 2.0,
                                       "walkSpeed": pytest.approx(3.665, abs=0.005)}, {"roll forward"}, {"X3", "X7"}),
     ("fire_shard", "own", {"body": "fire_shard"}, {"walkAnimSpeed": 1.0, "runAnimSpeed": 2.0,
                                                     "walkSpeed": pytest.approx(1.028, abs=0.005)}, ALL, {"X3", "X7"}),
     ("sleeth_x", "own", {"body": "water_lizardX", "scale": 2.5, "boundRadius": 3.75},
-     {"walkAnimSpeed": pytest.approx(1.0, abs=0.005), "runAnimSpeed": 2.0, "walkSpeed": pytest.approx(4.384, abs=0.005)},
+     {"walkAnimSpeed": pytest.approx(1.0, abs=0.005), "runAnimSpeed": pytest.approx(0.605, abs=0.005),
+      "walkSpeed": pytest.approx(4.384, abs=0.005)},
      {"roll forward"}, {"X7"}),
     ("gargoylestone", "own", {"body": "gargoylestone", "boundRadius": 1.8},
      {"walkAnimSpeed": 1.0, "runAnimSpeed": 2.0, "walkSpeed": pytest.approx(5.871, abs=0.005)}, set(), {"X3"}),
@@ -743,7 +747,7 @@ def test_each_gameplay_mode_writes_its_own_attributes(species, mode, engine, dat
 
 @pytest.mark.parametrize("species, walk, run", [
     ("balthazar", 0.924, 3.792), ("keylord", 1.431, 2.061), ("air_elemental", 4.0, 7.0),
-    ("town_female_1", 0.643, 5.0)])
+    ("town_female_1", 0.643, 0.506)])
 def test_a_worn_bodys_walk_and_run_clips_keep_pace_with_the_ground_as_garret4s_do(species, walk, run):
     """AZ-610 (Step 2.133, D342; the owner on Balthazar: "his running
     animation looks like he is running faster than he actually is"): the
@@ -756,11 +760,65 @@ def test_a_worn_bodys_walk_and_run_clips_keep_pace_with_the_ground_as_garret4s_d
     calibration: Balthazar 0.924 and 3.79 (his run at 7.2 m/s 1.90),
     keylord 1.431 and 2.061; a floating body's feet plant nowhere
     (air_elemental: its own 4.0 and 7.0), and a slot playing a stand-in
-    keeps the species' cell (town_female_1's run slot plays its walk: 5.0)."""
+    takes its planted feet's speed (town_female_1's run slot plays her walk:
+    0.506; AZ-869's test below)."""
     game = _swap(species, sounds="garret4")
     data = XbrDocument.from_bytes(bytes(game["config.xbr"])).keyed_section("critters_critter_data")
     cells = [data.find_cell("garret4", prop, None).double_value for prop in ("walkAnimSpeed", "runAnimSpeed")]
     assert cells == [pytest.approx(walk, abs=0.005), pytest.approx(run, abs=0.005)]
+
+
+def test_a_gait_w7_cant_calibrate_is_timed_by_its_own_planted_feet_and_a_floating_bodys_keeps_its_cell():
+    """AZ-869 (Step 4.90b, D1372, D1379): W7 calibrates a slot on
+    garret4's only where it plays the body's own walk or run striding
+    within 0.5-2.0 of his cadence a bind height, and every other slot kept
+    the species' cell: town_female_2 with legs 1.1 times as long (a
+    mesh.joints table, her clips re-fitted as W24 does) strides 0.494, so
+    her walk and run kept cell 5.0 and her planted feet slid 0.89 of the
+    ground. Such a slot now takes the played clip's planted speed where
+    its feet plant (``plants``): hers 0.537 in both; vanilla
+    town_female_2's walk stays on the calibration (0.643) and her run slot,
+    which plays her walk, takes it at 0.506, :func:`planted`'s to the bit;
+    golem's run slot (its walk) 2.142 by the 5 of its 6 feet that move back
+    (a toe tip rolls forward as it lifts); flicken's walk, 2.73 times
+    garret4's cadence, 0.704; spideyzar, whose rig names no foot, by its six
+    leg tips, 0.994; and air_elemental, whose feet never come down (the
+    lowest 0.061 of its height up), keeps its own 4.0 and 7.0. ``said``
+    names each such slot's clip and how it was timed, or why its cell
+    stayed (the build's note)."""
+    characters = _vanilla("gamedata/characters.xbr")
+    data = XbrDocument.from_bytes(_vanilla("gamedata/config.xbr")).keyed_section("critters_critter_data")
+    her = "townspeople/female_2"
+    asset = body_codec.read_asset(characters, her)
+    bones = [(b.name, w[0][3], w[1][3], w[2][3]) for b, w in zip(asset.bones, skeleton.rest_worlds(asset))]
+    ankle = statistics.mean(z for name, _, _, z in bones if "ankle" in name.lower())
+    hip = statistics.mean(z for name, _, _, z in bones if "leg" in name.lower() and name.endswith("_1"))
+    moved = {name: (x, y, ankle + 1.1 * (z - ankle) if "leg" in name.lower() else z + 0.1 * (hip - ankle))
+             for name, x, y, z in bones if z >= ankle and not any(w in name.lower() for w in _FEET)}
+    plan = mesh_edit.plan(characters, her, mesh_edit.MeshSpec(joints=tuple(sorted(moved.items()))))
+    longer = bytearray(characters)
+    mesh_edit.write(longer, plan, characters)
+    clip_refit.refit_own(longer, characters, her, plan.joints, plan.moves)
+    longer = bytes(longer)
+    mine, his = stride(longer, her, "walk"), stride(longer, "garret4", "walk")
+    assert 0.49 < (mine[0] / mine[1]) / (his[0] / his[1]) < 0.5
+    assert plants(characters, her, "walk") == (planted(characters, her, "walk"), "by its planted feet")
+    walk, run, by_feet = "walkAnimSpeed", "runAnimSpeed", "walk: by its planted feet"
+    for xbr, species, body, plays, cells, said in (
+            (longer, "town_female_2", her, ("walk", "walk"), (0.537, 0.537), {walk: by_feet, run: by_feet}),
+            (characters, "town_female_2", her, ("walk", "walk"), (0.643, 0.506), {run: by_feet}),
+            (characters, "golem", "golem", ("walk", "walk"), (2.027, 2.142),
+             {run: "walk: by the 5 of its 6 planted feet that move back"}),
+            (characters, "flicken", "flicken", ("walk", "run"), (0.704, 2.917), {walk: by_feet}),
+            (characters, "spideyzar", "balthazar_spider", ("walk", "walk"), (0.994, 0.994), {walk: by_feet, run: by_feet}),
+            (characters, "air_elemental", "air_elemental", ("walk", "run"), (4.0, 7.0),
+             {walk: "walk: no foot comes down, the lowest 0.061 of its height up; the species' own",
+              run: "run: no foot comes down, the lowest 0.088 of its height up; the species' own"})):
+        heard: dict[str, str] = {}
+        got = stride_cells(xbr, read_body(xbr, body), dict(zip((8, 9), plays)), _doubles(data, species, _STRIDE),
+                           _doubles(data, "garret4", _STRIDE), said=heard)
+        assert got == {walk: pytest.approx(cells[0], abs=0.0005), run: pytest.approx(cells[1], abs=0.0005)}, species
+        assert heard == said, species
 
 
 def test_a_model_whose_roll_clip_has_no_root_motion_rolls_garret4s_roll():

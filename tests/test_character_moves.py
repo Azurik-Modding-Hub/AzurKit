@@ -5009,9 +5009,11 @@ def test_player_models_lists_every_species_with_its_status_or_why_it_is_refused(
     of the model swap, so the same ISO; with Garret's sounds, the builds
     the sittings graded: the own sounds of Step 2.72 aren't on the
     checklist, and 8 of the pairs speak differently). Since Step 2.65 own
-    mode also writes the species' own stride (W7), which five such
-    species don't share with their partner (24hr, guard_fire2 and 3,
-    town_male_6B, lava_shard): their default builds now differ, and since
+    mode also writes the species' own stride (W7), which three such
+    species don't share with their partner (guard_fire2 and 3, lava_shard,
+    whose feet W7 can't time: no foot, or none moving back): their default
+    builds now differ (24hr's and town_male_6B's did too until Step 4.90b
+    timed their slots by their clips' planted feet, AZ-869), and since
     Step 2.132's X32 (D333) so did air_elemental_boss's and sleeth_x's,
     whose NPCs hit with another damage record than their partners'
     (since Step 2.180's one flash, D700, sleeth_x's is sleeth_momma's
@@ -5021,7 +5023,7 @@ def test_player_models_lists_every_species_with_its_status_or_why_it_is_refused(
     Step 2.75, the test of ``--mode`` above; a mode's shares, AZ-492, the
     test below, which builds those 20 pairs in own mode with Garret's
     sounds and pins each as the same build: here each is checked to be
-    one of its cases, and only the 6 that differ are built, Step X.55). The
+    one of its cases, and only the 4 that differ are built, Step X.55). The
     list's roles each species' own sounds take as the player's (Step 2.71)
     are ``model_sounds``', "-" for none."""
     config, bodies = _read("gamedata/config.xbr"), _read("gamedata/characters.xbr")
@@ -5043,7 +5045,7 @@ def test_player_models_lists_every_species_with_its_status_or_why_it_is_refused(
     for species, (partner, sha) in SAME_BUILD.items():
         assert graded[species][0] == sat[partner][0]
         assert partner in graded[species][1] and sha in graded[species][1]
-    differ = {"24hr", "guard_fire2", "guard_fire3", "town_male_6B", "lava_shard", "air_elemental_boss"}
+    differ = {"guard_fire2", "guard_fire3", "lava_shard", "air_elemental_boss"}
     assert {species for species, (partner, _) in SAME_BUILD.items() if species not in differ and (
         MODE_SHARES["own", "own"].get(species, ("",))[0] != partner or partner not in MODE_GRADES["own", "own"])} == set()
     assert {species for species in differ
@@ -5079,16 +5081,18 @@ def _changed(species: str, mode: str, size: str, sounds: str = "own") -> dict:
 @pytest.mark.parametrize("species, mode, size, partner", [
     *sorted((species, mode, size, partner) for (mode, size), shares in MODE_SHARES.items()
             for species, (partner, _, _) in shares.items() if partner in MODE_GRADES[mode, size]),
-    ("town_male_6B", "own", "own", "town_male_6")])
+    ("guard_fire2", "own", "own", "guard_fire1")])
 def test_a_species_carries_a_modes_grade_only_from_a_partner_that_builds_its_iso_there_and_says_if_only_sounds_differ(
         species, mode, size, partner, monkeypatch):
     """AZ-492 (Step 2.75b, its census B0's finding 1): a mode's grade
     (``MODE_GRADES``) carries to a species whose build in that mode and
     size is its partner's (``MODE_SHARES``, B0's census on 71f13956), no
     longer by ``SAME_BUILD``, the pre-own-mode sittings' pairs:
-    town_male_6B builds town_male_6's ISO in garret4's exact but not in
-    own body (its own stride, W7), so it doesn't carry town_male_6's
-    own-body grade (town_male_6 graded in both since sitting 2.75b S4).
+    guard_fire2 builds guard_fire1's ISO in garret4's exact but not in own
+    body (its own stride, W7: no foot of its rig to time its slots by), so
+    it doesn't carry guard_fire1's own-body grade (town_male_6B, the case
+    here until Step 4.90b, builds town_male_6's in both since W7 times its
+    run by its walk's planted feet, AZ-869).
     Each share whose partner a sitting graded there (a case each, since
     sitting 2.75b S3 graded most partners) builds the partner's files, with Garret's
     sounds and, unless only its own sounds differ, by default; a
