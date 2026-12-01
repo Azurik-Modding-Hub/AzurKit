@@ -142,11 +142,12 @@ polish, after the next session's research (group 6, D1304).
 ## 2. Releases and content
 
 1. ~~1.0.2~~: out on 2026-11-09 (tag `v1.0.2`, 15c16383).
-2. ~~The content push~~: the hub's `main` is booblord v13 (db880f7, which
-   needs 1.4.0) since 1.4.0's publish (2.9), after v12 (baef191) from
-   1.3.1's and v11 (a3bf5e7) from 1.2.0's (D1266). CI's `CONTENT_COMMIT`
-   pins v14 since 4.86c (its Check parts re-recorded for 1.5.1, 2.11); the
-   hub's `main` moves to v14's needs commit at 1.5.1's publish.
+2. ~~The content push~~: the hub's `main` is booblord v14 (b5ba4c9, which
+   needs 1.5.1) since 1.5.1's publish (2.11), after v13 (db880f7) from
+   1.4.0's, v12 (baef191) from 1.3.1's and v11 (a3bf5e7) from 1.2.0's
+   (D1266). CI's `CONTENT_COMMIT` pins v15 (c4922ee) since 4.87c (her
+   Axion fix and the Check parts re-recorded for 1.5.2, 2.12); the hub's
+   `main` moves to v15's needs commit (9a44e50) at 1.5.2's publish.
 3. ~~1.1~~: out on 2026-11-13 (tag `v1.1.0`, d226ddad), with 4.38a and
    4.38b.
 4. ~~1.0.3~~: out on 2026-11-11 (tag `v1.0.3`, 7a4bab60), with 4.37r and
@@ -182,17 +183,30 @@ polish, after the next session's research (group 6, D1304).
     20:22Z), round 2's logic checked in xemu (4.79d: seeds change; toD1's
     door from the sewer, d1's floor 10 asks the death keylock, the refused
     moves out), without AZ-373 (D1346), with 4.82b's Shape drag fix.
-11. **1.5.1** (D1356): 4.83j's fill fix (9.56: an item held more than once
-    stays out of a container whose hold its touch exceeds; level > 0 seeds
-    at fill 4, D1355, so 1.5.0's Easy, Hard and Expert links are refused by
-    name) with round 3's engine half (4.83a-c) and 4.86c's parts re-record
-    (its native libraries moved `parts.VERSION`, 10.18: content v14, which
-    needs 1.5.1). Cut by Step 4.86a; the orchestrator tags it once `main`'s
-    CI is green, and moves the content hub's `main` to v14's needs commit
-    at its publish.
-12. **1.5.2** (D1356): round 3's derive batch (`DERIVE_VERSION` 9), the
-    four-level witness gate and round 3's sitting (6.12, 6.15), its notes
-    saying seeds changed.
+11. ~~1.5.1~~: out on 2026-11-27 (tag `v1.5.1`, ec3ad771; published
+    16:20Z; D1356), cut by Step 4.86a: 4.83j's fill fix (9.56: an item
+    held more than once stays out of a container whose hold its touch
+    exceeds; level > 0 seeds at fill 4, D1355, so 1.5.0's Easy, Hard and
+    Expert links are refused by name) with round 3's engine half (4.83a-c)
+    and 4.86c's parts re-record (its native libraries moved
+    `parts.VERSION`, 10.18). Content `main` moved to b5ba4c9 (v14, needing
+    1.5.1) at its publish.
+12. **1.5.2** (D1365, amending D1362, which had the Windows fix ship
+    alone): 4.87a's Windows start fix (AZ-860, D1361: the app clears the
+    download mark from its own files, and says what to do where Windows
+    still refuses .NET) with booblord's Axion (4.87b, D1359-D1363,
+    D1369-D1371: her Axion attacks jab forward and root her as Garret's
+    do, her spin weapon still moves, all four booblords), 4.88a's joint
+    moves (D1364, D1366), 4.88b's model-tool gaps (D1368) and 4.87c's
+    parts re-record (content v15, which needs 1.5.2). Cut by Step 4.87d;
+    the orchestrator tags it once `main`'s CI is green, and moves the
+    content hub's `main` to v15's needs commit (9a44e50) at its publish.
+13. **Round 3's release** (D1356; D1362 and D1365 move it past 1.5.2):
+    round 3's derive batch (`DERIVE_VERSION` 9), the four-level witness
+    gate and round 3's sitting (6.12, 6.15), its notes saying seeds
+    changed. The 2026-11-30/12-01 session leaves round 3 alone (D1367) and
+    after 1.5.2 does D1373's small fixes and the walk-rate lane first
+    (D1372, D1374, D1375, D1377-D1379), the player-facing ones in 1.5.3.
 
 ## 3. Stack 3 and 4.31's outcome
 
@@ -533,7 +547,8 @@ first lane that re-records the art. Beside it: D1075's read at its start
       855 and 857; AZ-856 was taken in error and names nothing), the rig
       decodes and the trip's zone rule (AZ-858, 859), the slope patch
       nodes, the slide launch and ice starts, and 9.56's fill rule.
-    - **4.83d, the derive batch** (`DERIVE_VERSION` 9, for 1.5.2): D0
+    - **4.83d, the derive batch** (`DERIVE_VERSION` 9, for round 3's
+      release, 2.13): D0
       dropped AZ-373 (its cut holds the one move past a gate the game goes
       round by easy moves; vanilla lost); D1's eight members are on
       `p2/4.83d-derive-batch`, reviewed. D2 stopped at the vanilla bar (758
