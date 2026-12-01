@@ -668,6 +668,7 @@ from azurkit.tools.characters._player_slots import (
     IDLE_SHIM,
     IDLE_TIMER_LOAD,
     JUMPS,
+    RUNS,
     SHIM as SLOTS_SHIM,
     TOUCHDOWN_TICKS,
     base_seam,
@@ -1410,10 +1411,13 @@ def stride_cells(characters_xbr: bytes, body: Body, plays: dict[int, str], own: 
     1.33), where the slot plays its own ``walk``/``run`` (or its baked
     one) and that strides within :data:`STRIDE_CADENCE` of garret4's
     cadence a bind height.  Any other slot, one playing a stand-in (no
-    clip of its kind: the town women's run slot plays their walk), or a
+    clip of its kind: the sleeths' run slot plays their walk), or a
     stride under or over the cadence (catalisk's run 0.37, the skrits' 2.9)
-    or none (no foot bone named), takes the played clip's own
-    :func:`plants` speed, so its planted feet keep pace with the ground
+    or none (no foot bone named), and the run slot's baked run (X11's
+    :data:`~azurkit.tools.characters._player_slots.RUNS`, a body with no
+    run of its own; Step 4.90f, D1377: town_female_2's 3.890, where his
+    calibration gave 5.366, his own feet's slide) takes the played clip's
+    own :func:`plants` speed, so its planted feet keep pace with the ground
     (Step 4.90b, AZ-869, D1372: a town woman's walk on legs 1.1 times as
     long strides 0.494 and kept her cell 5.0, its feet sliding 0.89 of the
     ground); where its feet don't plant (a floating body) the species' own
@@ -1433,7 +1437,8 @@ def stride_cells(characters_xbr: bytes, body: Body, plays: dict[int, str], own: 
                 out[prop] = speed
                 continue
         clip = clip[len(RATE_DIR):] if clip and clip.casefold().startswith(RATE_DIR) else clip   # W28's copy: its clip
-        mine = stride(characters_xbr, body.name, clip) if clip and clip.casefold() in (
+        lent = slot in RUNS and clip is not None and clip.casefold() == BAKED_DIR + kind   # X11's, Step 4.90f
+        mine = stride(characters_xbr, body.name, clip) if clip and not lent and clip.casefold() in (
             kind, f"{BAKED_DIR}{kind}") else None
         g4 = stride(characters_xbr, PLAYER, kind)
         if mine and g4 and his[prop] and mine[0] > 0.0 and g4[0] > 0.0:

@@ -1746,7 +1746,7 @@ def test_a_variants_arms_hang_wider_in_every_clip_but_its_own(usa_iso, booblord)
                 t = clip.length * j / 8
                 assert qangle(rotation(clip, k, t), qmul(r, rotation(other, k, t))) < 1e-3, (key, j)
         turned += 1
-    assert turned == 54   # v3's 54: the kit's one shove, no run slots' copy of her walk
+    assert turned == 55   # v3's 55: the kit's shove, garret4's baked run (Step 4.90f), no run slots' copy
     for clip in ("idle", "walk"):
         hands = [next(k for k, b in enumerate(rig.bones) if b.name == f"{side}_hand") for side in ("left", "right")]
         for j in range(4):
@@ -2571,8 +2571,9 @@ def test_a_variants_jiggle_bones_swing_on_real_time_springs_or_baked_keys(usa_is
     real-time springs it
     plays its keys, which X41 swings about; baked, the bone it keys keeps
     its keys unbaked and the bones it leaves are baked as in any clip.
-    (Her ``slots`` are left out here, Step 2.171: her walk plays in the
-    walk and run slots as before, which AZ-648's copy is about.)"""
+    (Her ``slots`` name her walk in both gaits here, Step 2.171: AZ-648's
+    copy is about a clip both play; left to the body, her run slot would
+    play garret4's baked run, Step 4.90f.)"""
     with _building(usa_iso):
         _springs(usa_iso, monkeypatch, tmp_path)
 
@@ -2599,7 +2600,7 @@ def _springs(usa_iso, monkeypatch, tmp_path) -> None:
     (tmp_path / "booblord" / "press.glb").write_bytes(
         _clip_only(bytes(dressed), body, [("press", Clip(idle.length, (*idle.bones, lift), ()))]))
     monkeypatch.setattr(_player_variants, "CLIPS", tmp_path)
-    springy = dataclasses.replace(booblord, slots={}, clips={**booblord.clips, "press": {   # her walk in both gaits
+    springy = dataclasses.replace(booblord, slots={"walk": "walk", "run": "walk"}, clips={**booblord.clips, "press": {
         "generator": "gltf", "file": "press.glb", "sha256": mesh_edit.file_sha256(tmp_path / "booblord" / "press.glb"),
         "animation": "press"}})
     variant = dataclasses.replace(springy, jiggle=_player_variants._jiggle(

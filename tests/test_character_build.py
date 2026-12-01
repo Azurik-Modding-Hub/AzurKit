@@ -747,7 +747,7 @@ def test_each_gameplay_mode_writes_its_own_attributes(species, mode, engine, dat
 
 @pytest.mark.parametrize("species, walk, run", [
     ("balthazar", 0.924, 3.792), ("keylord", 1.431, 2.061), ("air_elemental", 4.0, 7.0),
-    ("town_female_1", 0.643, 0.506)])
+    ("town_female_1", 0.643, 3.890)])
 def test_a_worn_bodys_walk_and_run_clips_keep_pace_with_the_ground_as_garret4s_do(species, walk, run):
     """AZ-610 (Step 2.133, D342; the owner on Balthazar: "his running
     animation looks like he is running faster than he actually is"): the
@@ -760,8 +760,9 @@ def test_a_worn_bodys_walk_and_run_clips_keep_pace_with_the_ground_as_garret4s_d
     calibration: Balthazar 0.924 and 3.79 (his run at 7.2 m/s 1.90),
     keylord 1.431 and 2.061; a floating body's feet plant nowhere
     (air_elemental: its own 4.0 and 7.0), and a slot playing a stand-in
-    takes its planted feet's speed (town_female_1's run slot plays her walk:
-    0.506; AZ-869's test below)."""
+    takes its planted feet's speed (AZ-869's tests below): town_female_1, who
+    has no run, runs on garret4's run baked onto her rig, 3.890 (Step
+    4.90f; her walk played there, 0.506, Step 4.90b)."""
     game = _swap(species, sounds="garret4")
     data = XbrDocument.from_bytes(bytes(game["config.xbr"])).keyed_section("critters_critter_data")
     cells = [data.find_cell("garret4", prop, None).double_value for prop in ("walkAnimSpeed", "runAnimSpeed")]
@@ -778,12 +779,13 @@ def test_a_gait_w7_cant_calibrate_is_timed_by_its_own_planted_feet_and_a_floatin
     ground. Such a slot now takes the played clip's planted speed where
     its feet plant (``plants``): hers 0.537 in both; vanilla
     town_female_2's walk stays on the calibration (0.643) and her run slot,
-    which plays her walk, takes it at 0.506, :func:`planted`'s to the bit;
-    golem's run slot (its walk) 2.142 by the 5 of its 6 feet that move back
-    (a toe tip rolls forward as it lifts); flicken's walk, 2.73 times
-    garret4's cadence, 0.704; spideyzar, whose rig names no foot, by its six
-    leg tips, 0.994; and air_elemental, whose feet never come down (the
-    lowest 0.061 of its height up), keeps its own 4.0 and 7.0. ``said``
+    which plays her walk under anims own (Step 4.90f), takes it at 0.506,
+    :func:`planted`'s to the bit; golem's run slot (its walk there) 2.142
+    by the 5 of its 6 feet that move back (a toe tip rolls forward as it
+    lifts); flicken's walk, 2.73 times garret4's cadence, 0.704;
+    spideyzar, whose rig names no foot, by its six leg tips, 0.994; and
+    air_elemental, whose feet never come down (the lowest 0.061 of its
+    height up), keeps its own 4.0 and 7.0. ``said``
     names each such slot's clip and how it was timed, or why its cell
     stayed (the build's note)."""
     characters = _vanilla("gamedata/characters.xbr")
@@ -819,6 +821,55 @@ def test_a_gait_w7_cant_calibrate_is_timed_by_its_own_planted_feet_and_a_floatin
                            _doubles(data, "garret4", _STRIDE), said=heard)
         assert got == {walk: pytest.approx(cells[0], abs=0.0005), run: pytest.approx(cells[1], abs=0.0005)}, species
         assert heard == said, species
+
+
+def test_a_body_with_no_run_of_its_own_runs_on_garrets_baked_run_timed_by_its_planted_feet():
+    """AZ-869 (Step 4.90f, D1377 "Give them Garret's run"): X11 filled the
+    run slot of a body with no run clip of its own with its run chain's
+    first clip, its walk, which W7 times by its planted feet (Step 4.90b):
+    the town women's 1.8 s walk stepped 6.7 times a second at a full run,
+    the town men's about 4. On a body the bake serves, under garret4's
+    rule, the run slot now plays garret4's run baked onto its rig
+    (``g4/run``), timed by that clip's planted feet: town_female_1 3.890
+    (the build's own cell, the clip in its characters.xbr, X11's table
+    naming it and the note saying how), golem 4.865; town_male_farmer_1,
+    who played it already on garret4's calibration (5.313: his own feet's
+    slide), 3.871. Under anims own (no bake) and on a rig the bake can't
+    map (the sleeths') the walk still plays, by its planted feet; a body
+    with a run of its own (keylord) keeps it on the calibration."""
+    characters, index = _vanilla("gamedata/characters.xbr"), _vanilla("gamedata/index/index.xbr")
+    data = XbrDocument.from_bytes(_vanilla("gamedata/config.xbr")).keyed_section("critters_critter_data")
+    garret4, run = read_body(characters, "garret4"), "runAnimSpeed"
+    for species, name, anims, plays, cell, said in (
+            ("town_female_2", "townspeople/female_2", "garret4", "g4/run", 3.890, "g4/run: by its planted feet"),
+            ("town_male_farmer_1", "townspeople/male_farmer_1", "garret4", "g4/run", 3.871,
+             "g4/run: by its planted feet"),
+            ("golem", "golem", "garret4", "g4/run", 4.865, "g4/run: by its planted feet"),
+            ("town_female_2", "townspeople/female_2", "own", "walk", 0.506, "walk: by its planted feet"),
+            ("sleeth", "water_lizard", "garret4", "walk", 0.605, "walk: by the 5 of its 6 planted feet that move back"),
+            ("keylord", "keylord", "garret4", "run", 2.061, None)):
+        body = read_body(characters, name)
+        fills = slot_fills(body, garret4, anims, baked=bakes(body, anims))
+        assert fills.get(9, ("run", 0.0)) == (plays, 0.0), (species, anims)
+        xbr = characters if not plays.startswith("g4/") else retarget.bake_kept(
+            characters, index, name, {"run"}, lift=retarget.LIFTS.get(name, 0.0))[0]
+        heard: dict[str, str] = {}
+        got = stride_cells(xbr, read_body(xbr, name), {9: plays}, _doubles(data, species, _STRIDE),
+                           _doubles(data, "garret4", _STRIDE), said=heard)
+        assert (got[run], heard.get(run)) == (pytest.approx(cell, abs=0.0005), said), (species, anims)
+    notes: list[str] = []
+    game = _swap("town_female_1", lines=notes, sounds="garret4")
+    built, xbe = bytes(game["characters.xbr"]), bytes(game["default.xbe"])
+    speed, how = plants(built, "townspeople/female_1", "g4/run")
+    cells = XbrDocument.from_bytes(bytes(game["config.xbr"])).keyed_section("critters_critter_data")
+    table = resolve_va_to_file(xbe, trampoline_symbol_va(xbe, SLOTS_HOOK, SLOTS_TABLE,
+                                                         shim_source=SLOTS_SHIM.source_path()))
+    at = table + 6 * 0x52 + struct.unpack_from("<82H", xbe, table)[9] - 1
+    assert (xbe[at:xbe.index(b"\0", at)], how) == (b"g4/run", "by its planted feet")
+    assert _clip(built, "characters/townspeople/female_1/g4/run")[1] > 0
+    assert cells.find_cell("garret4", run, None).double_value == pytest.approx(speed, abs=1e-5)
+    assert speed == pytest.approx(3.890, abs=0.0005)
+    assert any(f"{run} {speed:g} (g4/run: by its planted feet)" in note for note in notes)
 
 
 def test_a_model_whose_roll_clip_has_no_root_motion_rolls_garret4s_roll():

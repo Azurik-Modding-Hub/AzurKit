@@ -1339,10 +1339,11 @@ are the Characters section's.
   body's own walk or run (or its bake) that strides within
   0.5-2.0 of garret4's cadence a bind height on his calibration (his
   cells are 2.00 and 1.48 times his clips' stance foot speed, so its feet
-  slide as his do); any other played clip, a stand-in (the town women's
-  run slot plays their walk, the children's walk slot their run), a
-  stride outside the band (catalisk's run 0.37, the skrits' 2.9, a town
-  woman on legs 1.1 times as long 0.494) or none, by `plants`: its feet
+  slide as his do); any other played clip, a stand-in (the sleeths' run
+  slot plays their walk, the children's walk slot their run), the run
+  slot's baked run (below), a stride outside the band (catalisk's run
+  0.37, the skrits' 2.9, a town woman on legs 1.1 times as long 0.494)
+  or none, by `plants`: its feet
   are the bones named foot, toe, ankle or heel, else each leg chain's last
   bone (spideyzar's leg tips, the noreht's hooves); one must come within
   `FLOAT_BAND` (0.03 of the body's height) of its own bind height or the
@@ -1353,8 +1354,15 @@ are the Characters section's.
   gargoyle; a rig with no foot or leg) the species' own cell stays, or
   none is written.
   The build's note names each such slot's clip and how it was timed, or
-  why its cell stayed. The cost: a body with no run clip runs on its walk
-  played fast (the town women about 6.7 steps a second at a full run).
+  why its cell stayed. A body the bake serves (`retarget.MAPS`) with no
+  run of its own runs on garret4's run baked onto its rig, under
+  garret4's rule (X11's `RUNS`; Step 4.90f, D1377: its walk played there
+  stepped up to 6.7 times a second), timed by its planted feet, not his
+  calibration, which would keep his own feet's slide: the town women
+  3.890, the town men and farmers 3.871, the children farmers 2.612,
+  golem and kingkong 4.865. A rig the bake can't map keeps its walk
+  there (the sleeths, guard_earth, spideyzar, the noreht), as does
+  anims own, timed by its planted feet; a recipe's `run` wins over both.
 - **What a swap writes with** (Step 4.3a1): `core/xbr/append.py`
   (`append_resources`: new resources on pages after the last payload, their
   named rows, names and relocation rows; `rewrite_payloads`: a payload
