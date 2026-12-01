@@ -9964,8 +9964,8 @@ def _reshaped_line(plan, variant, rows: dict, species: str, restored: bool = Fal
         return (f"{grown}{len(plan.positions)} of {whose} {plan.vertices} vertices moved by {' and '.join(by)}, "
                 f"up to {plan.largest:.3f} model units")
 
-    if got is None:
-        did = ops(f"{plan.body}'s")
+    if got is None:   # no op and no glTF (a recipe's joints or drop alone) moves none of its vertices
+        did = ops(f"{plan.body}'s") if by else f"none of {plan.body}'s {plan.vertices} vertices moved"
     else:   # the plan's moves are the ops' on the body the import leaves (Step 2.154), so the import's come first
         file = variant.mesh.gltf[0]
         did = (f"{got.moved} of {plan.body}'s vertices moved by {file}'s topology import ({got.changed} changed, "

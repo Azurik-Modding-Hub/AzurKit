@@ -1794,6 +1794,20 @@ def test_a_gltf_imported_with_any_topology_writes_its_new_vertices_triangles_gro
         with pytest.raises(ValueError, match=refusal):
             gltf_import.read(characters, BODY, _glb(bad, tmp_path / "bad.glb"))
 
+def _painted(gltf: Path) -> tuple[dict, np.ndarray]:
+    """``gltf`` with nothing moved, its chest band repainted 0.6 on a new joint ``breast_l`` under spine_2 and 0.4
+    on each vertex's heaviest bone; and the band."""
+    shape = _shaped(gltf, 0.0)
+    names = [n["name"] for n in shape["doc"]["nodes"]]
+    joint = _new_joint(shape, "breast_l", names.index("spine_2"), (0.08, 0.10, 1.35))
+    skin = shape["prims"][1]
+    band = _band(skin["POSITION"].astype(float) @ UP)
+    heaviest = skin["JOINTS_0"][band, 0]
+    skin["JOINTS_0"][band] = np.stack([np.full(band.sum(), joint), heaviest, np.zeros(band.sum()),
+                                       np.zeros(band.sum())], 1)
+    skin["WEIGHTS_0"][band] = (0.6, 0.4, 0.0, 0.0)
+    return shape, band
+
 def test_skin_weights_painted_in_a_gltf_import_onto_any_bones_and_regroup(exported, tmp_path):
     """Step 2.154 (D443): ``gltf_import``'s ``weights`` mode takes a
     Blender-painted skin onto the same topology: the chest band's
@@ -1806,15 +1820,8 @@ def test_skin_weights_painted_in_a_gltf_import_onto_any_bones_and_regroup(export
 
     characters, gltf = exported
     vanilla = body_codec.read_asset(characters, BODY)
-    shape = _shaped(gltf, 0.0)
-    names = [n["name"] for n in shape["doc"]["nodes"]]
-    joint = _new_joint(shape, "breast_l", names.index("spine_2"), (0.08, 0.10, 1.35))
+    shape, band = _painted(gltf)
     skin = shape["prims"][1]
-    band = _band(skin["POSITION"].astype(float) @ UP)
-    heaviest = skin["JOINTS_0"][band, 0]
-    skin["JOINTS_0"][band] = np.stack([np.full(band.sum(), joint), heaviest, np.zeros(band.sum()),
-                                       np.zeros(band.sum())], 1)
-    skin["WEIGHTS_0"][band] = (0.6, 0.4, 0.0, 0.0)
     got = gltf_import.read(characters, BODY, _glb(shape, tmp_path / "paint.glb"), "weights")
     assert (got.new_bones, got.changed, got.added) == (("breast_l",), int(band.sum()), 0)
     back = body_codec.read_asset(body_codec.write_asset(characters, got.asset), BODY)
@@ -1836,28 +1843,37 @@ def test_skin_weights_painted_in_a_gltf_import_onto_any_bones_and_regroup(export
     with pytest.raises(ValueError, match="weights import onto the same topology"):
         gltf_import.read(characters, BODY, _glb(shape, tmp_path / "new.glb"), "weights")
 
-def test_a_gltf_imports_build_note_counts_the_vertices_the_import_moved_and_names_it(exported, tmp_path):
-    """AZ-866 (Step 4.90d): W24's build note for a variant whose
-    ``mesh.gltf`` is imported counts what the import did and names it: the
-    chest band's 172 vertices moved by a topology import (the note read "0
-    of female_2's 3427 vertices moved by , up to 0.000": it counted the
-    plan's moves, which are the ops' on the body the import leaves, and
-    named only the ops and a positions edit), and the same file's weights
-    import, which moves none, re-weighting none."""
+def test_the_mesh_build_note_counts_and_names_what_moved_the_bodys_vertices(exported, tmp_path):
+    """AZ-866 (Step 4.90d): W24's build note counts what moved the body's
+    vertices and names it.  A ``mesh.gltf`` import: the chest band's 172
+    vertices moved by a topology import, and a painted file's 124 vertices
+    re-weighted by a weights import, or changed but none moved by a
+    topology import (the note read "0 of female_2's 3427 vertices moved by
+    , up to 0.000": it counted the plan's moves, which are the ops' on the
+    body the import leaves, and named only the ops and a positions edit).
+    A recipe's joints alone, with no op or glTF, move none of them (it read
+    "moved by ," too)."""
+    from azurkit.tools.characters import skeleton
     from azurkit.tools.characters._player_character import _reshaped_line
 
     characters, gltf = exported
-    path = _glb(_shaped(gltf), tmp_path / "edit.glb")
-    lines = []
-    for mode in ("topology", "weights"):
-        spec = mesh_edit.MeshSpec(gltf=(path.name, hashlib.sha256(path.read_bytes()).hexdigest()), gltf_import=mode)
-        plan = mesh_edit.plan(characters, BODY, spec, tmp_path)
-        lines.append(_reshaped_line(plan, SimpleNamespace(mesh=spec), {}, "town_female_2"))
+    edit, painted = _glb(_shaped(gltf), tmp_path / "edit.glb"), _glb(_painted(gltf)[0], tmp_path / "paint.glb")
+    asset = bc.read_asset(characters, BODY)
+    root = skeleton.rest_worlds(asset)[[b.name for b in asset.bones].index("root_joint")]
+    specs = [mesh_edit.MeshSpec(gltf=(path.name, hashlib.sha256(path.read_bytes()).hexdigest()), gltf_import=mode)
+             for path, mode in ((edit, "topology"), (painted, "weights"), (painted, "topology"))]
+    specs.append(mesh_edit.MeshSpec(joints=(("root_joint", (root[0][3], root[1][3], root[2][3] + 0.01)),)))
+    lines = [_reshaped_line(mesh_edit.plan(characters, BODY, spec, tmp_path), SimpleNamespace(mesh=spec), {},
+                            "town_female_2") for spec in specs]
+    tail = "normals recomputed on 0, 0 triangles turned over (W24)"
     assert lines == [
         f"its mesh: 172 of {BODY}'s vertices moved by edit.glb's topology import (172 changed, 0 removed, 0 added), "
-        "normals recomputed on 0, 0 triangles turned over (W24)",
-        f"its mesh: 0 of {BODY}'s vertices re-weighted by edit.glb's weights import, none moved, normals recomputed "
-        "on 0, 0 triangles turned over (W24)"]
+        f"{tail}",
+        f"its mesh: 124 of {BODY}'s vertices re-weighted by paint.glb's weights import, none moved, {tail}",
+        f"its mesh: 0 of {BODY}'s vertices moved by paint.glb's topology import (124 changed, 0 removed, 0 added), "
+        f"{tail}",
+        f"its mesh: none of {BODY}'s 3427 vertices moved, {tail}; 1 of its joints moved (mesh.joints), 0 of its own "
+        "clips re-fitted on them"]
 
 def test_a_harmonic_island_over_two_groups_lays_them_as_one_surface():
     """Step 2.154 round 9 (D552, her right brow, whose triangles lie in two of her skin's groups): a harmonic
