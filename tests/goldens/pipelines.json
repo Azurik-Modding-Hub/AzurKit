@@ -119,20 +119,20 @@
   "gamedata/index/index.xbr": "ad1dee4d977fd0965523db71db261126122296fe565ff90086b0bbd575b5d49f"
  },
  "randomize-full:player-character=catalisk,weapon=booblord_spin": {
-  "ISO": "98eb209ff611650f9120af024024223410f38235ec099be9207e7fc48e29a3a5",
+  "ISO": "eae2c9dabbd85d73f00e9b2a6e1c2b6b77c17576e31ff2e5245d7b5d58a85ff1",
   "default.xbe": "7d6166981850f3af05a627f125faeec64d3b43ddedb8490ca7e9379a26798607",
-  "filelist.txt": "fcda583e9c5e359fd7f0e0d1bb4e1ff9a834de74f924df5c4de5661c8217b40c",
+  "filelist.txt": "d75217e6ba42a31de878ea24af9af752902338cefe4ce3c3de8e3ab28d45af89",
   "gamedata/characters.xbr": "18542bc2f8d187c9dda96989f2a15b7438e7eb1a4f9f257ef87031e0f1ed465a",
-  "gamedata/config.xbr": "8a42dd00f9e99418997a829d16cfdc4e4f983e5845f8e99372ef1fb1bf502c91",
+  "gamedata/config.xbr": "774f73281ad9f082dd3349e15244e9380e5d380a91e8724139730488636ced8e",
   "gamedata/fx.xbr": "a42305439b95843091efbb5702250e3dd58427a2e25c002f358ee228c7590849",
   "gamedata/index/index.xbr": "fda3d27539368688db752b0abb22c2cbc9e72049aedf2dd92dcd96e35de37f0a"
  },
  "randomize-full:player-character=catalisk,weapon=farmers_hoe": {
-  "ISO": "e919038bfb8b3985b6786dbecb722c75fbe3e6eec62a8d27515a88f41472dc1b",
+  "ISO": "f40d693d96c48a47986fd24659a710e9d725b8319c1ef691f924bc4a04d63e65",
   "default.xbe": "326781b04149b6bdf26f6c44d67aced72236790ecba0248262f6ef825a4394d2",
-  "filelist.txt": "95a2b4d74b5cc09c20cd35c4a10fc107b8dd45fe634f5d9317b1e7e76d59288b",
+  "filelist.txt": "2d9b6b356fef1c54201bf36560df675ee5dbeaf2332cf2c2e2c836f3d9bde415",
   "gamedata/characters.xbr": "1c0c1613bb16a6defc87c1af996d9e47aaefa21909a5d0c48d8d6e85f185159c",
-  "gamedata/config.xbr": "450963f26425d0a6dbe04ab20ef927c0b11be51a50a4674012c4b203a1498834",
+  "gamedata/config.xbr": "81d23f06fee809043fc0067227d777b49104c97c723d39b8d6c493018ecdbb3b",
   "gamedata/fx.xbr": "efaf458d3260214c7eab5eeec5d56d7dfd3569c59c40a9477f5c89e5ffe64aa6",
   "gamedata/index/index.xbr": "a34ea0d8b99600aa342eee959569d631a9e9b92b42bbf88123c1807a21cad4da"
  },
@@ -146,10 +146,10 @@
   "gamedata/index/index.xbr": "c503b0a795447ff54eec1734fef940da5c03b5c9e747dc46058a1b525ebfbd5e"
  },
  "randomize-full:player-character=flicken": {
-  "ISO": "63979a2c9f96ec183100ee5192f7fc12c5a58e6be75764d64a78143662b35dbf",
+  "ISO": "f5dcce35a994f1e4dabb263bb52d408176185414361358cf3e2093b6698d8097",
   "default.xbe": "3c1ca02f6af054a15d9d39e4e66cda067c58e029f3d67882d2ed716ac314d980",
-  "filelist.txt": "c2d322c9ca2a74a4e63d32f7cdc34e30ff19b3831b3b005d0f03f577ea2626c9",
-  "gamedata/config.xbr": "738cf23e933570058e639804ca83601f3fbecb94c7f3ef52a73870c0657c9796",
+  "filelist.txt": "ce341fff81afe1b29641bba697b381e7f683e501c43005e7b1d0b244829da61c",
+  "gamedata/config.xbr": "fd3b05512a94ac461da136a7ec3643b97e795c204d20b9bd8c65be96cd15345d",
   "gamedata/fx.xbr": "1530da2b89cd6138c255d52dd851b5b2c2f89d5d914001d05d3fd39d3aa0d888"
  },
  "randomize-full:player-character=gargoylestone": {
@@ -225,74 +225,74 @@
   "gamedata/index/index.xbr": "6f9f3355b54db5e3e04af6b85f5b81259845d6d160629d2e17534b50bf8013d8"
  },
  "randomize-full:player-character=kingkong,size=garret4": {
-  "ISO": "dabfa401347e9fcec3febcc404e04d8c1159b43e412a00091956c906b7968e3c",
+  "ISO": "32e64dced95b6e35c1a54efa356027ffa3639c6def6933abc35740779698fb62",
   "default.xbe": "8b7082c4553992557f78ef667c315c2d7e993491c1ce979ea331b847b4e609aa",
-  "filelist.txt": "8095ab3c83797c8810e78c87b4300c20d5eeb08d43924e5b6fce31e69e41b023",
+  "filelist.txt": "9a6436e2f4c78d476487316129080eb3b9646b873097642f6fa4c86f76638827",
   "gamedata/characters.xbr": "b9a54c5c1c19c0fbc269dd16c0b340b97e5b56c1fb4c5783edea16f1a5f0b8b1",
-  "gamedata/config.xbr": "17ac73af79d7bcce86bfa7baf06b4940c5092aa2c2bfc5636ba1d68f32776ef7",
+  "gamedata/config.xbr": "84bc2805674133d3080bdfcd2003be399efd2306082affcb510d3748d2a36380",
   "gamedata/fx.xbr": "11cb4a33111c9043c1b8b9a046e50820916691b699c2c1815151abb2188d7fad",
   "gamedata/index/index.xbr": "f8993815bc8905dff9deb56369c75b4fbe92814361a7a76e4beb7335ebf56c1b"
  },
  "randomize-full:player-character=town_female_1,weapon=farmers_hoe": {
-  "ISO": "86b9707786b37577a2046b623922baf41962add71ddc42c15e5a22cd717d5641",
+  "ISO": "0be1b950c7c9d7835295086ee825c62e1eddc9646fc30cab8205e10759ff5ed3",
   "default.xbe": "ab792e6f69f3ba63a47e257c1041b2b45dec5f28e29ce16bff64ddb71aba159f",
-  "filelist.txt": "64dc604b8b2c1ffb1f09a840a8c2047c667e662ecd9591aaeb86e9f83c90cb92",
+  "filelist.txt": "384a91d06a1552bbeb4399dd238cf1e94032a9395222dde595dd34364c5a22b8",
   "gamedata/characters.xbr": "9198d2207254ed2b9d45a13502210739348b1d0cf9e550d8172ea390385b4f19",
-  "gamedata/config.xbr": "6fb50d6944c151b0c75f429c8caff45825b79e10eef8bc5600d1a75eaae720a5",
+  "gamedata/config.xbr": "0a6ae68bff5cc0f5034aba2160e6e8d2274eac9814de3aebadb5fe81fd48b65b",
   "gamedata/fx.xbr": "5a359097dd3e61df902e29c199d59a45b163409246706a70145692e76b7d1a48",
   "gamedata/index/index.xbr": "f10f341cca6a81fa5e5024c817fd8cfc58aa235e505d9220f71b87ea33d5e21c"
  },
  "randomize-full:player-character=town_female_4": {
-  "ISO": "41ec33b7f0555a6f55ce3a5a16ed9ee48a3310a049ba5259e4f863ee45eff151",
+  "ISO": "35dc45fa1f2f3282de96b25db362c445a339eccd7f585b6146a2a0f3c4c10df8",
   "default.xbe": "4fc58cbab15bc4fb08486cea7c872956443bd98e0456547ac8cbe1a2ce8ee87d",
-  "filelist.txt": "4f134ec214d838e914c3f11a4e762e2dce56b7bf5346ac96cffcac1788cbc148",
+  "filelist.txt": "306694b32f4bfda5c886409071cb963b832f16cf1db031ca3f08eb8e8541dacb",
   "gamedata/characters.xbr": "e867d8984989ac1e9b07e65d8440c72d9ffdaf346d06f0a4537bea12344baa0d",
-  "gamedata/config.xbr": "8092ff8d3fb630e4cd010ef5e0bb1da4f35868b1ed4356a1d6b22af8f84240c7",
+  "gamedata/config.xbr": "8e60cc3417d5dffd79a0929de71ee10b99572692b69abc61d2b6f0d5dc43b4be",
   "gamedata/fx.xbr": "e44f41f6468e63fa1e090d81c49fff5cb7b8e338fac79cd1f75d91f6e0a33d4f",
   "gamedata/index/index.xbr": "a0a229ed86a759af5c4c012973e3dd5bdee336145ce33828740b4b01efdac29d"
  },
  "randomize-full:player-character=town_girlchild_1": {
-  "ISO": "07d92657243e657172c121d2e409fde523469d5119c51d41eaf4b317afe2a9e0",
+  "ISO": "599cc0461117fa695faa3bf386f818bec4b8ac07f77d266a7fa795185ec2dcb1",
   "default.xbe": "018d4e434e8adae5739ed3b26fb7da919bd59534dd23bb882045e88f8b8290c0",
-  "filelist.txt": "8209fda3a70443014508dfbd204ef884f8bd8b2caa11272336acfc5fad7dd722",
+  "filelist.txt": "63188786fb023dc1a2d3b46a1610c390d210e8c0f6e091790673888ef27acb9b",
   "gamedata/characters.xbr": "6420b2532b28d72ba97fbfaa5ebb9acd010ae862084a071fa12c5aad5da694f8",
-  "gamedata/config.xbr": "37439dcb278158b36303b3e543d872db89bc6d3c106999340d67d6e9f8cac8b5",
+  "gamedata/config.xbr": "b2f52ef4d07d05f4da7121cf9fd9faab5f833921d56cd14995e5edf1fac96d94",
   "gamedata/fx.xbr": "e79823dc3289ec6169aeb32ba30a9dda2d187f2db5485761adcfce8dcfce6ded",
   "gamedata/index/index.xbr": "88c3bea0e0d7b4986997e46788ba4735cc65a2c6cefde2833a82ddfca4f390b6"
  },
  "randomize-full:player-character=town_male_6": {
-  "ISO": "8711a377206b5ba0d307778e8bf5ba74393aa1bc1a0847e2edcaac0a3d3bb217",
+  "ISO": "9d860c09a5f8651eef6ba37f7ebae6bfa8c4053e61cc62d1eb0db92cecf11958",
   "default.xbe": "aba0b6809dbfdc0b3ace08987ebcbb94d5fd3c9bdee9210947ab6a38a599fed8",
-  "filelist.txt": "98ce9e2bb885df027c6c42006aec264a566840d8cbf07197f8e7edaf839dfa75",
+  "filelist.txt": "327540d7cd4f2882b97a4cdebac81042095ac01364f19b1d12523ac73211f2d2",
   "gamedata/characters.xbr": "07a867797d9ad1fc4674de4aa53b8cf6b39b739c1bcd46fa56f939cc591e2434",
-  "gamedata/config.xbr": "e148fd30fa5e95221d3a1975de72485ce8d681057bc8ba39ca7d29a6caeccc14",
+  "gamedata/config.xbr": "a9202acb2cb63bde6c046a64c57c2512e63c2065d7c7d4a2884a68dfb44d21d8",
   "gamedata/fx.xbr": "585b9aa9cd9ddc0bc4ca1a868ac19e3e165db86afb1c88264f6f0904e586eb36",
   "gamedata/index/index.xbr": "b7d771a257287bf93594536c733a557e8d8484ef9c851132ddfd267e16782fc7"
  },
  "randomize-full:player-character=town_male_6,weapon=balthazar_magic": {
-  "ISO": "bacb36b5b0d04f80fdcee6f73bb170f79c1cfc47180632f8a79cabcef933d877",
+  "ISO": "50a2c26d101883a10531aac26fc31f1a2b207d9a278f05193008d3d5894193f9",
   "default.xbe": "a8d9483c1cd646e008409ac82c80d9ef3facd06d46fda95251f790240a3b9e77",
-  "filelist.txt": "52a0df7da4c189b286ceb9b7248cf638f474e9297ef262235ec633f8625dd146",
+  "filelist.txt": "0217325b40a5071872a4491fd32d8eb0f5d697dc71094ff8c7b16436ff35ac03",
   "gamedata/characters.xbr": "135339d79a416b5b87f439e73c35674e22a27ebdba2708df4fd2efa91a6146fc",
-  "gamedata/config.xbr": "7ecf844e88b5bcf3bf7689b1c08df1ab723370daba484360c286a135b8ad765c",
+  "gamedata/config.xbr": "38102735949611d2bf16ee15ece9b895085e632105b6567f27d4747a02ee7018",
   "gamedata/fx.xbr": "7ae972ecf0a1f1c0797722ba7e5102fb9f1e2b3721a0eeb13ac2d5d83331fac9",
   "gamedata/index/index.xbr": "374d7005166a9da5dbe11f25aed47966bf97d8ed41e5ece362f332e5124895ff"
  },
  "randomize-full:player-character=town_male_6,weapon=booblord_spin": {
-  "ISO": "b9c42364b9ccc8bb34bde23ab15641b6c601f498548bc46b1b8da94175efaafc",
+  "ISO": "448e45043cc81ad20d9e64fdb28ef9f07781511637a09e4fb588b359299182f9",
   "default.xbe": "f4dfc83267d33aa991e2b06c4862a8b4b7ebdc58c1077625535e3cdd92580001",
-  "filelist.txt": "27d45ca98af4e872d381381d5b3eb69adad9f39429db9ee70cef97854593523c",
+  "filelist.txt": "4f02fc07e712c3adc3f446652c5eff9698989fca6cc9207e93cad55783185584",
   "gamedata/characters.xbr": "9dffc05e3bc6bd55aaf8a1786620623db4c412053f4b7d1f621d0a9b73f6520f",
-  "gamedata/config.xbr": "eb1252bb4d4d31e40a31143846ed08f768d31382a9da6b6208b36a52cf757d0c",
+  "gamedata/config.xbr": "2a41a39d714c71ce661987a9d8d773778d88e101d2704a4a3914d8ed742beaf4",
   "gamedata/fx.xbr": "585b9aa9cd9ddc0bc4ca1a868ac19e3e165db86afb1c88264f6f0904e586eb36",
   "gamedata/index/index.xbr": "e9849e1f0a61daa18deebeed09d36ce4e9128b000f9b073cf635276e34add125"
  },
  "randomize-full:player-character=town_male_farmer_1": {
-  "ISO": "81c02b10960301ec9a23487da7502ca1ea3a2cf4c5b764082603072e75b62f53",
+  "ISO": "b41b0fd02df1fc9b7879d8919bcc0c90e5b25e90e632ded0fd1f8825f68718d6",
   "default.xbe": "0fced7ad284c1b87592a44e87d16a7dda263b502bed5a4e3b3285eea799e9817",
-  "filelist.txt": "b976d62261c17b76f4591dbd1640affd5b9a6061468bce83c0688eb83a04f9df",
+  "filelist.txt": "9b0afa71ef40d54e0f87c36448b9a2b5c37b7172ba641dd175c98c30d676902c",
   "gamedata/characters.xbr": "cc263e43263dbb34d3c1e412c84097114b6bac7d2f91f0cd8469344d5c1fbe45",
-  "gamedata/config.xbr": "2cafb537e50c6d4f91c1246b41bcd5382c963b36a6849a1cdf4355b3b2fb7748",
+  "gamedata/config.xbr": "95a284f7d0acf324807ecb8a60879f7efe5fb3c609e655b52e5c00f99b182f32",
   "gamedata/fx.xbr": "d2d3c08ba838c0d1e4a400bd8399ff3ccd6dd75835aab47efe15f03b69443ed5",
   "gamedata/index/index.xbr": "211ff971c46dd4947dfc8e1b38bc72096eaefbae407e8beffcc3cc92ff36a35e"
  },
@@ -315,14 +315,14 @@
   "gamedata/index/index.xbr": "63bc4f0739a9a1f70d23383eddb9f34cf3ba770e3407ae741733df60e647667a"
  },
  "randomize-full:seed=0,all": {
-  "ISO": "aa43f4373da40fde8ed7ced7246ec37ab1b06dd3fc2505b0fb729714201b8fe9",
+  "ISO": "1aebe305c21381873c3a177f25eb58bed548deed17c318147e3a71830050224c",
   "default.xbe": "75eb1d3d3dd2523e8f0d837648962d376705bb9944004781881cfba4e0686378",
-  "filelist.txt": "4bb3fa4367e00bc31115f878cb9a74445caef42ffc2eebedc3c5d235cd25e26b",
+  "filelist.txt": "00f5116d5a9b0d84db233bb0074e7a5856fb4a330a1275eee34a89291bf67c22",
   "gamedata/a1.xbr": "745aa9d569b37af007a9ccc2c58f7180a53f70f9726b5ed41ecaa5c2b19a6dcc",
   "gamedata/a3.xbr": "c7167a9a72ad1f81d71de7fbb5c124b4c8ce720916af4f1fb9cc0b185ddf25ff",
   "gamedata/a5.xbr": "6307014824d8fce5e23c5ad790f19b4d8772bb7de26f4c16d66fd34e1fd68527",
   "gamedata/a6.xbr": "e49bc3592ddc58b229f467e71c301e5b653f4e80496e4b0f140a9e10ec21f3ef",
-  "gamedata/config.xbr": "a3adf2d031c359be11bed97dfd90ba5d1f8531c7d759b0b11c2c1e8e7c437086",
+  "gamedata/config.xbr": "2215400dbdd963f9c854ee69c6226201e450daee4f9d936b5c1ebcacee4c18f9",
   "gamedata/d1.xbr": "55dcd9ccdb901d943399a8d99a66f0e007587e16ca423fa6dab61b88cc2d36f3",
   "gamedata/d2.xbr": "352bc0743961bf395d4630f6e3b6d46f1f9504f1db4131e2d7ec58d000f2121b",
   "gamedata/e2.xbr": "a9dd735cc49ca96dfc5367489ee2d6ef7fc97456f1bccdc7e23e699746521c04",

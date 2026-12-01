@@ -1796,7 +1796,7 @@
    "files": {
     "default.xbe": "62b339b8eeacf4eef7d4a7811e8c2cdca4c580203da5cd784752c5a704a82f00",
     "gamedata/characters.xbr": "07a867797d9ad1fc4674de4aa53b8cf6b39b739c1bcd46fa56f939cc591e2434",
-    "gamedata/config.xbr": "e148fd30fa5e95221d3a1975de72485ce8d681057bc8ba39ca7d29a6caeccc14",
+    "gamedata/config.xbr": "a9202acb2cb63bde6c046a64c57c2512e63c2065d7c7d4a2884a68dfb44d21d8",
     "gamedata/fx.xbr": "585b9aa9cd9ddc0bc4ca1a868ac19e3e165db86afb1c88264f6f0904e586eb36",
     "gamedata/index/index.xbr": "26f0abe2c09c13f1559ca6e41120b9ce79c6abc0b46c2f3180b1cfda70436dbf"
    },
@@ -2498,7 +2498,7 @@
        4,
        "tabl",
        69880,
-       "9685362afd0b340d92c332884b4bd21dbf49f155f64509378847de0948ec8f63"
+       "071943ed23e61a6d0ea13bd3d046cc7e2edb8706d5f73c0bc682deeda1de6e1c"
       ],
       [
        5,
@@ -2521,7 +2521,7 @@
      ],
      "count": 18,
      "new": [],
-     "sha256": "e148fd30fa5e95221d3a1975de72485ce8d681057bc8ba39ca7d29a6caeccc14",
+     "sha256": "a9202acb2cb63bde6c046a64c57c2512e63c2065d7c7d4a2884a68dfb44d21d8",
      "size": 565818,
      "vanilla_count": 18
     },
@@ -3262,7 +3262,7 @@
    "files": {
     "default.xbe": "aba0b6809dbfdc0b3ace08987ebcbb94d5fd3c9bdee9210947ab6a38a599fed8",
     "gamedata/characters.xbr": "07a867797d9ad1fc4674de4aa53b8cf6b39b739c1bcd46fa56f939cc591e2434",
-    "gamedata/config.xbr": "e148fd30fa5e95221d3a1975de72485ce8d681057bc8ba39ca7d29a6caeccc14",
+    "gamedata/config.xbr": "a9202acb2cb63bde6c046a64c57c2512e63c2065d7c7d4a2884a68dfb44d21d8",
     "gamedata/fx.xbr": "585b9aa9cd9ddc0bc4ca1a868ac19e3e165db86afb1c88264f6f0904e586eb36",
     "gamedata/index/index.xbr": "b7d771a257287bf93594536c733a557e8d8484ef9c851132ddfd267e16782fc7"
    },
@@ -3964,7 +3964,7 @@
        4,
        "tabl",
        69880,
-       "9685362afd0b340d92c332884b4bd21dbf49f155f64509378847de0948ec8f63"
+       "071943ed23e61a6d0ea13bd3d046cc7e2edb8706d5f73c0bc682deeda1de6e1c"
       ],
       [
        5,
@@ -3987,7 +3987,7 @@
      ],
      "count": 18,
      "new": [],
-     "sha256": "e148fd30fa5e95221d3a1975de72485ce8d681057bc8ba39ca7d29a6caeccc14",
+     "sha256": "a9202acb2cb63bde6c046a64c57c2512e63c2065d7c7d4a2884a68dfb44d21d8",
      "size": 565818,
      "vanilla_count": 18
     },
@@ -4737,7 +4737,7 @@
    "files": {
     "default.xbe": "c5ee3cef192a69e7683e36481d17f335a48e7cbed43c77ac84403ae711d51149",
     "gamedata/characters.xbr": "490a8ecc0d771164784eb6b59d94c8f1bcd1ab52b06a0f06ba626ac9f72817ae",
-    "gamedata/config.xbr": "f30150600efef8ee32741db70c894a58e1b9e370d7b62eef95991b06bb2a8b9a",
+    "gamedata/config.xbr": "b58e4ed4479545760aff9959124a59b5445990d38d74dd048d174d3580f09ac1",
     "gamedata/fx.xbr": "5a359097dd3e61df902e29c199d59a45b163409246706a70145692e76b7d1a48",
     "gamedata/index/index.xbr": "029b5b5945cb0736b626749deacefdf281e5b6eee7ea2d277abc7d8e5f4d3d8c"
    },
@@ -5436,7 +5436,7 @@
        4,
        "tabl",
        69880,
-       "0c2f565f6a0f457c9be5c27968b62495aa8ce07cd32e77659464068d002c3c09"
+       "7bc3a7b412dc57d0130e3dd58e5d02785f17216e01d4d433cdbdee4822b029e8"
       ],
       [
        7,
@@ -5447,7 +5447,7 @@
      ],
      "count": 18,
      "new": [],
-     "sha256": "f30150600efef8ee32741db70c894a58e1b9e370d7b62eef95991b06bb2a8b9a",
+     "sha256": "b58e4ed4479545760aff9959124a59b5445990d38d74dd048d174d3580f09ac1",
      "size": 565818,
      "vanilla_count": 18
     },
@@ -6129,7 +6129,7 @@
    "files": {
     "default.xbe": "5b24eb6dd1cf90a77f17073967335272b96e64fc1ee6a1e7c1185db7a3df5204",
     "gamedata/characters.xbr": "490a8ecc0d771164784eb6b59d94c8f1bcd1ab52b06a0f06ba626ac9f72817ae",
-    "gamedata/config.xbr": "f30150600efef8ee32741db70c894a58e1b9e370d7b62eef95991b06bb2a8b9a",
+    "gamedata/config.xbr": "b58e4ed4479545760aff9959124a59b5445990d38d74dd048d174d3580f09ac1",
     "gamedata/fx.xbr": "5a359097dd3e61df902e29c199d59a45b163409246706a70145692e76b7d1a48",
     "gamedata/index/index.xbr": "a45ea44562eac6735aab78d2d59ad5028c6816387b9d0a0298d1812f655e9243"
    },
@@ -6828,7 +6828,7 @@
        4,
        "tabl",
        69880,
-       "0c2f565f6a0f457c9be5c27968b62495aa8ce07cd32e77659464068d002c3c09"
+       "7bc3a7b412dc57d0130e3dd58e5d02785f17216e01d4d433cdbdee4822b029e8"
       ],
       [
        7,
@@ -6839,7 +6839,7 @@
      ],
      "count": 18,
      "new": [],
-     "sha256": "f30150600efef8ee32741db70c894a58e1b9e370d7b62eef95991b06bb2a8b9a",
+     "sha256": "b58e4ed4479545760aff9959124a59b5445990d38d74dd048d174d3580f09ac1",
      "size": 565818,
      "vanilla_count": 18
     },
