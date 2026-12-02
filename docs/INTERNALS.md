@@ -2644,9 +2644,10 @@ are the Characters section's.
   stage install the content CI tests with (Step 4.58b, `fullsuite.content`):
   unless `$AZURKIT_CONTENT_SOURCE` is set, Azurik-Custom-Content at the
   commit the worktree's own `tests.yml` pins (`CONTENT_COMMIT`), a `git
-  archive` of the clone beside the main checkout (perf.py's `content_at`: a
-  commit it lacks fetched into a scratch repository, never the clone's
-  working tree, index or refs) unpacked beside the receipt
+  archive` of the clone beside the main checkout (`scripts/content_pin.py`'s
+  `content_at`, perf.py's too: a commit it lacks fetched into a scratch
+  repository, never the clone's working tree, index or refs) unpacked
+  beside the receipt
   (`<meta>.content`, removed before, so a killed run's leftover can't stop
   its retry, and after), never what the clone has checked out
   (main 54ee900f passed here on the clone's v10 and failed CI on its pinned
@@ -2655,10 +2656,13 @@ are the Characters section's.
   A plain `pytest` takes the same pin (Step 4.91a): each test that reads
   the content takes its source from `tests/_content.py`, which is
   `$AZURKIT_CONTENT_SOURCE` when set (so a gate's run unpacks nothing
-  twice), else that commit unpacked once a process by `perf.content_at`
-  from the clone into a temporary folder, removed as the process ends;
-  a clone that is missing or lacks the commit fails the test by name,
-  saying what to fetch, and nothing is fetched.
+  twice), else that commit unpacked once a process by
+  `content_pin.content_at` from the clone into a temporary folder, removed
+  as the process ends; a clone that is missing or lacks the commit fails
+  the test by name, saying what to fetch, and nothing is fetched. The
+  helper imports `content_pin`, which imports the standard library alone,
+  never perf.py, so a change to the perf gate's driver or the app it times
+  doesn't plan every content reader too.
   The perf stage installs its own (below). Two locks (D1215's P2, adopted
   by D1271):
   pytest holds the suite lock (`<receipts>/lock`) alone; a run with a flake

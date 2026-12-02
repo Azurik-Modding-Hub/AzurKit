@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts import devlog, flake_repeat, fullsuite, land, perf
+from scripts import content_pin, devlog, flake_repeat, fullsuite, land, perf
 from tests import _content, _page, _perf
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -99,17 +99,18 @@ def test_a_change_in_the_goldens_picks_the_test_files_that_read_them():
                                                  "randomizer", "art", "hosts", "site")} <= set(goldens) - set(SMOKE)
 
 
-def test_a_stack_that_moves_the_content_pin_plans_every_test_that_reads_the_content_and_another_ci_edit_none(
+def test_a_stack_that_moves_the_content_pin_plans_every_test_that_reads_the_content_and_a_ci_or_perf_gate_edit_none(
         tmp_path, monkeypatch):
     """Step 4.91a (AZ-876): every test that reads Azurik-Custom-Content takes its source from ``tests/_content.py``
     (``fullsuite.CONTENT_TESTS``), so a stack whose tests.yml moves ``CONTENT_COMMIT`` (the pin CI and a gate test
     with) plans each test file reaching it, while a tests.yml edit that keeps the pin plans only what reads the
     workflows. On this tree those are booblord's readers: the characters', recipes', weapons', kernels' and the
-    released site's tests."""
+    released site's tests. The helper takes the pin's code from ``scripts/content_pin.py``, never perf.py, so a change
+    to the perf gate's driver or judge, or to the app it times, plans none of the readers it didn't before."""
     _, lane, _, _ = _repo(tmp_path, monkeypatch)
     files = {"tests/_content.py": "", "tests/test_reads.py": "from tests import _content\n",
              "tests/test_through.py": "from tests import test_reads\n", "tests/test_ci.py": 'CI = ".github"\n',
-             "tests/test_other.py": "import json\n", perf.WORKFLOW: f"env:\n  CONTENT_COMMIT: {'a' * 40}\n"}
+             "tests/test_other.py": "import json\n", content_pin.WORKFLOW: f"env:\n  CONTENT_COMMIT: {'a' * 40}\n"}
     for rel, text in files.items():
         (lane / rel).parent.mkdir(parents=True, exist_ok=True)
         (lane / rel).write_text(text, encoding="utf-8")
@@ -118,13 +119,17 @@ def test_a_stack_that_moves_the_content_pin_plans_every_test_that_reads_the_cont
     base = _git(lane, "rev-parse", "HEAD")
     for pin, note, picks in (("a", "kept", {"tests/test_ci.py"}),
                              ("b", "moved", {"tests/test_ci.py", "tests/test_reads.py", "tests/test_through.py"})):
-        (lane / perf.WORKFLOW).write_text(f"env:\n  CONTENT_COMMIT: {pin * 40}   # {note}\n", encoding="utf-8")
+        (lane / content_pin.WORKFLOW).write_text(f"env:\n  CONTENT_COMMIT: {pin * 40}   # {note}\n", encoding="utf-8")
         assert fullsuite.prepare(lane, True, base)["pytest_args"] == sorted({*SMOKE, *picks}), note
     deps = fullsuite.graph(ROOT)
     readers = {f"tests/test_{name}.py" for name in ("characters", "character_recipes", "character_weapons", "native",
                                                     "site")}
-    assert readers <= set(fullsuite.plan([perf.WORKFLOW, "tests/_content.py"], deps)) - set(
-        fullsuite.plan([perf.WORKFLOW], deps))
+    assert readers <= set(fullsuite.plan([content_pin.WORKFLOW, "tests/_content.py"], deps)) - set(
+        fullsuite.plan([content_pin.WORKFLOW], deps))
+    own = {f"tests/test_{name}.py" for name in ("characters", "character_recipes", "character_weapons")}
+    for rel, unplanned in (("tests/_page.py", own), ("tests/_perf.py", own), ("scripts/perf.py", own),
+                           ("src/azurkit/app/engine.py", {"tests/test_character_recipes.py"})):
+        assert not set(fullsuite.plan([rel], deps)) & unplanned, rel
 
 
 def test_the_page_picks_the_site_app_and_icon_tests_and_the_docs_they_restate_pick_theirs():
@@ -678,8 +683,9 @@ def test_a_gate_run_and_its_flake_stage_install_the_content_ci_pins_not_what_the
     is fetched."""
     _quick_flake(monkeypatch)
     monkeypatch.setattr(fullsuite, "WORKERS", 0)
-    # fullsuite's own perf module (it imports ``perf`` from its folder, not ``scripts.perf``): no case reaches GitHub
-    monkeypatch.setattr(fullsuite.perf, "CONTENT_URL", str(remote := tmp_path / "content-remote"))
+    remote = tmp_path / "content-remote"   # no case reaches GitHub: the content_pin fullsuite and perf import from
+    for module in (fullsuite.content_pin, _content.content_pin):   # their folder, and the helper's scripts.content_pin
+        monkeypatch.setattr(module, "CONTENT_URL", str(remote))
     monkeypatch.delenv(fullsuite.CONTENT, raising=False)
     clone, wt = tmp_path / "Azurik-Custom-Content", tmp_path / "AzurKit"   # the clone beside the main checkout
     _git(tmp_path, "init", "-q", "-b", "main", str(clone))
@@ -698,13 +704,13 @@ def test_a_gate_run_and_its_flake_stage_install_the_content_ci_pins_not_what_the
     (wt / "test_x.py").write_text("import os\nfrom pathlib import Path\n\n\ndef test_content():\n    assert (Path(os."
                                   f"environ[{fullsuite.CONTENT!r}]) / 'manifest.json').read_text() == 'pinned'\n",
                                   encoding="utf-8")
-    (wt / perf.WORKFLOW).parent.mkdir(parents=True)
+    (wt / content_pin.WORKFLOW).parent.mkdir(parents=True)
 
     def state():   # the clone's working tree, refs and objects
         return [_git(clone, *a) for a in (("status", "--porcelain"), ("for-each-ref",), ("count-objects", "-v"))]
     before, got = state(), {}
     for pin in (pinned, "0" * 40):
-        (wt / perf.WORKFLOW).write_text(f"env:\n  CONTENT_COMMIT: {pin}   # its pin\n", encoding="utf-8")
+        (wt / content_pin.WORKFLOW).write_text(f"env:\n  CONTENT_COMMIT: {pin}   # its pin\n", encoding="utf-8")
         meta = tmp_path / f"suite-{pin[:4]}.meta"
         for left in (pin, f"{pin}.part"):   # what a run killed once it had unpacked, or while it unpacked, leaves
             (meta.with_suffix(".content") / left).mkdir(parents=True)
@@ -721,7 +727,7 @@ def test_a_gate_run_and_its_flake_stage_install_the_content_ci_pins_not_what_the
     assert (m["state"], fullsuite.status_code(m), "test_x" in m["log"]) == ("error", 1, False)
     assert m["note"].startswith(f"content {'0' * 40} (pinned) can't be read from ") and m["note"].endswith("no pytest ran")
     assert f" or fetched from {remote}: " in m["note"], m["note"]   # the stand-in remote, never GitHub's
-    (wt / perf.WORKFLOW).write_text(f"env:\n  CONTENT_COMMIT: {fetched}   # its pin\n", encoding="utf-8")
+    (wt / content_pin.WORKFLOW).write_text(f"env:\n  CONTENT_COMMIT: {fetched}   # its pin\n", encoding="utf-8")
     into, said = fullsuite.content(wt, tmp_path / "fetched.content")
     assert said == f"fullsuite: content {fetched[:12]} (pinned), fetched from {remote} (not in {clone}): {into}"
     assert (Path(into) / "manifest.json").read_text(encoding="utf-8") == "fetched"
@@ -729,7 +735,7 @@ def test_a_gate_run_and_its_flake_stage_install_the_content_ci_pins_not_what_the
         _content.source(wt)
     assert failed.value.msg == (f"Azurik-Custom-Content {fetched} (tests.yml's CONTENT_COMMIT, pinned) isn't in "
                                 f"{clone}: fetch it (git -C {clone} fetch origin {fetched}), or set {fullsuite.CONTENT}")
-    (wt / perf.WORKFLOW).write_text(f"env:\n  CONTENT_COMMIT: {pinned}   # its pin\n", encoding="utf-8")
+    (wt / content_pin.WORKFLOW).write_text(f"env:\n  CONTENT_COMMIT: {pinned}   # its pin\n", encoding="utf-8")
     plain = _content.source(wt)
     assert (Path(plain) / "manifest.json").read_text(encoding="utf-8") == "pinned" and _content.source(wt) == plain
     monkeypatch.setenv(fullsuite.CONTENT, str(tmp_path / "set"))
@@ -2393,9 +2399,10 @@ def test_each_tree_the_perf_gate_times_installs_the_content_its_own_commit_pins(
         commits[name] = _git(remote, "rev-parse", "HEAD")
     monkeypatch.delenv("GIT_COMMITTER_DATE")
     (clone / "manifest.json").write_text("the clone's own edit", encoding="utf-8")
-    (repo / perf.WORKFLOW).parent.mkdir(parents=True)
-    (repo / perf.WORKFLOW).write_text(f"env:\n  CONTENT_COMMIT: {commits['pinned']}   # its pin\n", encoding="utf-8")
-    monkeypatch.setattr(perf, "CONTENT_URL", str(remote))
+    (repo / content_pin.WORKFLOW).parent.mkdir(parents=True)
+    (repo / content_pin.WORKFLOW).write_text(f"env:\n  CONTENT_COMMIT: {commits['pinned']}   # its pin\n",
+                                             encoding="utf-8")
+    monkeypatch.setattr(perf.content_pin, "CONTENT_URL", str(remote))
     def state():   # the clone's working tree, refs and objects
         return [_git(clone, *a) for a in (("status", "--porcelain"), ("for-each-ref",), ("count-objects", "-v"))]
     before, seen, heads, refusal = state(), {}, [], kit.builtin_refusal

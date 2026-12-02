@@ -72,10 +72,10 @@ by more than both :data:`REGRESSION` and :data:`REGRESSION_S`; one still
 slower after :data:`R` pages a side takes R more, and is judged on all of
 them. The receipt's verdict stands where the release's tree can't be built
 or driven (its ``beside`` says why). Each tree installs the content its own
-CI pins (Step 4.54c, :func:`content_commit`: its tests.yml's
+CI pins (Step 4.54c, ``content_pin.content_commit``: its tests.yml's
 ``CONTENT_COMMIT``, else the clone's newest commit at its commit's date), a
 ``git archive`` of the clone beside the checkout unpacked into the scratch
-(:func:`content_at`), so a release whose built-in booblord isn't the
+(``content_pin.content_at``), so a release whose built-in booblord isn't the
 content's is never handed a booblord it refuses; ``--content`` is the
 head's alone. The box a gate runs on moves through
 an hour (a Save's sample is the browser's write of a 2.8 GB download; a
@@ -134,6 +134,10 @@ import sys
 import time
 import tomllib
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))   # content_pin beside it, as fullsuite and land take perf
+import content_pin  # noqa: E402
+from content_pin import _git  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 CEILINGS = "tests/perf_ceilings.toml"
@@ -209,13 +213,6 @@ SIDE_MODULE = "emscripten-wasm32.so"  # the site's (its Pyodide's); the app's is
 #: key), the site's ``web/``, the lock its app's venv installs from and the ``web_tools.py`` that builds all three
 #: (:func:`tools_of`), so a lane's change there is timed as the head's alone
 RELEASE_TREE = ("src", "web", "pyproject.toml", "uv.lock", "README.md", "LICENSE", "NOTICE.md", "scripts/web_tools.py")
-#: Where a tree's CI pins the content commit its tests run with (Step 4.54c: :func:`content_commit`)
-WORKFLOW, PIN = ".github/workflows/tests.yml", re.compile(r"^\s*CONTENT_COMMIT:\s*([0-9a-f]{40})\b", re.M)
-#: Azurik-Custom-Content, as tests.yml fetches it: a pinned commit the clone beside lacks is fetched from here into a
-#: scratch repository of its own (:func:`content_at`), never into the clone; a transfer under 1000 bytes a second
-#: for 60 s ends the fetch, as tests.yml's does (Step 4.52a), in place of the 600 s of its timeout
-CONTENT_URL = "https://github.com/Azurik-Modding-Hub/Azurik-Custom-Content.git"
-FETCH = ("-c", "http.lowSpeedLimit=1000", "-c", "http.lowSpeedTime=60", "fetch", "-q", "--depth", "1")
 
 
 def select(paths: list[str]) -> set[tuple[str, str]]:
@@ -904,64 +901,9 @@ def normal_load(samples: int = 8, span: float = 4.0) -> float:
     return round(os.getloadavg()[1] * (normal / runnable if runnable else 1.0), 2)
 
 
-def _git(wt: Path, *args: str) -> str | None:
-    done = subprocess.run(["git", "-C", str(wt), *args], capture_output=True, text=True)
-    return done.stdout if done.returncode == 0 else None
-
-
 def changed(wt: Path, base: str) -> list[str]:
     return sorted(set((_git(wt, "diff", "--name-only", base) or "").split()
                       + (_git(wt, "ls-files", "--others", "--exclude-standard") or "").split()))
-
-
-def clone_of(wt: Path) -> Path | None:
-    """The Azurik-Custom-Content clone beside the main checkout, if there is one."""
-    common = (_git(wt, "rev-parse", "--path-format=absolute", "--git-common-dir") or "").strip()
-    guess = Path(common).parent.parent / "Azurik-Custom-Content" if common else None
-    return guess if guess and (guess / "manifest.json").is_file() else None
-
-
-def content_commit(clone: Path, wt: Path, rev: str | None = None) -> tuple[str, str]:
-    """The content commit the tree at ``rev`` of ``wt`` (None: its working tree) is tested with, and how it was
-    found: its :data:`WORKFLOW`'s ``CONTENT_COMMIT`` (``pinned``), else, for a tree from before the pin, ``clone``'s
-    newest commit on its HEAD's first-parent line at or before that tree's commit (``dated``) (Step 4.54c: a release
-    whose built-in booblord isn't the content's refuses to install her)."""
-    path = wt / WORKFLOW
-    text = (path.read_text(encoding="utf-8") if path.is_file() else None) if rev is None else (
-        _git(wt, "show", f"{rev}:{WORKFLOW}"))
-    if pin := PIN.search(text or ""):
-        return pin.group(1), "pinned"
-    date = (_git(wt, "show", "-s", "--format=%cI", rev or "HEAD") or "").strip()
-    found = (_git(clone, "log", "-1", "--first-parent", "--format=%H", f"--before={date}", "HEAD") or "").strip()
-    if not date or not found:
-        raise RuntimeError(f"no content commit of {clone} at or before {rev or 'the worktree'}'s ({date or 'no date'})")
-    return found, "dated"
-
-
-def content_at(clone: Path, commit: str, into: Path) -> Path:
-    """The content repository's files at ``commit`` in the new folder ``into``: a ``git archive`` of ``clone``'s
-    objects, never its working tree, index or refs; a commit it lacks fetched from :data:`CONTENT_URL` into a
-    scratch repository beside ``into`` (deleted once read), as tests.yml fetches it (Step 4.54c)."""
-    import tarfile
-    source = clone
-    into.parent.mkdir(parents=True, exist_ok=True)
-    if _git(clone, "cat-file", "-e", f"{commit}^{{commit}}") is None:
-        source = into.with_name(f"{into.name}.git")
-        for cmd in (["init", "-q", str(source)], ["-C", str(source), *FETCH, CONTENT_URL, commit]):
-            subprocess.run(["git", *cmd], check=True, capture_output=True, timeout=600)
-    part, tar = into.with_name(f"{into.name}.part"), into.with_name(f"{into.name}.tar")
-    part.mkdir()
-    try:
-        subprocess.run(["git", "-C", str(source), "archive", "--format=tar", "-o", str(tar), commit], check=True,
-                       capture_output=True, timeout=600)
-        with tarfile.open(tar) as archive:
-            archive.extractall(part, filter="data")
-        part.rename(into)
-    finally:
-        tar.unlink(missing_ok=True)
-        if source != clone:
-            shutil.rmtree(source, ignore_errors=True)
-    return into
 
 
 @contextlib.contextmanager
@@ -1045,7 +987,7 @@ def main(argv: list[str] | None = None) -> int:
         if iso is None or iso.stat().st_size != gate.USA.iso_size:
             print(f"perf: the USA image: {gate.missing(gate.USA)}", file=sys.stderr)
             return 2
-        clone = clone_of(wt) or args.content
+        clone = content_pin.clone_of(wt) or args.content
         import tempfile
         # Not macOS's $TMPDIR, which a daily sweep empties of what looks 3 days old (this venv keeps uv's cache's times).
         scratch = Path(tempfile.mkdtemp(prefix="azurkit-perf-site.", dir=None if os.name == "nt" else "/tmp"))
@@ -1053,9 +995,10 @@ def main(argv: list[str] | None = None) -> int:
         unpacked: dict[str, Path] = {}   # files, unpacked once
 
         def content_of(tree: Path) -> Path | None:
-            """The content ``tree`` installs (Step 4.54c): the commit its own tests.yml pins (:func:`content_commit`),
-            unpacked from the clone beside into the scratch (:func:`content_at`), ``--content`` the head's alone; with
-            no clone, none. The head's that can't be had is the clone as it stands, said in the log."""
+            """The content ``tree`` installs (Step 4.54c): the commit its own tests.yml pins
+            (``content_pin.content_commit``), unpacked from the clone beside into the scratch (``content_pin.content_at``),
+            ``--content`` the head's alone; with no clone, none. The head's that can't be had is the clone as it stands,
+            said in the log."""
             if tree not in contents:
                 head = tree == wt
                 if head and args.content or clone is None:
@@ -1063,9 +1006,9 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     side = "the head" if head else "the release's tree"
                     try:
-                        commit, how = content_commit(clone, wt, None if head else release)
+                        commit, how = content_pin.content_commit(clone, wt, None if head else release)
                         if commit not in unpacked:
-                            unpacked[commit] = content_at(clone, commit, scratch / "content" / commit)
+                            unpacked[commit] = content_pin.content_at(clone, commit, scratch / "content" / commit)
                         contents[tree] = unpacked[commit]
                         print(f"perf: {side} installs content {commit[:12]} ({how})", flush=True)
                     except (OSError, RuntimeError, subprocess.SubprocessError) as error:

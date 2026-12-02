@@ -135,6 +135,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import content_pin  # noqa: E402
 import perf  # noqa: E402
 import web_tools  # noqa: E402
 
@@ -192,8 +193,8 @@ PYTEST = ("uv", "run", "--locked", "pytest")   # the worktree's own pytest (uv f
 FLAKES = "AZURKIT_FLAKES"   # tests/_rerun.py's: the file a run appends each test that passed its rerun to
 CONTENT = "AZURKIT_CONTENT_SOURCE"   # sdk.SOURCE_ENV: where the tests install content from (:func:`content`)
 #: The tests' one content source (Step 4.91a), a module: every test file that reads Azurik-Custom-Content reaches it,
-#: so a stack that moves tests.yml's pin (``perf.PIN``) is planned as a change to it too (:func:`pinned`); its path
-#: here would read as a program this module runs (:func:`_runs`), which picks this module's importers
+#: so a stack that moves tests.yml's pin (``content_pin.PIN``) is planned as a change to it too (:func:`pinned`); its
+#: path here would read as a program this module runs (:func:`_runs`), which picks this module's importers
 CONTENT_TESTS = "tests._content"
 FLAKE_LEDGER, DEBT_LEDGER = "flakes.jsonl", "perf-debt.jsonl"   # kept beside the receipts, a row a flake or debt
 #: The flake stage (Step 4.4dx2): most lost CI rounds were tests a stack had just added or edited that failed only on
@@ -791,14 +792,15 @@ def selected(wt: Path, base: str | None, untracked: list[str], changed: list[str
 
 
 def pinned(wt: Path, base: str, changed: list[str]) -> list[str]:
-    """``changed`` and, where the worktree's tests.yml pins another content commit than ``base``'s (``perf.PIN``:
-    CI's ``CONTENT_COMMIT``), :data:`CONTENT_TESTS`, so :func:`plan` picks every test file that reads the content
-    (Step 4.91a); a tests.yml edit that keeps its pin adds nothing."""
-    if perf.WORKFLOW not in changed:
+    """``changed`` and, where the worktree's tests.yml pins another content commit than ``base``'s
+    (``content_pin.PIN``: CI's ``CONTENT_COMMIT``), :data:`CONTENT_TESTS`, so :func:`plan` picks every test file that
+    reads the content (Step 4.91a); a tests.yml edit that keeps its pin adds nothing."""
+    if content_pin.WORKFLOW not in changed:
         return changed
-    path = wt / perf.WORKFLOW
-    pins = [m.group(1) if (m := perf.PIN.search(text or "")) else None for text in (
-        git(wt, "show", f"{base}:{perf.WORKFLOW}", check=False), path.is_file() and path.read_text(encoding="utf-8"))]
+    path = wt / content_pin.WORKFLOW
+    pins = [m.group(1) if (m := content_pin.PIN.search(text or "")) else None for text in (
+        git(wt, "show", f"{base}:{content_pin.WORKFLOW}", check=False),
+        path.is_file() and path.read_text(encoding="utf-8"))]
     return [*changed, f"{CONTENT_TESTS.replace('.', '/')}.py"] if pins[0] != pins[1] else changed
 
 
@@ -847,25 +849,25 @@ def _env(cache: Path | None = None) -> dict[str, str]:
 def content(wt: Path, folder: Path) -> tuple[str | None, str]:
     """The content source a run's pytest and flake stage take (Step 4.58b), None to leave their environment's, and the
     log's line naming it and where it came from: ``$AZURKIT_CONTENT_SOURCE`` when set; else Azurik-Custom-Content at the
-    commit ``wt``'s own tests.yml pins (``perf.content_commit``: CI's ``CONTENT_COMMIT``), unpacked into the new folder
-    ``folder`` from the clone beside the main checkout (``perf.content_at``: a ``git archive`` of its objects, never its
-    working tree, index or refs; a commit it lacks fetched into a scratch repository there), so a run here tests the
-    content CI does, not whatever the clone has checked out (main 54ee900f passed here on the clone's v10 and failed CI
-    on its pinned v11); with no clone, None (a test that needs one says so). ``RuntimeError`` names a commit it can't
-    unpack or fetch."""
+    commit ``wt``'s own tests.yml pins (``content_pin.content_commit``: CI's ``CONTENT_COMMIT``), unpacked into the
+    new folder ``folder`` from the clone beside the main checkout (``content_pin.content_at``: a ``git archive`` of its
+    objects, never its working tree, index or refs; a commit it lacks fetched into a scratch repository there), so a
+    run here tests the content CI does, not whatever the clone has checked out (main 54ee900f passed here on the
+    clone's v10 and failed CI on its pinned v11); with no clone, None (a test that needs one says so).
+    ``RuntimeError`` names a commit it can't unpack or fetch."""
     if source := os.environ.get(CONTENT):
         return None, f"fullsuite: content from ${CONTENT}: {source}"
-    if (clone := perf.clone_of(wt)) is None:
+    if (clone := content_pin.clone_of(wt)) is None:
         return None, "fullsuite: content: no Azurik-Custom-Content clone beside the main checkout"
-    commit, how = perf.content_commit(clone, wt)
-    whence = f"a git archive of {clone}" if subprocess.run(   # where perf.content_at takes it from
+    commit, how = content_pin.content_commit(clone, wt)
+    whence = f"a git archive of {clone}" if subprocess.run(   # where content_pin.content_at takes it from
         ["git", "-C", str(clone), "cat-file", "-e", f"{commit}^{{commit}}"], capture_output=True).returncode == 0 \
-        else f"fetched from {perf.CONTENT_URL} (not in {clone})"
+        else f"fetched from {content_pin.CONTENT_URL} (not in {clone})"
     try:
-        into = perf.content_at(clone, commit, folder / commit)
+        into = content_pin.content_at(clone, commit, folder / commit)
     except Exception as exc:   # whatever stops it (the fetch, the archive, its unpacking) stops the run by name
         raise RuntimeError(f"content {commit} ({how}) can't be read from {clone} or fetched from "
-                           f"{perf.CONTENT_URL}: {type(exc).__name__}: {str(exc)[:300]}: no pytest ran") from exc
+                           f"{content_pin.CONTENT_URL}: {type(exc).__name__}: {str(exc)[:300]}: no pytest ran") from exc
     return str(into), f"fullsuite: content {commit[:12]} ({how}), {whence}: {into}"
 
 
