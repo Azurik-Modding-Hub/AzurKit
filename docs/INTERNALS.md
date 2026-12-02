@@ -1283,13 +1283,23 @@ are the Characters section's.
       raises again) or only adds a check (`ports._vanilla_at`: the same
       bytes or a raise); the one lookup that answers `None` for a missing
       row, `model_inspect`'s `LOADER`, names a row both releases hold. So
-      a row a pack adds later (its site, function or Europe address) can't
-      have been read and moves nothing, while a pinned row changed or
+      a row a pack adds later (its site, function or Europe address) moves
+      nothing: no part stands on it, as asking for it raised, or only
+      `characters.packs_view` reads it (each pack's sites, on every plan,
+      match and Check), whose sizes reach no part's bytes, only
+      `_player_character._load_budget`'s refusal or log line (a stage that
+      read them would hold them in its key). A pinned row changed or
       removed, or any source changed, makes `VERSION` stale, and
       `scripts/parts_version.py` (its only writer; `--check` writes
       nothing) writes it and the pin whole again, every row there then, so
-      a source that asks for a new row pins it. The version test holds the
-      three and the pin's rule.
+      a source that asks for a new row pins it. Until then a row added
+      since stays outside `VERSION`: once a lookup that raised for it
+      answers, a change to it moves no key, and the shipped answers'
+      re-record pin (`record_shipped.py --check`) holds it. A change to the
+      fill's or the reach's kernel moves nothing only while it leaves
+      `core/native.py` (a source: their wrappers and the loader's argument
+      types) as it is. The version test holds the three and the pin's
+      rule.
     - **Shipped parts** (Step 4.6p, the Check design's L3): every part a
       Check of each built-in variant and of its own copy (New from this)
       works out at the page's defaults, on each release, ships: a `part`

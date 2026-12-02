@@ -2781,7 +2781,7 @@ def _imported(module: str, package: Path) -> set[str]:
     return {name for name in seen if name.split(".")[0] == "azurkit"}
 
 
-def test_the_parts_version_moves_with_what_a_dress_runs_and_not_with_a_facts_row_no_dress_could_read(tmp_path):
+def test_the_parts_version_moves_with_what_a_dress_runs_and_not_with_a_facts_row_no_part_stands_on(tmp_path):
     """Step 4.37m1 (D1195), Step 4.92c (AZ-882): every part's key holds ``parts.VERSION``, the digest of what a dress
     runs (``scripts/parts_version.py``: ``parts.SOURCES`` but ``NOT_SOURCES``, the version's own line left out, the
     kernels' sources a dress calls, ``parts.KERNELS``, and each release's facts through the pin,
@@ -2789,7 +2789,8 @@ def test_the_parts_version_moves_with_what_a_dress_runs_and_not_with_a_facts_row
     ``scripts/record_shipped.py`` records again (the variant cases' pin is red until it has), as does
     ``scripts/record_goldens.py characters`` (the built-in variants' shipped pictures are keyed on it, Step 4.46a1).
     On a copy: a facts row added (a pack's site or function, a Europe address or absence) or the fill kernel edited
-    gives the same VERSION, as no dress can have read the row (asking for one that isn't there raises); a pinned row
+    gives the same VERSION, as no part stands on the row (asking for one that isn't there raises, and a pack's rows
+    reach only the load budget's check, ``parts.FACTS``); a pinned row
     changed or removed, or a dress kernel edited, another, and the pin is then written whole again. Every
     ``native/*.c`` is one of ``parts.KERNELS`` or ``NOT_KERNELS``, no module of the swap's reaches a kernel of the
     latter, and every module the swap imports is one of the sources or one ``parts.OTHERS`` says no part reads, so

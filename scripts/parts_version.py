@@ -10,7 +10,8 @@ but ``_about``, as canonical JSON (a reflow moves nothing).
 The pin is each release's row keys of ``parts.ROWS`` when ``VERSION`` was
 last written, and the digest of the other sources then. A dress reads the
 facts by asking for a row, and asking for one that isn't there raises, so
-no dress stands on a row added since: a pack's new site, function or Europe
+no part stands on a row added since (a pack's rows reach only the load
+budget's check, ``parts.FACTS``): a pack's new site, function or Europe
 address moves nothing, while a pinned row changed or removed, or any source
 changed, makes ``VERSION`` stale, and this writes it and the pin whole again
 (every row there now), so a source that asks for a new row pins it.

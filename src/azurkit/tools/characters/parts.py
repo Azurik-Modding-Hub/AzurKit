@@ -87,8 +87,13 @@ FACTS = "core/facts.*.json"
 """Each release's facts, read through the pin (``tests/parts_facts.json``): :data:`ROWS` but the rows the pin names
 (those there when :data:`VERSION` was written), the rest whole but ``_about``. A dress reads the facts by asking for a
 row, and asking for one that isn't there raises (``Facts.va``, ``Facts.site``, ``coff.layout``'s names) or adds a
-check (``ports._vanilla_at``), so a row added since (a pack's new site, function or Europe address) can't have been
-read and moves nothing, while a pinned row changed or removed moves :data:`VERSION`."""
+check (``ports._vanilla_at``). So a row added since (a pack's new site, function or Europe address) moves nothing: no
+part stands on it, as asking for it raised, or only ``characters.packs_view`` reads it (each pack's sites, on every
+plan, match and Check), whose sizes reach no part's bytes, only ``_player_character._load_budget``'s refusal or log
+line (a stage that read them would hold them in its key). A pinned row changed or removed moves :data:`VERSION`. A row
+added since stays outside it until :data:`VERSION` is next written: once a lookup that raised for it answers, a change
+to it moves no key till then, and the shipped answers' re-record pin (``scripts/record_shipped.py --check``) holds
+it."""
 ROWS = ("sites", "functions", "addresses", "absent")
 """The facts' tables :data:`VERSION` reads only the pinned rows of."""
 NOT_SOURCES = {
