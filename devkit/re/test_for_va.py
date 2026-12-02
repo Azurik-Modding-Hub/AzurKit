@@ -13,8 +13,9 @@ facts function's, any bareword). A test is picked, each with why:
   holding it (``Class::test_x`` for a method of a test class); else the test
   class; else the module (a constant or a helper).
 - **the facts:** a VA in a section's file bytes is pinned by
-  :data:`FACTS_TEST` (the facts' XBE half, every section's and site's
-  sha256, derived from each image). A VA in a USA facts site (or a site
+  :data:`FACTS_TEST` (the facts as ``gen_facts`` writes them from each
+  image: their XBE half, every section's and site's sha256, and the
+  species placed). A VA in a USA facts site (or a site
   that starts within the longest instruction after it: the facts record
   only the bytes a pack changes) is pinned by :data:`SITES_TEST`, Europe's
   case too where Europe's facts have the site; and the packs whose cases of
@@ -45,7 +46,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SITES_TEST = "tests/test_packs.py::test_each_ported_case_writes_the_facts_bytes_site_by_site_and_nothing_else"
 G1_TEST = "tests/test_packs.py::test_each_g1_case_of_a_ported_pack_builds_its_golden_and_its_preset_carries_it_back"
 G2_TEST = "tests/test_shims.py::test_each_prebuilt_shim_is_its_sources_build_and_holds_its_g2_hash"
-FACTS_TEST = "tests/test_packs.py::test_the_shipped_facts_xbe_half_is_the_one_gen_facts_reads_from_each_image"
+FACTS_TEST = "tests/test_packs.py::test_the_shipped_facts_are_what_gen_facts_writes_from_each_image"
 NODES = (SITES_TEST, G1_TEST, G2_TEST, FACTS_TEST)   # the nodes the facts and goldens tie a target to
 REGISTRY = frozenset({"azurkit.tools.mods", "azurkit.tools.mods.packs"})   # every pack reaches a build's tests here
 _MAX_INSTRUCTION = 15  # bytes: the longest x86 instruction

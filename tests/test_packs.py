@@ -51,7 +51,7 @@ def _vanilla_file(path, name: str) -> bytes:
         return r.read(name)
 
 
-def test_the_shipped_facts_xbe_half_is_the_one_gen_facts_reads_from_each_image(usa_iso, europe_iso):
+def test_the_shipped_facts_are_what_gen_facts_writes_from_each_image(usa_iso, europe_iso):
     """Each release's facts file is what ``scripts/gen_facts.py`` writes
     from its image: the XBE's sha256, size, header, sections, each site's
     vanilla sha256 and each kernel slot, and the species its game brings
