@@ -1372,18 +1372,23 @@ are the Characters section's.
   `FLOAT_BAND` (0.03 of the body's height) of its own bind height or the
   model's floor; each foot's planted speed is its median over the samples
   within `STEP_BAND` (0.01 of the height, the sitting's band; recipe slots
-  keep `planted`'s 0.005) of its own lowest point, an ankle or the last
-  foot of a chain more than `FOOT_LIFT` (0.1) over the lowest foot left
-  out (the sleeths' ankles turn with the leg while the feet under them
-  are down, and the rider's feet of "overlord and golem" never reach the
-  floor; a foot with another under it stays, the skrits' 0.47 up and
-  catalisk's 0.30-0.34; Step 4.90i, from the batch's sitting: the
-  sleeths' run read 0.605 against the 0.77-0.86 its feet move at in
-  game, the noreht's hooves 0.392 against 0.48-0.54, now 0.856 and
-  0.505, the band and the ankles moving 68 cells in 59 species under
-  anims garret4 and 59 in 48 under anims own; Step 4.90k: the golem's
-  run read 1.391 with its rider's feet, 1.763 by its own six, the one
-  cell that moves); more than half of those that plant must move back (a toe
+  keep `planted`'s 0.005) of its own lowest point, any foot whose lowest
+  stays more than `FOOT_LIFT` (0.1) over the lowest foot's left out,
+  whatever its name or chain: it never reaches the floor (the sleeths'
+  ankles turn with the leg while the feet under them are down, the
+  rider's feet of "overlord and golem" ride 0.44 up, the skrits' hocks
+  0.32-0.47 and catalisk's feet 0.30-0.34 over its toes; Step 4.90i,
+  from the batch's sitting: the sleeths' run read 0.605 against the
+  0.77-0.86 its feet move at in game, the noreht's hooves 0.392 against
+  0.48-0.54, now 0.856 and 0.505, the band and the ankles moving 68
+  cells in 59 species under anims garret4 and 59 in 48 under anims own;
+  Step 4.90k: the golem's run read 1.391 with its rider's feet, 1.763 by
+  its own six; Step 4.92a, AZ-880, from 4.91e's sitting: the skrits' run
+  read 3.575 with their hocks, its floor feet sliding 0.76 of the ground
+  in game, where every band passes only for a cell in 4.59-5.39, now
+  4.726; the rule moves 13 cells in 9 species in each anims mode, the
+  skrits' run and walk, 0.900 to 1.079, and catalisk's five run, 1.362
+  to 1.418); more than half of those that plant must move back (a toe
   tip rolls forward as a foot lifts: the sleeths 3 of 4, guard_earth 4 of
   6), and their mean, the speed, must be at least `PLANT_MIN`. Where they
   don't (a floating body: the air and fire elementals, firedrake, the

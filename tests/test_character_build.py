@@ -844,20 +844,26 @@ def test_a_gaits_planted_speed_reads_its_whole_stance_and_leaves_out_an_ankle_of
         assert plants(characters, body, clip) == (pytest.approx(speed, abs=0.0005), how), body
 
 
-def test_a_riders_feet_that_never_reach_the_floor_are_left_out_of_a_gaits_planted_speed():
-    """AZ-869 (Step 4.90k, the review of Step 4.90i): ``plants`` left out
-    only an ankle more than 0.1 of the height over the lowest foot, so
-    "overlord and golem"'s run (golem_ol's walk there) counted its rider's
-    feet, ol_foot_left and ol_foot_right, the last bones of his legs,
-    0.44-0.45 of the height up and never on the floor: 1.391 against the
-    1.763 the golem's six feet move at, so its feet would outrun the
-    ground by 0.27 of it.  A foot that high with no foot under it in its
-    chain is left out too; one with a foot under it moves with that leg
-    and stays (the skrits' foot_*_1, 0.47 up: their walk 0.900, which the
-    sitting passed)."""
+def test_a_gait_is_timed_by_the_feet_that_reach_the_floor():
+    """AZ-880 (Step 4.92a; 4.90k's rider test folded in, the same rule
+    now): ``plants`` left out a foot more than 0.1 of the height over the
+    lowest foot only where it was an ankle or had no foot under it, so
+    the skrits' hocks (foot_*_1: 0.32-0.33 of the height up in their run,
+    moving back 1.22 and 1.33 while the four bones under them moved
+    3.98-6.22) counted: their run read 3.575, and in game (4.91e's
+    sitting) its floor feet slid -0.76 at the tight bands, every band
+    passing only for a cell in 4.59-5.39.  Any foot that high is now left
+    out, whatever its name or chain: the skrits' run 4.726 and walk 1.079
+    (hocks 0.47 up), catalisk's run 1.418 by its twelve toes (its feet
+    0.30-0.34 up); "overlord and golem"'s run (golem_ol's walk) still
+    leaves out its rider's feet, 0.44-0.45 up (1.763; 1.391 with them),
+    and the sleeths' walk its ankles (0.856)."""
     characters = _vanilla("gamedata/characters.xbr")
-    for body, clip, speed in (("golem_ol", "walk", 1.763), ("skrit", "walk", 0.900)):
-        assert plants(characters, body, clip) == (pytest.approx(speed, abs=0.0005), "by its planted feet"), body
+    for body, clip, speed, how in (
+            ("skrit", "run", 4.726, "by its planted feet"), ("skrit", "walk", 1.079, "by its planted feet"),
+            ("catalisk", "run", 1.418, "by its planted feet"), ("golem_ol", "walk", 1.763, "by its planted feet"),
+            ("water_lizard", "walk", 0.856, "by the 3 of its 4 planted feet that move back")):
+        assert plants(characters, body, clip) == (pytest.approx(speed, abs=0.0005), how), (body, clip)
 
 
 def test_a_body_with_no_run_of_its_own_runs_on_garrets_baked_run_timed_by_its_planted_feet():
