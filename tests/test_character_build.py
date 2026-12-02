@@ -37,7 +37,7 @@ from azurkit.tools.characters._player_character import (
     attack_move, attacks, backward_fills, bakes, camera_plan, camera_shape, field_damage, field_switches,
     follow_hands, hang_loop, hang_scale, hang_top, hold_ahead, loose_bones, move_window, movement_size, planted,
     plants, player_models,
-    quiet_fills, rest_distance, scripted_switches, size_scale, size_shape, staff_scales, standard_rate, stride,
+    quiet_fills, rate_copies, rest_distance, scripted_switches, size_scale, size_shape, staff_scales, standard_rate, stride,
     stride_cells, substitutes, swim_margins, touch_query, windup,
 )
 from azurkit.tools.characters._player_damage_marker import (
@@ -966,6 +966,45 @@ def test_a_backward_gait_slot_plays_its_forward_twins_clip_run_back():
     assert planted(built, "golem_ol", "bw/walk") == pytest.approx(-planted(built, "golem_ol", "walk"), rel=0.02)
     assert any("its walk_backwards plays its walk run back as characters/golem_ol/bw/walk, its run_backwards "
                "plays its walk run back as characters/golem_ol/bw/walk" in note for note in notes)
+
+
+def test_a_backward_slot_runs_back_the_rate_or_quiet_copy_its_twin_plays(monkeypatch):
+    """AZ-881's backward_fills (Step 4.93e): where the forward twin finally
+    plays W28's rate copy (``r/<clip>``, the run slots' copy of the clip a
+    walk slot plays too) or W22's quiet copy (``q/<clip>``, the clip
+    without its tracks on the body's scripted switches), the backward slot
+    plays that very copy run back (``bw/r/<clip>``, ``bw/q/<clip>``),
+    timed as its fill, so the twin's cell times it.  No species or
+    built-in recipe reaches either (W28 copies only for a rigged variant,
+    and no vanilla gait keys a scripted switch), so golem_ol ("overlord and
+    golem", whose walk and run slots both play its walk) takes W28's copies
+    as the build makes them, and W22's as quiet_fills makes them with the
+    m_chamber its walk keys taken for a scripted switch: run back, the
+    quiet copy still keys none of it."""
+    characters, index = _vanilla("gamedata/characters.xbr"), _vanilla("gamedata/index/index.xbr")
+    data = XbrDocument.from_bytes(_vanilla("gamedata/config.xbr")).keyed_section("critters_critter_data")
+    garret4, his = read_body(characters, "garret4"), _doubles(data, "garret4", _STRIDE)
+    body = read_body(characters, "golem_ol")
+    fills = slot_fills(body, garret4, "garret4", baked=bakes(body, "garret4"))
+    monkeypatch.setattr("azurkit.tools.characters._player_character.scripted_switches",
+                        lambda characters, body: {"m_chamber"})
+    quiets, quiet_clips = quiet_fills(characters, body, fills)
+    rated, walk = rate_copies(body, fills), retarget.named_clip(characters, "golem_ol", "walk")
+    grown, _ = retarget.add_clips(characters, index, "golem_ol",
+                                  quiet_clips | {name: walk for name, _ in rated.values()})
+    body, chamber = read_body(grown, "golem_ol"), body.markers.index("m_chamber")
+    assert any(track.target == chamber for track in walk.markers)
+    for table, back in ((fills | rated, {13: "bw/walk", 14: "bw/r/walk"}),
+                        (fills | quiets, {13: "bw/q/walk", 14: "bw/q/walk"})):
+        got, clips = backward_fills(grown, body, table, his)
+        assert (got, sorted(clips)) == ({k: (name, table[k][1]) for k, name in back.items()},
+                                        sorted(set(back.values())))
+        for name, clip in clips.items():
+            source = retarget.named_clip(grown, "golem_ol", name.removeprefix("bw/"))
+            same = retarget.write_clip(clip) == retarget.write_clip(retarget.reversed_clip(
+                source, [n for n, _ in body.bones], list(body.markers)))
+            assert same, name
+    assert not any(track.target == chamber for track in clips["bw/q/walk"].markers)
 
 
 def test_a_model_whose_roll_clip_has_no_root_motion_rolls_garret4s_roll():
