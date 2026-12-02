@@ -6,6 +6,7 @@ what Modkit's asserted on the same inputs; the simulator checks run on ``devkit.
 
 from __future__ import annotations
 
+import json
 import math
 import statistics
 import struct
@@ -33,8 +34,9 @@ from azurkit.tools.characters._player_character import (
     ROLL_HOOK_VA, SEARCH_HOOK, SEARCH_SHIM, SEARCH_SITES, SHIM_HOOKS, SIZED_ROLL, STAFF_WALLS, STAFF_X1,
     STANCE_HOOK, STANCE_SHIM, SUPPORT, SURFACE_FLOOR, SURFACE_SLOTS, SWIM_BOB, SWIM_MARGINS, TOUCH_HOOK, UNSEEN,
     WINDUP_MAX, ActionPoint, AttackLogic, _FEET, _STRIDE, _doubles, _refusal, _species, action_point, at_point,
-    attack_move, attacks, bakes, camera_plan, camera_shape, field_damage, field_switches, follow_hands, hang_loop,
-    hang_scale, hang_top, hold_ahead, loose_bones, move_window, movement_size, plants, player_models,
+    attack_move, attacks, backward_fills, bakes, camera_plan, camera_shape, field_damage, field_switches,
+    follow_hands, hang_loop, hang_scale, hang_top, hold_ahead, loose_bones, move_window, movement_size, planted,
+    plants, player_models,
     quiet_fills, rest_distance, scripted_switches, size_scale, size_shape, staff_scales, standard_rate, stride,
     stride_cells, substitutes, swim_margins, touch_query, windup,
 )
@@ -42,10 +44,11 @@ from azurkit.tools.characters._player_damage_marker import (
     BOX, BOXES_SIZE, DAMAGE_MARKER, GARRET4_FORWARD, SHIM as DAMAGE_MARKER_SHIM, garret4_boxes,
 )
 from azurkit.tools.characters._player_slots import (
-    ANIMS, BASE_CLIPS, HOOK as SLOTS_HOOK, JUMPS, SHIM as SLOTS_SHIM, TABLE as SLOTS_TABLE, X9, slot_fills,
+    ANIMS, BASE_CLIPS, HOOK as SLOTS_HOOK, JUMPS, SHIM as SLOTS_SHIM, TABLE as SLOTS_TABLE, X9, recipe_fills,
+    slot_fills,
 )
 from azurkit.tools.characters._player_sounds import XBE_SOUND_SITES
-from azurkit.tools.characters._player_variants import overlay
+from azurkit.tools.characters._player_variants import BUILTIN, overlay
 from azurkit.tools.characters._player_victory import KEEPS_STAND_IN, VICTORY_CLIPS, victory_copies
 from azurkit.tools.characters import _player_weapons as pw
 from azurkit.tools.characters._player_weapons import CAST_SWITCH, _staff_hold, weapons
@@ -922,6 +925,47 @@ def test_a_body_with_no_run_of_its_own_runs_on_garrets_baked_run_timed_by_its_pl
     assert cells.find_cell("garret4", run, None).double_value == pytest.approx(speed, abs=1e-5)
     assert speed == pytest.approx(3.824, abs=0.0005)
     assert any(f"{run} {speed:g} (g4/run: by its planted feet)" in note for note in notes)
+
+
+def test_a_backward_gait_slot_plays_its_forward_twins_clip_run_back():
+    """AZ-881 (Step 4.92b; D1378's twin rule kept): 0x30D90 plays
+    walk_backwards (13) and run_backwards (14) at their forward twin's cell
+    and a positive rate, and X11 filled them with the very clip the twin
+    plays (no body has a backward clip of its own), so the feet slid
+    forward about twice the ground (4.91e's sitting: "overlord and
+    golem"'s run backward 1.9-2.1 of it, town_female_2's walk backward
+    1.7-1.9).  Where that clip's feet plant, the slot now plays it run
+    back, every track key for key as a recipe's ``reverse`` (``bw/``), so
+    they slide as the twin's do: "overlord and golem" its walk in both
+    (X11's table names it, characters.xbr holds it, its planted speed its
+    walk's negated, and the note says so); town_female_2 her walk in 13,
+    garret4's baked run_backwards still in 14; town_girlchild_1 her run in
+    both; a recipe's own slots (booblord's) and a floating body's
+    (air_elemental's walk and run) stay as they were."""
+    characters = _vanilla("gamedata/characters.xbr")
+    data = XbrDocument.from_bytes(_vanilla("gamedata/config.xbr")).keyed_section("critters_critter_data")
+    garret4, his = read_body(characters, "garret4"), _doubles(data, "garret4", _STRIDE)
+    recipe = recipe_fills(json.loads(BUILTIN.read_text(encoding="utf-8"))["booblord"]["slots"])
+    for name, slots, back in (
+            ("townspeople/female_2", {}, {13: "bw/walk"}),
+            ("townspeople/girlchild_1", {}, {13: "bw/run", 14: "bw/run"}),
+            ("townspeople/female_2", recipe, {}), ("air_elemental", {}, {})):
+        body = read_body(characters, name)
+        fills = slot_fills(body, garret4, "garret4", baked=bakes(body, "garret4"))
+        fills = {k: v for k, v in fills.items() if k not in slots} | slots
+        got, clips = backward_fills(characters, body, fills, his, frozenset(slots))
+        assert ({k: c for k, (c, _) in got.items()}, sorted(clips)) == (back, sorted(set(back.values()))), name
+    notes: list[str] = []
+    game = _swap("overlord and golem", lines=notes, sounds="garret4")
+    built, xbe = bytes(game["characters.xbr"]), bytes(game["default.xbe"])
+    table = resolve_va_to_file(xbe, trampoline_symbol_va(xbe, SLOTS_HOOK, SLOTS_TABLE,
+                                                         shim_source=SLOTS_SHIM.source_path()))
+    named = [table + 6 * 0x52 + struct.unpack_from("<82H", xbe, table)[k] - 1 for k in (13, 14)]
+    assert [xbe[at:xbe.index(b"\0", at)] for at in named] == [b"bw/walk", b"bw/walk"]
+    assert _clip(built, "characters/golem_ol/bw/walk")[1] > 0
+    assert planted(built, "golem_ol", "bw/walk") == pytest.approx(-planted(built, "golem_ol", "walk"), rel=0.02)
+    assert any("its walk_backwards plays its walk run back as characters/golem_ol/bw/walk, its run_backwards "
+               "plays its walk run back as characters/golem_ol/bw/walk" in note for note in notes)
 
 
 def test_a_model_whose_roll_clip_has_no_root_motion_rolls_garret4s_roll():

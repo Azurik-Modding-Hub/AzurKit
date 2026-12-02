@@ -213,7 +213,8 @@ then. Lengths are model units (about a metre), in the body's frame: x right, y f
   ground, as does a walk or run the recipe leaves to the body where Garret's stride can't time it (a body whose
   feet don't plant keeps its species' rate). The run and run_backwards it leaves to a body with no run of its own
   play Garret's, fitted to the body's legs where his moves fit its rig (the townsfolk, the golem), else the body's
-  closest own clip (its walk where it has one). A victory clip may not deal damage. Own mode only.
+  closest own clip (its walk where it has one). A walk_backwards or run_backwards it leaves that would play its forward
+  twin's very clip plays that clip run back, where its feet plant. A victory clip may not deal damage. Own mode only.
 - `victory_cancel`: seconds after which a push of the stick ends a victory (left out, it plays whole).
 - `drain`: `{"targets": "nearest"}` (the default) or `"all"`: whom a column playing the base's own life drain
   takes life from.

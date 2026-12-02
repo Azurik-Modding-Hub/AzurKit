@@ -1431,6 +1431,19 @@ are the Characters section's.
   reversed walk still steps on a footfall (`RE_XBE.md`). The Moves tab
   offers a reverse in the slots' and idles' menus, never a column's, and
   drops an unpicked one with the bake it plays (`moves.mjs`'s `prune`).
+  X11's own fills do the same (Step 4.92b, AZ-881): no body has a
+  backward clip of its own, so slots 13 and 14 played the very clip their
+  twin plays, forward, and its feet slid forward about twice the ground
+  (4.91e's sitting: "overlord and golem"'s run backward 1.9-2.1 of it,
+  town_female_2's walk backward 1.7-1.9). Where that clip's feet plant
+  (W7's test: the calibration takes it or `plants` times it) the slot
+  plays it run back, `bw/<clip>` (`backward_fills`), made from the clip
+  the twin finally plays (`bw/r/<clip>` from W28's rate copy, a W22 quiet
+  copy's likewise), written beside the build's other clips and named in
+  X11's table and the build's note: 50 species under anims garret4 and
+  52 under anims own. A recipe's slots, a baked `g4/` backward clip and a
+  body that floats or has no feet stay as they were; one cell times both
+  slots, so the reverse slides as its twin does.
 - **What a swap writes with** (Step 4.3a1): `core/xbr/append.py`
   (`append_resources`: new resources on pages after the last payload, their
   named rows, names and relocation rows; `rewrite_payloads`: a payload

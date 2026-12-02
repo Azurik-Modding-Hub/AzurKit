@@ -612,6 +612,7 @@ from azurkit.tools.characters.retarget import (
     quiet,
     named_clip,
     read_clip,
+    reversed_clip,
     role_map,
 )
 from azurkit.tools.characters.index_xbr import IndexRecord, add_index_records, parse_index_xbr
@@ -9698,6 +9699,20 @@ def _dress(game, species: str, mode: str, missing_anims: str | None, size: str =
             game["characters.xbr"], game["index.xbr"] = bytearray(grown), bytearray(index)
             characters = grown
             fills |= rated
+    if fills:   # X11 (Step 4.92b, AZ-881): a backward gait slot plays its forward twin's clip run back, the clip
+        # that twin finally plays (W22's and W28's copies), so its feet keep pace with the ground
+        try:
+            backs, back_clips = backward_fills(characters, body, fills | quiets, _doubles(
+                doc.keyed_section("critters_critter_data"), PLAYER, _STRIDE), frozenset(slotted))
+            if back_clips:
+                grown, index = add_clips(bytes(game["characters.xbr"]), bytes(game["index.xbr"]), body.name,
+                                         back_clips)
+                game["characters.xbr"], game["index.xbr"] = bytearray(grown), bytearray(index)
+                characters = grown
+        except ValueError as exc:
+            raise ValueError(f"--player-character {species!r}: {exc}") from None
+        fills |= backs
+        quiets = {k: v for k, v in quiets.items() if k not in backs}
     styled, before = 0, dressed_key
     if variant is not None and (variant.arms or variant.arm_clips or variant.poses):   # W28 (Step 2.143, D428): every
         # clip's arms (and a recipe's poses, Step 2.154), each once
@@ -9839,6 +9854,53 @@ ALIGNED_SLOTS, ALIGNED_RATE = (60, 62, 63, 64, 65, 66), 1.5
 """The ladder's latches and top and the ledge hoists, which the move-state
 setter's callers set to 0x1980E0's 1.5 through 0x30940 (0x870F7,
 0x87929, 0x87F55, 0x87444, 0x86D9E)."""
+
+
+REVERSE_DIR = "bw/"
+"""Where X11's backward gait slots get their forward twin's clip run back
+(Step 4.92b, AZ-881): ``characters/<body>/bw/<clip>`` (:func:`backward_fills`;
+``bw/r/<clip>`` where the twin plays W28's :data:`RATE_DIR` copy)."""
+
+
+def backward_fills(characters: bytes, body: Body, fills: dict[int, tuple[str, float]], his: dict[str, float | None],
+                   keep=frozenset()) -> tuple[dict[int, tuple[str, float]], dict[str, Clip]]:
+    """X11's fills for the backward gait slots (``walk_backwards`` 13,
+    ``run_backwards`` 14: :data:`GAIT_TWINS`) that would play the very clip
+    their forward twin (8, 9) plays, where that clip's feet plant (W7's
+    test: :func:`stride_cells` times it on garret4's calibration, ``his``,
+    or by :func:`plants`): the clip run back
+    (:func:`~azurkit.tools.characters.retarget.reversed_clip`, every bone
+    and marker track key for key) as ``bw/<clip>`` (:data:`REVERSE_DIR`),
+    timed as the fill was, and those clips (a name under the body -> its
+    clip).  0x30D90 plays a backward slot at its twin's cell and a positive
+    rate, so the twin's clip played forward there slid its feet forward
+    twice the ground (Step 4.92b, AZ-881: "overlord and golem"'s run
+    backward 1.9-2.1 of it, town_female_2's walk backward 1.7-1.9);
+    its reverse slides as the twin does.  ``fills`` is X11's table as the
+    slots play it (W22's quiet copies and W28's rate copies in it, so the
+    reverse is of the clip the twin finally plays); a slot of ``keep`` (a
+    recipe's ``slots``), a baked ``g4/`` backward clip, a body's own clip of
+    the slot's name and a body whose feet don't plant (one that floats, an
+    object) are left as they are.  :class:`ValueError` names a track that
+    can't be run back (a held key; no vanilla clip has one)."""
+    plays = {k: c for k, n in enumerate(BASE_CLIPS) for c in body.clips if c.casefold() == n} | {
+        k: c for k, (c, _) in fills.items()}
+    out: dict[int, tuple[str, float]] = {}
+    clips: dict[str, Clip] = {}
+    for back, ahead in GAIT_TWINS.items():
+        slot, twin = BASE_CLIPS.index(back), BASE_CLIPS.index(ahead)
+        clip = plays.get(twin)
+        if slot in keep or slot not in fills or clip is None or fills[slot][0] != clip:
+            continue
+        if _STRIDE[STRIDE_SLOTS.index(twin)] not in stride_cells(characters, body, {twin: clip},
+                                                                 dict.fromkeys(_STRIDE), his):
+            continue   # its feet don't plant: it floats, or has none
+        name = REVERSE_DIR + clip
+        if name not in clips:
+            clips[name] = reversed_clip(named_clip(characters, body.name, clip), [n for n, _ in body.bones],
+                                        list(body.markers), what=clip)
+        out[slot] = (name, fills[slot][1])
+    return out, clips
 
 
 def rate_copies(body: Body, fills: dict[int, tuple[str, float]]) -> dict[int, tuple[str, float]]:
@@ -11478,6 +11540,12 @@ def apply_player_model(game, species: str, *, mode: str = DEFAULT_MODE, size: st
                else ", ".join(map(str, slots)))
             for name, slots in quieted.items())
                   + ", without the markers that start its default fx's camera or critter generator (W22)")
+    backward = {k: c for k, (c, _) in sorted(fills.items())
+                if BASE_CLIPS[k] in GAIT_TWINS and c.startswith(REVERSE_DIR)}
+    if backward:   # Step 4.92b, AZ-881
+        wings += ("; " + ", ".join(f"its {BASE_CLIPS[k]} plays its {c[len(REVERSE_DIR):]} run back as "
+                                   f"characters/{body.name}/{c}" for k, c in backward.items())
+                  + ", so its feet keep pace with the ground backward as forward (X11)")
     if size_s != 1.0:
         wings += f"; {touch_words(size_s)}, {walk_words(walk)}"
     if voiced:
@@ -11986,6 +12054,7 @@ __all__ = [
     "RATE_MARGIN",
     "REACH_BUMP",
     "REFUSED",
+    "REVERSE_DIR",
     "RING_COLUMNS",
     "RING_ENTRY",
     "RING_SIZE",
@@ -12126,6 +12195,7 @@ __all__ = [
     "player_models",
     "projectile_row",
     "quiet_fills",
+    "backward_fills",
     "reach_misses",
     "remeshes",
     "rest_distance",

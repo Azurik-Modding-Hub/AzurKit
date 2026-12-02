@@ -2618,7 +2618,9 @@ def test_a_variants_jiggle_bones_swing_on_real_time_springs_or_baked_keys(usa_is
     (Her ``slots`` name her walk in both gaits here, Step 2.171: AZ-648's
     copy is about a clip both play; left to the body, her run slot would
     play garret4's baked run, and her run_backwards slot, which a recipe
-    names with its twin, plays his baked run_backwards, Step 4.90f.)"""
+    names with its twin, plays his baked run_backwards, Step 4.90f; her
+    walk_backwards slot plays her walk run back, ``bw/walk``, keyed at
+    the walk slot's rate, Step 4.92b.)"""
     with _building(usa_iso):
         _springs(usa_iso, monkeypatch, tmp_path)
 
@@ -2676,7 +2678,8 @@ def _springs(usa_iso, monkeypatch, tmp_path) -> None:
         f"loincloth_{side}_{k}": "hem" if k == 4 else "cloth" for side in ("front", "back") for k in range(1, 5)}
     sash = {c["root"]: c for c in model_chains.chains(bytes(plain["characters.xbr"]), "townspeople/female_2")["chains"]}
     assert [(sash[f"loincloth_{side}_1"]["keyed"], sash[f"loincloth_{side}_1"]["unkeyed"]) for side in ("front", "back")
-            ] == [(60, [])] * 2   # her v3 stand-in's 59 clips and the test's press (idle's keys and the lift)
+            ] == [(61, [])] * 2   # her v3 stand-in's 59 clips, her walk run back (bw/walk, Step 4.92b) and the
+    # test's press (idle's keys and the lift)
     assert word("_player_model_jiggle_bones", jiggle_rt.TABLE_SIZE) == jiggle_rt.table(
         springs["rows"], bones_n, 1.0, springs["drawn"])
     assert word("_player_model_jiggle_scene", 4) == struct.pack("<I", 0x1BF63C)
@@ -2713,7 +2716,8 @@ def _springs(usa_iso, monkeypatch, tmp_path) -> None:
     still = {f"characters/{body}/{c}" for c in variant.jiggle.still}
     cycled = set(variant.jiggle.loops)
     run = f"characters/{body}/r/walk"
-    assert set(mine) == set(theirs) | {run} and len(mine) == 61 and len(still) == 4   # g4/run_backwards: 4.90f
+    assert set(mine) == set(theirs) | {run} and len(mine) == 62 and len(still) == 4   # g4/run_backwards: 4.90f;
+    # bw/walk: 4.92b
     jig = {k for k, _ in bones.values()}   # Step 2.168: a recipe's own clip plays its keys on a jiggle bone
     own = {key for key, (_, clip) in theirs.items() if any(tr.target in jig for tr in clip.bones)}
     assert {key.rsplit("/", 1)[-1] for key in own} == {"press"}
@@ -2761,6 +2765,7 @@ def _springs(usa_iso, monkeypatch, tmp_path) -> None:
     rate = {c: anims.find_cell(c, "Rate", i).double_value for i, c in enumerate(anims.col_names())}
     assert (cell["walkSpeed"], cell["runSpeed"], round(drawn, 6)) == (5.0, 14.0, 1.15)
     for name, at in (("walk", 0.8 * 5.0 / (drawn * cell["walkAnimSpeed"])),
+                     ("bw/walk", 0.8 * 5.0 / (drawn * cell["walkAnimSpeed"])),
                      ("r/walk", cell["runSpeed"] / (drawn * cell["runAnimSpeed"])), ("g4/climb_up", 2.0),
                      ("g4/climb_start", 1.5), ("g4/step_up", 3.0),
                      ("g4/ouch_1", mine[f"characters/{body}/g4/ouch_1"][1].length / 0.4),

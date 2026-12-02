@@ -134,7 +134,8 @@ In the page's Characters tab, or from the command line (`azurkit build --charact
 - **Two ways to play:** the creature's own moves (the default), or Garret's exact moves in its skin.
 - **Any size:** the body's own or Garret's height, times any scale you like.
 - **Borrowed moves:** Garret's moves fill a body's gaps; a townsperson or the golem with no run of its own runs
-  Garret's run, fitted to its legs.
+  Garret's run (and his backward run), fitted to its legs. Elsewhere a body that walks on the floor walks and runs
+  backward on its own walk or run played in reverse, its feet keeping pace with the ground.
 - **Speed that fits:** walk and roll speed scale with the body, its feet keep pace with the ground as it walks and
   runs, and the speed toggle flips to its own pace.
 - **Weapons:** Garret's Axion staff, the farmer's hoe, Balthazar's magic, the spin attack or bare hands. With the
