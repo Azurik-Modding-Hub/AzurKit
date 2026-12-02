@@ -547,7 +547,8 @@ def test_the_speed_toggle_flips_a_worn_bodys_walk_and_roll_to_the_bodys_own(usa_
     assert abs(r * r - 1.0988) < 1e-4 and struct.pack("<I2f", 1, 14 * r, 7 * r) in xbe
 
 
-def test_the_shim_data_a_build_declares_is_the_marker_x3_writes_each_tick(usa_iso, monkeypatch):
+def test_the_shim_data_a_build_declares_is_each_shims_landed_data_and_the_marker_x3_writes_each_tick(
+        usa_iso, monkeypatch, booblords):
     """AZ-300 (Modkit's test, Step 4.24c): X3 rewrites its damage marker in
     SHIMS every tick, and the xemu harness's boot-build compared every SHIMS
     byte with the build's, so it refused every flicken build. The build's
@@ -557,22 +558,58 @@ def test_the_shim_data_a_build_declares_is_the_marker_x3_writes_each_tick(usa_is
     its shim's relocations, never a fixed address), holds the 0x34-byte marker
     X3 points critter+0x218 at and every SHIMS byte a tick of X3 writes, in
     the attack window and out of it, the marker's centre and window among
-    them; the vanilla XBE has none. X12's attack hook and X44 share 0x7E3F0:
-    a farmer's default build (X12) and keylord's with the Axion staff (X44)
-    each declare the 0x40-byte key buffer of the one it landed there, and
-    the other's object at that hook raises nothing (AZ-688)."""
+    them; the vanilla XBE has none. Every player-model shim's spans are
+    pinned so (Step 4.93f, D10: 4.24c's port pinned X3's alone): in each
+    build here each landed hook declares its committed object's writable
+    sections size for size, each ending ``CODE_GAP`` before the end of a
+    room the swap carved writable, one span a room, and the builds land
+    every object that has one, so a span that grows or moves fails by its
+    hook's name. X12's attack hook and X44 share 0x7E3F0: a farmer's
+    default build (X12) and keylord's with the Axion staff (X44) each
+    declare the key buffer of the one it landed there, and the other's
+    object at that hook raises nothing (AZ-688)."""
     from unicorn import UC_HOOK_MEM_WRITE
 
     from azurkit.core import xbe
     from azurkit.tools.characters import _player_borrow as borrow
+    from azurkit.tools.characters import _player_character as swap
     from azurkit.tools.characters._player_damage_marker import DAMAGE_MARKER
     from devkit.sim.l2 import Sim
     from devkit.xemu import shim_ranges
 
     monkeypatch.setenv(gate.USA.env, str(usa_iso))
+    for where in ("CLIPS", "SOUNDS"):   # the content folder booblords installed into (read at import: the default)
+        monkeypatch.setattr(_player_variants, where, content.ROOT / where.lower())
+    sizes = {o.stem: sorted(len(s.data) for s in coff.parse(o.read_bytes()).sections if s.writable and s.landed)
+             for o in Path(ports.__file__).with_name("player_model").glob("*.o")}   # each object's .data and .bss
+    landed: set[str] = set()
 
-    _, base, layers, _, _ = sdk._plan({"iso": str(usa_iso), "character": {"species": "flicken"}})
-    built = bytes(compose(base, layers)[0][characters.XBE])
+    def spans(recipe: dict) -> tuple[bytes, set[str]]:
+        """``recipe``'s built XBE, each landed hook's spans checked, and those hooks' names."""
+        _, base, layers, _, _ = sdk._plan({"iso": str(usa_iso), "character": recipe})
+        built = bytes(compose(base, layers)[0][characters.XBE])
+        shims = next(s for s in xbe.sections(built) if s.name == xbe.SHIMS)
+        rooms = [(shims.va + c.offset - shims.raw, shims.va + c.offset - shims.raw + c.size)
+                 for la in layers if la.tool == characters.TOOL for c in la.claims if c.writable]
+        declared, hooks = [], set()
+        with shim_ranges.building(built):
+            for hook, shim in swap.SHIMS:
+                if ports.verify_trampoline_patch(built, hook) != "applied":
+                    continue
+                try:
+                    found = ports.trampoline_shim_data(built, hook, shim_source=shim.source_path())
+                except ValueError:   # X12's attack hook and X44 share 0x7E3F0: the other's object isn't the code there
+                    continue
+                stem, who = Path(hook.shim_object).stem, f"{recipe['species']}: {hook.label}"
+                assert sorted(hi - lo for lo, hi in found) == sizes[stem], who
+                assert all(any(at + xbe.CODE_GAP <= lo and hi + xbe.CODE_GAP == end for at, end in rooms)
+                           for lo, hi in found), who
+                declared, hooks = declared + found, hooks | {hook.name}
+                landed.add(stem)
+        assert shim_ranges.player_model(built) == sorted(declared) and len(rooms) == len(declared), recipe["species"]
+        return built, hooks
+
+    built, _ = spans({"species": "flicken"})
     shims = next(s for s in xbe.sections(built) if s.name == xbe.SHIMS)
     data = shim_ranges.player_model(built)
     covered = {va for start, end in data for va in range(start, end)}
@@ -594,14 +631,14 @@ def test_the_shim_data_a_build_declares_is_the_marker_x3_writes_each_tick(usa_is
         assert set(range(marker + 4, marker + 0x10)) | set(range(marker + 0x2C, marker + 0x34)) <= written
     with iso.Reader(usa_iso) as r:
         assert shim_ranges.player_model(r.read(characters.XBE)) == []
-    for recipe, hook, shim in (({"species": "town_male_farmer_1"}, borrow.ATTACK, borrow.SHIM),
-                               ({"species": "keylord", "sounds": "garret4", "weapon": "axion_staff"}, borrow.FIRST,
-                                borrow.FIRST_SHIM)):
-        _, base, layers, _, _ = sdk._plan({"iso": str(usa_iso), "character": recipe})
-        built = bytes(compose(base, layers)[0][characters.XBE])
-        with shim_ranges.building(built):
-            (lo, hi), = ports.trampoline_shim_data(built, hook, shim_source=shim.source_path())
-        assert hi - lo == 0x40 and (lo, hi) in shim_ranges.player_model(built), recipe["species"]
+    for recipe, hook, other in (({"species": "town_male_farmer_1"}, borrow.ATTACK, borrow.FIRST),
+                                ({"species": "keylord", "sounds": "garret4", "weapon": "axion_staff"}, borrow.FIRST,
+                                 borrow.ATTACK)):
+        _, hooks = spans(recipe)
+        assert hook.name in hooks and other.name not in hooks, recipe["species"]
+    for recipe in ({"species": "beamlord"}, {"species": "splinter"}, {"species": "booblord", "weapon": "bare_hands"}):
+        spans(recipe)   # what the builds above land none of: X21, X28, X37, X38, X41 and X48; X10; X42 and X45
+    assert sorted(stem for stem, sized in sizes.items() if sized and stem not in landed) == []
 
 
 @pytest.mark.parametrize("release", RELEASES)
