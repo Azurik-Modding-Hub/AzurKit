@@ -800,15 +800,19 @@ def test_apply_writes_a_verified_plan_keeps_one_undo_and_puts_a_failed_one_back_
 
 
 # Stands in for the JVM, which runs under analyzeHeadless and launch.sh: it
-# writes the project's database over and over, as a long save would.
+# writes the project's database over and over, as a long save would, until
+# it is killed (two minutes at most, so a kill that failed leaves no writer
+# for long), and touches ``started`` once it has written.
 WRITER = """\
 import pathlib, sys, time
-pathlib.Path(__file__).with_name("started").touch()
+started = pathlib.Path(__file__).with_name("started")
 db = pathlib.Path(sys.argv[1], sys.argv[2] + ".rep", "idata", "00", "00000000.gbf")
-for _ in range(200):
+end = time.monotonic() + 120
+while time.monotonic() < end:
     try:
         with open(db, "ab") as f:
             f.write(b"x")
+        started.touch()
     except OSError:  # a restore has the project aside for a moment
         pass
     time.sleep(0.05)
@@ -835,6 +839,22 @@ def test_an_apply_ends_its_whole_ghidra_and_never_restores_under_one_that_holds_
         (support / "analyzeHeadless").chmod(0o755)
     monkeypatch.setattr(ghidra_serve, "tools_dir", lambda: tmp_path / "tools")
     monkeypatch.setattr(ghidra_apply, "_TIMEOUT", 2)
+
+    class FromItsFirstWrite(subprocess.Popen):
+        """The run's 2 s counted from the writer's first write, not its
+        spawn: on a busy host Python's own start outlasted them (AZ-877).
+        The 60 s only stops a writer that never starts from holding the
+        test; it fails below, naming ``started``."""
+
+        def communicate(self, input=None, timeout=None):
+            deadline = time.monotonic() + 60
+            while (timeout is not None and not (support / "started").exists() and self.poll() is None
+                   and time.monotonic() < deadline):
+                time.sleep(0.02)
+            return super().communicate(input, timeout)
+
+    monkeypatch.setattr(ghidra_apply, "subprocess", SimpleNamespace(**{**vars(subprocess),
+                                                                       "Popen": FromItsFirstWrite}))
     plan, sha = plan_file(tmp_path)
     before = manifest(gpr)
     r = ghidra_apply.apply_plan(gpr, plan, sha, work_root=tmp_path / "work")
