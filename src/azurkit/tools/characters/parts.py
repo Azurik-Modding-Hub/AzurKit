@@ -380,6 +380,6 @@ def size_of(part: tuple) -> int:
     return len(pages) + (0 if spans is None else spans.itemsize * len(spans))
 
 
-__all__ = ["HEARD", "LOCK", "NOT_SOURCES", "OFF", "OTHERS", "PAGE", "ROOM", "SOURCES", "STORE", "VERSION", "Pickled",
-           "clear", "delta", "digest", "dump", "frame", "get", "held", "key", "load", "put", "size_of", "stamps",
-           "undelta"]
+__all__ = ["FACTS", "HEARD", "KERNELS", "LOCK", "NOT_KERNELS", "NOT_SOURCES", "OFF", "OTHERS", "PAGE", "ROOM", "ROWS",
+           "SOURCES", "STORE", "VERSION", "Pickled", "clear", "delta", "digest", "dump", "frame", "get", "held", "key",
+           "load", "put", "size_of", "stamps", "undelta"]

@@ -2794,7 +2794,8 @@ def test_the_parts_version_moves_with_what_a_dress_runs_and_not_with_a_facts_row
     changed or removed, or a dress kernel edited, another, and the pin is then written whole again. Every
     ``native/*.c`` is one of ``parts.KERNELS`` or ``NOT_KERNELS``, no module of the swap's reaches a kernel of the
     latter, and every module the swap imports is one of the sources or one ``parts.OTHERS`` says no part reads, so
-    a new one can't slip out of the version."""
+    a new one can't slip out of the version; every constant ``parts`` declares (``scripts/parts_version.py`` reads
+    them) is in its ``__all__``."""
     import ast
     import shutil
 
@@ -2842,6 +2843,7 @@ def test_the_parts_version_moves_with_what_a_dress_runs_and_not_with_a_facts_row
     assert parts_version.write(copy) != base and parts_version.stale(copy) == []   # the pin whole again: the new row
     assert "a_packs_function" in parts_version.read_pin(copy)["rows"]["usa"]["functions"]
 
+    assert sorted(n for n in vars(parts) if n.isupper() and n[0] != "_" and n not in parts.__all__) == []   # public
     kernels = sorted(p.name for p in (root / "native").glob("*.c"))
     assert kernels == sorted([*parts.KERNELS, *parts.NOT_KERNELS]), (
         "sort each native/*.c into parts.KERNELS (a dress calls it) or NOT_KERNELS (why none does): "
