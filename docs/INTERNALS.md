@@ -1230,7 +1230,7 @@ are the Characters section's.
     recipe file's path, which reach only its sounds and its log, and
     taken in place of the stage: a copy under any name (New from this)
     dresses only the glue between them, and booblord and her own copy
-    share her body. A file a part left is named by that part's key, and
+    share her body until the copy is edited or saved from the page. A file a part left is named by that part's key, and
     one the glue between two parts left by the last part's key and DRESS
     (`_player_character._dress_key`: the image's and the packs' files,
     the options and the recipe's fields but its body's, its sounds' and

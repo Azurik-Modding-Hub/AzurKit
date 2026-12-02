@@ -13,7 +13,8 @@ springs', ``_player_variants.restyled``), the LOD and shadow cuts
 ``shadow_lod``). Each key is the stage's inputs alone (Step 4.37m1, D1195:
 so the parts one host recorded serve every host): the code's
 :data:`VERSION`, the recipe fields the stage reads by ``repr`` (a zero's
-sign counts; a recipe's floats are its JSON's, the same bits everywhere),
+sign counts, and so does a number's form: 1 and 1.0 are two keys, so the sdk
+hands an edit back in the forms its saved recipe holds, ``sdk._as_held``),
 each file it reads in its folder by its bytes (:func:`stamps`), a vanilla
 or a pack's file by its sha256 (:func:`digest`), the key of each earlier
 stage whose output it reads, and the :func:`frame` of the file it is handed
