@@ -39,8 +39,10 @@ asks instead (D1367): 1.5.2 and 1.5.3 went out (2.12, 2.13), and then it
 worked through this list (D1373, D1374). Step 4.91f brought it up to date
 against `main` 6237e9dc (1.5.3) with that batch's first stack (4.91a-d)
 and its gait sitting (4.91e). Step 4.92e cut 1.5.4 (2.14) against `main`
-ca2fc2b6 with batch 4.92 (4.92a-d) and brought its rows up to date. Round
-3 (6.15) waits for a research session.
+ca2fc2b6 with batch 4.92 (4.92a-d) and brought its rows up to date. Step
+4.93d cut 1.5.5 (2.15) against `main` cdc19ecc with batch 4.93 (4.93a-c,
+4.93e, 4.93f) and brought its rows up to date. Round 3 (6.15) waits for a
+research session.
 
 ## 1. The Variants editor's first Check (D1181, D1192)
 
@@ -64,7 +66,7 @@ polish, after the next session's research (group 6, D1304).
    read). Her copy's first Check S78 took 15.9 s, the same Check again S79
    1.9 s, a let go S81 4.9 s and the Check after it S84 41.3 s, each within
    its line with a moving bar, and the tab survived (one WebContent
-   process, 2.77 GiB peak footprint). What it leaves is 1.5's.
+   process, 2.77 GiB peak footprint). What it left is 1.5's, now 12's.
 2. **Where it stands** (main's `--all` run of 11-14 on e2881d3e, 1.3.0's
    parent, medians on this Mac): her own copy's first Check reads S78 3.9 s
    in WebKit, 3.7 s in Chromium and 5.9 s in Firefox, A92 2.2 s in the app.
@@ -86,22 +88,29 @@ polish, after the next session's research (group 6, D1304).
    round 5's pictures-first (r5g) and R7b (later by reference). 4.37e's
    forecasts are superseded by item 2's numbers; round 7 is undesigned.
 4. **Levers named so far:**
-   - a narrower key for a texture or colour edit, which redoes both
-     restyles and the LODs (about 15 s, 4.6n): 4.37m's second lane, after
-     round 6, owing a content release first;
+   - ~~a narrower key for a texture or colour edit~~: done by 4.93a
+     (f0fb16c7). Since 4.37m1 a colour edit redid only the size's scratch
+     dress, no longer the restyles and LODs 4.6n found. The size is now
+     kept by what its dress reads, so a colour, PNG, sound, LOD distance or
+     Scale edit takes the kept one. A colour edit's Check of her copy went
+     from 6.64 to 5.04 CPU-s on the efficiency cores and from 2.55 to 1.91
+     on the performance cores (a quarter, native). A `textures` row's edit
+     still redoes both restyles and the LODs: their parts hold painted
+     texels, and the page has no control for it (9);
    - beamlord has no Check parts: her Check reaches only `size`, so D1197
      published nothing (4.37m). Her own copy's first Check does the whole
-     work: 2.2 s native, 5.3 s on the site's engine (4.37a);
+     work: 2.2 s native, 5.3 s on the site's engine (4.37a). Her size parts
+     are 10's;
    - ~~perf rows that time a Check after a Shape, Scale, Jiggle or colour
      edit and one with no parts~~: done by 4.37e0 (A98, A99, A104-A106,
      S84-S88), on `main` since 1.1.
-5. **The parts' download:** a first Check's 24.5 MB of parts come with no
-   bar, and no pytest drives a real browser through a shipped fetch (S78 is
-   the only proof). The session's Safari read (1.1) measured it once: on
-   the live site real Safari's first Check took 15.9 s, against Playwright
-   WebKit's 7.7 s from a local clone, its first 6.6 s an indeterminate bar
-   (likely the fetch, not shown). That is within 30 s with 14 s of margin,
-   so no debt row; the download's own bar is the open lever.
+5. ~~The parts' download~~: done by 4.93b (fb51a678, 9db1f446), as
+   designed, not the label-only fallback. A first Check's parts (48 files,
+   21.8 MB, for her copy) came one request after another with no line. Now
+   they download before the dress, six at a time on the site and four in
+   the app, under "Downloading its parts" with bytes received of the
+   total, and a browser test drives it in all three browsers. A source that
+   gives no answer costs one wait, as before. What is left is 12's.
 6. ~~Parts keyed by their inputs~~ (D1195): landed in 1.1 (4.37m1;
    e6e28279, 3683263c). Each Check part is keyed on its stage's inputs
    alone, so every app takes the recording host's parts, close enough off
@@ -144,6 +153,25 @@ polish, after the next session's research (group 6, D1304).
      (JSON only, 4.37e's F4), so no row times it: about 21 s natively and
      37 s on the site's engine (4.37a's P5). Import PNG is a `colours` op on
      the dressed body, 2.7 s natively.
+10. **beamlord's size parts don't ship** (4.93a): she reads no content
+    entry's file, so `record_shipped.py` has no entry to put them in. Her
+    copy's first Check would save 18-27 % of its CPU (native). A small
+    lane that gives her entry a parts folder (D1197).
+11. **A Scale edit seems to cut the same LOD again** (batch 4.93's design,
+    read in the code, not proven): its Check still works out two bakes, both restyles and the
+    shadow LOD with its cut (22.3 CPU-s, 11.7 of it the restyles). The cut
+    looks to be kept under the file's name where the recipe has a mesh
+    (`apply_player_model`'s `lods_mesh` and `shadow_mesh`), so each Scale
+    cuts the same LOD 0 again. Round 7's to read.
+12. **The parts' download, not yet measured on a real network** (4.93b):
+    one real-Safari first Check (D1089) on 1.5.5's site. On 1.3.1's it
+    took 15.9 s (Playwright WebKit's 7.7 s from a local clone), and its
+    first 6.6 s showed a bar with no percentage: likely the fetch, never
+    shown to be. If "Downloading its parts" lasts under about 1.5 s, the
+    wait was something else. Also left: every site Check asks the engine
+    for the list first (35 ms native; no perf run has timed it yet), and a
+    copy edited in Scale before its first Check downloads up to 12.5 MB it
+    then can't use, once.
 
 ## 2. Releases and content
 
@@ -153,9 +181,11 @@ polish, after the next session's research (group 6, D1304).
    1.5.2's (2.12), v14 (b5ba4c9) from 1.5.1's (2.11), v13 (db880f7) from
    1.4.0's, v12 (baef191) from 1.3.1's and v11 (a3bf5e7) from 1.2.0's
    (D1266); it moves to v17's needs commit (a72b4c9, which needs 1.5.4)
-   at 1.5.4's publish (2.14). CI's `CONTENT_COMMIT` pins v17 (dda7d5f,
-   the needs commit's parent) since 4.92d (her Check parts re-recorded for
-   1.5.4, from v16), after v16 (c8664d8) from 4.90k (her Check parts
+   at 1.5.4's publish (2.14), and to v18's (d0daefb, which needs 1.5.5) at
+   1.5.5's (2.15). CI's `CONTENT_COMMIT` pins v18 (bb8e4da, the needs
+   commit's parent) since 4.93c (her Check parts re-recorded for 1.5.5,
+   from v17), after v17 (dda7d5f) from 4.92d (the same for 1.5.4, from
+   v16) and v16 (c8664d8) from 4.90k (her Check parts
    re-recorded for 1.5.3, made again from v15: 4.90h's v16, 26e3822, and
    4.90i's v17, 19f0543, were never published), after v15 (c4922ee) from
    4.87c (her Axion fix and the Check parts re-recorded for 1.5.2, 2.12).
@@ -216,7 +246,7 @@ polish, after the next session's research (group 6, D1304).
     busy box), landed before its tag. Cut by Step 4.87d. Content `main`
     moved to 9a44e50 (v15, needing 1.5.2) at its publish.
 13. **Round 3's release** (D1356; D1362 and D1365 move it past 1.5.2,
-    and 1.5.3 and 1.5.4, 14, went first): round 3's derive batch
+    and 1.5.3, 1.5.4 and 1.5.5, 14 and 15, went first): round 3's derive batch
     (`DERIVE_VERSION` 9), the four-level witness gate and round 3's
     sitting (6.12, 6.15), its notes saying seeds changed. ~~1.5.3~~: out on 2026-12-02 (tag
     `v1.5.3`, 6237e9dc; published 05:39Z), cut by Step 4.90l. The
@@ -253,7 +283,21 @@ polish, after the next session's research (group 6, D1304).
     community-only character's sha (AZ-879). The orchestrator tags it
     once `main`'s CI is green, and moves the content hub's `main` to v17's
     needs commit (a72b4c9) at its publish. The batch's rows are 9.55-9.57,
-    9.62, 9.67, 10.18, 10.27, 10.28 and 10.31.
+    9.62, 9.67, 10.18, 10.27, 10.28 and 10.31. It landed as cdc19ecc, with
+    4.92f's and 4.92g's test fixes on top of its version commit.
+15. **1.5.5** (cut by Step 4.93d; D1374, D1380): a dress's size kept by
+    what its dress reads, so a colour, PNG, sound, LOD distance or Scale
+    edit's Check takes it (4.93a, 1.4), a Check's shipped parts downloaded
+    first under their own bar (4.93b, 1.5) and booblord's parts re-record
+    (4.93c: `parts.VERSION` 2-9bf0572ce457, 111 part rows, 6 of them the
+    copies' sizes, and 10 rows that list what a Check downloads; content
+    v18, booblord v18, which needs 1.5.5 at the publish). Tests only: a
+    backward slot's copy (4.93e, 10.31) and every player-model shim's data
+    span (4.93f, 10.8). No golden and no built byte moves, so no xemu
+    sitting. The orchestrator tags it once `main`'s CI is green, and moves
+    the content hub's `main` to v18's needs commit (d0daefb) at its
+    publish. The batch's rows are 1.4, 1.5, 1.10-1.12, 8.42, 9.68, 10.8
+    and 10.31-10.34.
 
 ## 3. Stack 3 and 4.31's outcome
 
@@ -902,7 +946,9 @@ memory peaks stay strict. The gate writes both kinds of row to
     `tests/_pyodide.py`'s 1200 s cap) failed both tries at load 70-85, at
     nice 20 on the efficiency cores, and takes 238-440 s alone there; the
     gates of 8e57448c, 42f8ca4f and 6237e9dc timed it at 81, 168 and
-    87 s. The contracts import test
+    87 s. 4.93c's run passed it with 1,078 s in its call (287 s in 4.92d),
+    beside the shipped check's 4 workers on a box ModMG had filled: a slower
+    box would reach the cap. The contracts import test
     (`test_each_azurkit_module_imports_first_in_a_fresh_interpreter`, its
     300 s cap) failed both tries in four lane runs at load 76-90 (286 s
     alone on the efficiency cores, 10.7 s at nice 15, a scratch venv with
@@ -1464,6 +1510,13 @@ memory peaks stay strict. The gate writes both kinds of row to
     bones, its hocks counted, the run reads +0.401 at rel 0.2 (the floor
     feet decide, as declared before the sitting). Recorded, no lane unless
     the owner sees it.
+68. **A quiet copy would win over a rate copy** (4.93e's build; no vanilla
+    body reaches it): on a rigged body whose walk serves its walk and run
+    slots and switches a scripted effect, W22's `q/walk` would land in the
+    run slots over W28's `r/walk`, and those slots would play the walk's
+    rate keys W28 exists to split (AZ-648). Only fire_guardian,
+    air_guardian and balthazar_airship have such switches, none in a gait
+    clip. Recorded, no lane.
 
 ## 10. Dev tools, tests and port notes
 
@@ -1487,8 +1540,9 @@ memory peaks stay strict. The gate writes both kinds of row to
    results and D1033's addendum are annotations of their decisions now.
 7. ~~The toydb settings tests in `test_randomizer.py`~~: moved into
    `tests/test_rando_db.py` by 4.52c.
-8. **4.24c's span lists:** only X3's tick writes are pinned in the shim
-   data test, not every player-model shim's span size (a D10 judgement).
+8. ~~4.24c's span lists~~: done by Step 4.93f (d1f2b6f0). The shim data
+   test holds each of the 20 shims with writable data to its own object's
+   section sizes and to where the swap carved them, by hook name.
 9. ~~4.15a2's nits~~: fixed by Step 4.91c (5b0f762f, AZ-878).
    `model import --out` makes a part file of its own (a new name, made
    exclusively), removes it when the write fails and never touches one
@@ -1653,11 +1707,32 @@ memory peaks stay strict. The gate writes both kinds of row to
     `_player_weapons.Chest`, so a staff through the wearer's own arm
     passes; only the staff table caught it. A small devkit lane when a
     recipe needs it.
-31. **Batch 4.92's review notes** (no change owed): a backward slot's
+31. **Batch 4.92's review notes** (no change owed): ~~a backward slot's
     reverse of W28's rate copy (`bw/r/<clip>`) or of a W22 quiet copy is
-    held by no test or golden (4.92a's review made both by hand); and
-    catalisk's stalk loses its `plants()` speed under the floor-feet rule,
-    which no timed slot reads.
+    held by no test or golden~~: done by Step 4.93e (f15dd23f), a test of
+    both; and catalisk's stalk loses its `plants()` speed under the
+    floor-feet rule, which no timed slot reads.
+32. **4.93a's review nits** (none can make a wrong build today):
+    - `_player_variants.size_reads` leaves out the mesh and jiggle of the
+      recipe that places the bones (`placing`), which the old key held. The
+      size reads no bone origin unless the posed top is over 8 times the
+      mesh's, so no body here can take a stale size, and a build refuses a
+      size that isn't its dress's. The fix: add both to the key, or say why
+      not in its docstring. It moves `parts.VERSION`, so it rides the next
+      re-record.
+    - The 4.60b and 4.70a tests now expect an edit to miss no stage; they
+      could also expect `size` to be heard as taken.
+    - The Pyodide shipped-parts test still lets any `size:` key pass, though
+      the copies' size rows ship since 4.93c: drop that exception.
+33. **The parts re-record takes longer** (4.93b, 4.93c): the recorder asks
+    each Check once more to list its parts, and the record and its `--check`
+    took 9,175 and 8,545 s on a busy box (4.92d's record: 4,108 s). Two
+    window tickets ran out after 100 minutes with the job still running
+    (72 s and 10 s outside one, with nobody waiting). Recorded, no lane.
+34. **The shim data test is now `test_characters.py`'s slowest** (4.93f):
+    268 s alone, 528 s at -n 4 under load, from 100-130 s, for its two
+    fresh dresses. If it becomes the gate's long pole, split its builds
+    into two tests, each listing the shims it must land.
 
 ## 11. This Mac and infrastructure
 
