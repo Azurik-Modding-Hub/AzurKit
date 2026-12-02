@@ -1595,7 +1595,7 @@ def variant_open(given: Mapping) -> dict:
     if held is not None:
         recipe = _community(name, held)
         folder = str(Path(held.source).parent)
-        shown = {"name": UNSAVED, "recipe": recipe, "folder": folder}
+        shown = {"name": UNSAVED, "recipe": recipe}   # in its own forms, as its Check by name reads it
         return {"name": name, "kind": "community", "recipe": recipe, "folder": folder, "read": variant_read(shown)}
     if name in kinds.builtins():
         recipe, kind = library.opened(name), "built-in"
@@ -1632,9 +1632,13 @@ def _community(name: str, held) -> dict:
 
 
 def variant_read(given: Mapping) -> dict:
-    """The recipe the Variants view has open (``{"name", "recipe"}``: its
-    working name, yours or :data:`UNSAVED`) as the library would hold it
-    (``library.checked``, a species' name refused too), never raised:
+    """The recipe the Variants view has open (``{"name", "recipe",
+    "folder"}``: its working name, yours or :data:`UNSAVED`, and the folder
+    its files are in, as a Check sends it) as the library would hold it
+    (``library.checked``, a species' name refused too), in the forms its
+    Check reads it in (:func:`_as_opened`: an edited community-only
+    character's, the forms it opened in, as its Check and Save as give;
+    with no ``folder``, :func:`_as_held`'s), never raised:
     ``{"sha", "base", "mode", "mesh", "grade"}`` (``mesh``: it brings a mesh
     of its own; ``grade``: ``built_in``'s, the built-in it was opened from,
     while the recipe is that one's as opened, else unseen), its body as
@@ -1659,7 +1663,11 @@ def variant_read(given: Mapping) -> dict:
     recipe = given.get("recipe")
     if not isinstance(recipe, Mapping):
         return {"refusal": f"variant {name!r}: its recipe is not an object of recipe fields"}
-    recipe = _as_held(recipe, library.root() / name / library.RECIPE, name)   # the sha its Check and Build give
+    folder = given.get("folder")
+    if folder is not None and (not isinstance(folder, str) or not folder):
+        return {"refusal": f"variant {name!r}: folder names no folder for its files (its library folder)"}
+    recipe = (_as_opened(recipe, Path(folder), name)[0] if folder   # the sha its Check, Save as and Build give
+              else _as_held(recipe, library.root() / name / library.RECIPE, name))
     try:
         v = library.checked(library.text_of(name, dict(recipe)), name, library.root() / name / library.RECIPE)
         if name in library.species():

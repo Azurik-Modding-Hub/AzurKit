@@ -551,6 +551,21 @@ def test_an_edit_of_a_community_only_character_keeps_the_character_its_check_too
     assert sdk.variant_colours(edit | {"recipe": _paged(arms | HUED)})["dressed"]
 
 
+def test_an_edited_community_only_characters_read_check_and_save_as_give_one_sha(usa_iso, tmp_path, monkeypatch):
+    """Step 4.91d (AZ-879): an installed entry's own character, edited, is read as it is checked, sent unsaved in the
+    page's JS number forms with its entry's folder: in the forms it opened in, so the "recipe <sha>" its status line
+    shows (``variant_read``) is its Check's and its Save as copy's, not the page's forms' (a read with no folder)."""
+    _entry(tmp_path, monkeypatch, {"mine_lord": FORMED})
+    monkeypatch.setattr(parts, "STORE", None)
+    sdk._CHECKED.clear()
+    opened = sdk.variant_open({"name": "mine_lord"})
+    edit = {"name": sdk.UNSAVED, "recipe": _paged(opened["recipe"] | HUED), "folder": opened["folder"]}
+    read, check = sdk.variant_read(edit)["sha"], sdk.variant_check({"iso": str(usa_iso), **edit})
+    sdk.variant_save(edit | {"as": "mine_copy", "from": "mine_lord"})
+    assert check["refusal"] is None and read == check["sha"] == library.find("mine_copy").sha != sdk.variant_read(
+        {"name": sdk.UNSAVED, "recipe": edit["recipe"]})["sha"]
+
+
 def test_a_shaped_copys_check_takes_its_plain_bodys_places_from_its_parts_and_prepares_its_mesh_once(usa_iso, tmp_path,
                                                                                                        monkeypatch):
     """Step 4.37e1: a copy with a shape moved places its springs where its build at its shapes' 1.0 does

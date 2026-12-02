@@ -927,9 +927,13 @@ builds, as yours is), with its ``folder`` and its ``read``
 
 def variant_read(given: 'Mapping') -> 'dict':
 
-The recipe the Variants view has open (``{"name", "recipe"}``: its
-working name, yours or :data:`UNSAVED`) as the library would hold it
-(``library.checked``, a species' name refused too), never raised:
+The recipe the Variants view has open (``{"name", "recipe",
+"folder"}``: its working name, yours or :data:`UNSAVED`, and the folder
+its files are in, as a Check sends it) as the library would hold it
+(``library.checked``, a species' name refused too), in the forms its
+Check reads it in (:func:`_as_opened`: an edited community-only
+character's, the forms it opened in, as its Check and Save as give;
+with no ``folder``, :func:`_as_held`'s), never raised:
 ``{"sha", "base", "mode", "mesh", "grade"}`` (``mesh``: it brings a mesh
 of its own; ``grade``: ``built_in``'s, the built-in it was opened from,
 while the recipe is that one's as opened, else unseen), its body as

@@ -1580,19 +1580,23 @@ def test_an_install_lists_its_variants_while_the_images_check_runs(browser, site
         served.close()
 
 
-def test_an_installed_community_only_character_lists_opens_and_checks_in_the_variants_view(browser, site, usa_iso,
-                                                                                          tmp_path):
+def test_an_installed_community_only_character_lists_opens_checks_and_reads_its_edit_as_checked(browser, site, usa_iso,
+                                                                                               tmp_path):
     """A community repository's own character (Step 4.38b, D988), a recipe no built-in has the name of: installed
     from Content from (the site's own address here), it is listed under its entry in the Models view and under
     Community in the Variants view, opens there as its entry holds it ("community" in its status line), and its
-    Check with game data dresses it on the image by name, as a build wears it: checked, it builds. No CSP
-    violation."""
+    Check with game data dresses it on the image by name, as a build wears it: checked, it builds. An edit of it
+    (its arms) reads in the forms it opened in (its scale 2.0, which the page's JS writes as 2), the sha its Check
+    and Save as give (Step 4.91d). No CSP violation."""
     from azurkit.tools.characters import content
 
     repo, path = tmp_path / "repo", "variants/mine_lord/variant.json"
+    mine = {"base": "keylord", "mode": "own", "scale": 2.0, "title": "Mine"}
+    sha = {k: sdk.variant_read({"name": sdk.UNSAVED, "recipe": mine | {"scale": scale, "arms": {"out_deg": 10}}})["sha"]
+           for k, scale in (("opened", 2.0), ("paged", 2))}
+    assert sha["opened"] != sha["paged"]
     (repo / path).parent.mkdir(parents=True)
-    (repo / path).write_text(json.dumps({"mine_lord": {"base": "keylord", "mode": "own", "scale": 1.2,
-                                                       "title": "Mine"}}), encoding="utf-8")
+    (repo / path).write_text(json.dumps({"mine_lord": mine}), encoding="utf-8")
     (repo / "manifest.json").write_text(json.dumps(content.filled({
         "format": content.FORMAT, "schema_version": 1, "entries": [
             {"author": "a player", "licence": "MIT", "version": 1, "requires": [], "id": "mine_lord",
@@ -1622,6 +1626,9 @@ def test_an_installed_community_only_character_lists_opens_and_checks_in_the_var
                           "it/.test(s.status); }", 600)
         assert page.evaluate("() => document.getElementById('var-status').textContent").endswith(
             "· community · checked: it builds")
+        page.evaluate(VARIANTS_TYPE, ["var-arms", "10"])
+        shown = _variants_shown(page, status="edited since the check")
+        assert shown["status"].startswith(f"recipe {sha['opened']} · ")
         assert page.evaluate("() => azurkit.violations") == []
     finally:
         served.close()

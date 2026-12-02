@@ -283,9 +283,11 @@ export function variantsView({ root, call, app, say, image, packs, dialog = null
   const folderOf = (name) => `${v.list?.root ?? "variants"}/${name}`;
   const edited = () => v.saved !== canon(v.recipe);
   const stock = () => v.kind === "built-in" || v.kind === "community";   // opened from the engine's or a community
-  // entry's recipe: checked by its name until edited, an edit beside the files it names (a community entry's folder)
+  // entry's recipe: checked by its name until edited, an edit beside the files it names (a community entry's folder),
+  // read there too (sdk.variant_read: the sha its Check and Save as give)
+  const filesAt = () => v.kind === "community" ? v.folder : folderOf(working());
   const given = () => stock() && !edited() ? { name: v.name }
-    : { name: working(), recipe: v.recipe, folder: v.kind === "community" ? v.folder : folderOf(working()) };
+    : { name: working(), recipe: v.recipe, folder: filesAt() };
   const now = () => canon(v.recipe);
   const label = () => v.kind === "new" ? "(new, unsaved)" : stock() && edited() ? `${v.name} (edited)` : v.name;
 
@@ -422,7 +424,7 @@ export function variantsView({ root, call, app, say, image, packs, dialog = null
     if (v.reading) return void (v.again = true);
     v.reading = true;
     const mine = v.ticket, asked = now();
-    const reply = await call("variant_read", { given: { name: working(), recipe: v.recipe,
+    const reply = await call("variant_read", { given: { name: working(), recipe: v.recipe, folder: filesAt(),
                                                         ...v.kind === "built-in" ? { built_in: v.name } : {} } });
     v.reading = false;
     if (mine === v.ticket && !("refused" in reply)) {
@@ -613,7 +615,7 @@ export function variantsView({ root, call, app, say, image, packs, dialog = null
     }
     if (!recipe || typeof recipe !== "object" || Array.isArray(recipe)) return keptOld("not an object of recipe fields");
     const mine = v.ticket;
-    const reply = await call("variant_read", { given: { name: working(), recipe } });
+    const reply = await call("variant_read", { given: { name: working(), recipe, folder: filesAt() } });
     if (mine !== v.ticket) return;
     if ("refused" in reply || reply.refusal) return keptOld(reply.refused ?? reply.refusal);
     const old = v.readFor === now() && v.read?.base ? v.read.base : v.recipe.base;

@@ -1082,7 +1082,10 @@ are the Characters section's.
     checked by name itself, else the one whose fields the edit keeps most
     of; Step 4.70a), so its first Check after an edit asks the keys its
     own Check kept, and its Colours and Shape views find that Check;
-    its `variant_read` sha, asked with no folder, keeps the page's forms.
+    its `variant_read`, asked with that folder too (the page's re-read
+    and its JSON tab's Apply), reads in those forms (Step 4.91d), so the
+    status line's sha is its Check's and its Save as copy's; opened, it
+    reads in its own forms, as its Check by name does.
     A Check of what it
     checked last, unchanged (`sdk._check_key`, by content), answers at
     once, and a dress kept before (`characters.cache_key`; the site's
