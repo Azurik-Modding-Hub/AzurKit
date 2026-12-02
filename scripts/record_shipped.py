@@ -126,36 +126,38 @@ def _checks(job: tuple) -> tuple[str, list[dict], dict[str, bytes], str]:
     their dresses worked out, and each one's bytes (``part_codec``'s at
     :data:`PART_LEVEL`), refused unless they read back to its answer. A
     Check that refuses ships none of its own (they would only speed a
-    refusal), and no size part ships (a built-in's size ships as its
-    ``size`` row; a copy's is its release's, a dress at x1 of parts that
-    ship); and the release's iso sha256."""
+    refusal); the built-in's own size part ships nowhere (its ``size`` row
+    answers a Check of it by name first), its copy's (Step 4.93a, keyed by
+    what its dress reads, ``_player_variants.size_reads``) only where the
+    built-in reads one content entry, whose parts it is with; and the
+    release's iso sha256."""
     import shutil
     import tempfile
 
     builtin, name, path = job
     packs = {p.name: {} for p in mods.PACKS.values() if p.default_on}
+    owner = sorted(shipped.entries({"species": builtin}))
     parts.clear()   # each part this job's Checks use worked out here, so heard
     parts.OFF, parts.ROOM, library.ROOT = False, 1 << 40, Path(tempfile.mkdtemp(prefix="azurkit-record-"))
     rows = {}
 
-    def check(given: dict) -> None:
+    def check(given: dict, sized: bool) -> None:
         shipped.SEEN = []
         try:
             refused = sdk.variant_check(given)["refusal"]
             rows.update({s["part"]["part"]: s["part"] for s in shipped.SEEN if "part" in s and not refused
-                         and not s["part"]["part"].startswith("size:")})
+                         and (sized or not s["part"]["part"].startswith("size:"))})
         finally:
             shipped.SEEN = None
     try:
-        check({"iso": path, "name": builtin, "packs": packs})
+        check({"iso": path, "name": builtin, "packs": packs}, False)
         copy = f"{builtin}_own"
         sdk.variant_save({"name": builtin, "recipe": sdk.variant_open({"name": builtin})["recipe"], "as": copy})
         folder = library.root() / copy
         recipe = json.loads((folder / library.RECIPE).read_text(encoding="utf-8"))[copy]
-        check({"iso": path, "name": copy, "recipe": recipe, "folder": str(folder), "packs": packs})
+        check({"iso": path, "name": copy, "recipe": recipe, "folder": str(folder), "packs": packs}, len(owner) == 1)
     finally:
         shutil.rmtree(library.ROOT, ignore_errors=True)
-    owner = sorted(shipped.entries({"species": builtin}))
     if rows and len(owner) != 1:
         raise SystemExit(f"{builtin}'s parts: it reads {len(owner)} content entries, not one")
     blobs = {}

@@ -7578,9 +7578,10 @@ def size_shape(iso: Path, species: str, mode: str = DEFAULT_MODE, size: str = DE
     its recipe as the build dresses it, wearing ``weapon`` (Step 2.161b).
     :class:`ValueError` as the build's, for a species it can't use.  On a
     release's image, a part kept by what it reads (:mod:`.parts`, Step
-    4.6n): the release, the options and the variant's content
-    (:func:`~azurkit.tools.characters._player_variants.content_key`; a
-    species', the content installed), never its name."""
+    4.6n): the release, the options and what its dress reads of the
+    variant (:func:`~azurkit.tools.characters._player_variants.size_reads`,
+    Step 4.93a: not its colours, LODs, sounds or scale; a species', the
+    content installed), never its name."""
     from azurkit.tools.characters import _player_variants as variants
     from azurkit.tools.characters import content as kit
     from azurkit.tools.characters import parts
@@ -7593,7 +7594,7 @@ def size_shape(iso: Path, species: str, mode: str = DEFAULT_MODE, size: str = DE
         return SizeShape(camera_shape(characters, read_body(characters, PLAYER)), None, 1.0)
     build = _BUILD.get()
     release = getattr(iso, "release_key", None) if build is None or not (build.taken or build.packs) else None
-    worn = variants.content_key(variant) if variant is not None else kit.installed()   # a species' own build's clips
+    worn = variants.size_reads(variant) if variant is not None else kit.installed()   # a species' own build's clips
     key = None if release is None or worn is None else parts.key("size", release, species, mode, size, missing_anims,
                                                                  weapon, variant is not None, worn)
     if key is not None and (kept := parts.get(key, "size")) is not None:

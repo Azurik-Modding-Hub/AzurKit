@@ -1213,7 +1213,12 @@ are the Characters section's.
   - **A dress's parts** (Step 4.6n, `tools/characters/parts.py`): the
     stages of a variant's dress whose output is a function of what they
     read alone (its body's W24 mesh, W29 rig and W30 paint, three parts,
-    each keyed on the one before; its size, `size_shape`; B's bakes,
+    each keyed on the one before; its size, `size_shape`, keyed by what
+    its dress at x1 reads, `_player_variants.size_reads`: `dress_reads`
+    with the body's fields, never the colours, the LODs, the sounds or the
+    recipe's scale, which the options multiply outside the part, and its
+    content entries by their files' sha256, never `installed.json`'s
+    source or version, Step 4.93a; B's bakes,
     `retarget.bake_kept`; W28's arms' and springs' restyles; the LOD and
     shadow cuts and their writes; each sound's ADPCM, `wave_entry`, by its
     samples, and each WAV's read, `read_wav`, by its bytes) are kept
@@ -1302,7 +1307,9 @@ are the Characters section's.
       rule.
     - **Shipped parts** (Step 4.6p, the Check design's L3): every part a
       Check of each built-in variant and of its own copy (New from this)
-      works out at the page's defaults, on each release, ships: a `part`
+      works out at the page's defaults, on each release, ships (but the
+      built-in's own size, which its `size` row answers first, and the
+      copy's of a built-in that reads no one content entry, Step 4.93a): a `part`
       row in `shipped.json` (its key, which is already what its stage
       reads, its `part_codec.digest`, the answer, its file, and its
       `release`, the recorder's and the pin's label and never a key: the

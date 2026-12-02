@@ -2133,7 +2133,7 @@ _SECTION = {"plain": "mesh", "shadow": "lods"}
 """A field read from a recipe section of another name (the files it names are that section's)."""
 
 
-def dress_reads(variant: Variant | None, left: tuple[str, ...] = ()) -> str | None:
+def dress_reads(variant: Variant | None, left: tuple[str, ...] = (), body: bool = False) -> str | None:
     """What the glue between a dress's parts reads of ``variant`` (Step
     4.37m1, D1195: ``_player_character``'s DRESS): its fields but
     :data:`LABELS`, :data:`BODY_READS`, :data:`LATE_READS` and ``left`` by
@@ -2141,8 +2141,10 @@ def dress_reads(variant: Variant | None, left: tuple[str, ...] = ()) -> str | No
     names by its bytes in the folders a build reads one in, and the content
     entries its files are in (but their answers and recipes, as
     ``shipped.entries``); never its name, folder or path, so a copy under
-    any name, and a built-in's own copy, read as it does. ``None`` for
-    none, or a recipe file it can't read."""
+    any name, and a built-in's own copy, read as it does. With ``body``
+    (:func:`size_reads`), its body's fields and files too, a jiggle's
+    springs but their numbers (X41's table's alone, Step 4.37m1). ``None``
+    for none, or a recipe file it can't read."""
     import dataclasses
 
     from azurkit.tools.characters import content as kit
@@ -2150,11 +2152,12 @@ def dress_reads(variant: Variant | None, left: tuple[str, ...] = ()) -> str | No
 
     if variant is None:
         return None
-    drop = {*LABELS, *BODY_READS, *LATE_READS, *left}
+    drop = {*LABELS, *LATE_READS, *left, *(() if body else BODY_READS)}
     stamps = _named_stamps(variant, {_SECTION.get(name, name) for name in drop})
     if stamps is None:
         return None
-    fields = repr([(f.name, getattr(variant, f.name)) for f in dataclasses.fields(variant) if f.name not in drop])
+    fields = repr([(f.name, jiggles.unsprung(variant.jiggle) if f.name == "jiggle" else getattr(variant, f.name))
+                   for f in dataclasses.fields(variant) if f.name not in drop])
     held = kit.installed()
     entries = {}
     for name in sorted({variant.files or variant.name} if files_shipped(variant) else ()):
@@ -2162,7 +2165,20 @@ def dress_reads(variant: Variant | None, left: tuple[str, ...] = ()) -> str | No
         if isinstance(files, dict):
             entries[name] = {path: sha for path, sha in sorted(files.items())
                              if "/shipped/" not in path and not path.endswith("/variant.json")}
-    return parts.key("dress reads", fields, stamps, entries)
+    return parts.key("size reads" if body else "dress reads", fields, stamps, entries)
+
+
+def size_reads(variant: Variant | None) -> str | None:
+    """What :func:`~azurkit.tools.characters._player_character.size_shape`'s
+    dress at x1 reads of ``variant`` (Step 4.93a, D1195), its size part's
+    key: :func:`dress_reads` with its body's fields, but its sounds' and
+    its ``scale`` (the options multiply it outside the part,
+    ``movement_size``), so a colour, an imported PNG, a sound, a LOD or a
+    Scale edit takes the size its Check kept, and its content entries by
+    their files' sha256, never ``installed.json``'s source or version, so a
+    built-in's own copy's size ships. ``None`` for none, or a recipe file it
+    can't read."""
+    return dress_reads(variant, (*SOUND_READS, "scale"), body=True)
 
 
 def _named_stamps(variant: Variant, sections: set[str]) -> tuple | None:
@@ -2190,45 +2206,6 @@ def _named_stamps(variant: Variant, sections: set[str]) -> tuple | None:
     own = tuple((name, tuple(sorted({h[name] for h in held if h.get(name) is not None}))) for name in named)
     above = () if parent is None else _named_stamps(parent, sections)
     return None if above is None else ((own,) if own else ()) + above
-
-
-def content_key(variant: Variant | None) -> str | None:
-    """What a dress reads of ``variant``, by content (:mod:`~azurkit.tools.characters.parts`,
-    Step 4.6n): its fields but its name, labels, sha and source by ``repr``,
-    each file its recipe names by its bytes in each folder a build reads one
-    in (:func:`clip_folder`, :func:`sound_folder`, :func:`fx_folder`,
-    :func:`colour_folder` and its own), never their paths, and the recipe it
-    is ``from``'s; a built-in or an overlay (whose folders are named for it)
-    by its name and the content installed. ``None`` for none, or a recipe
-    file it can't read (nothing kept)."""
-    import dataclasses
-
-    from azurkit.tools.characters import content as kit
-    from azurkit.tools.characters import parts
-    from azurkit.tools.characters.library import named_files
-
-    if variant is None:
-        return None
-    fields = repr([(f.name, jiggles.unsprung(variant.jiggle) if f.name == "jiggle" else getattr(variant, f.name))
-                   for f in dataclasses.fields(variant)   # a spring's numbers are X41's alone (Step 4.37m1)
-                   if f.name not in ("name", "source", "title", "notes", "sha", "unshaped")])
-    if variant.source in ("built-in", "overlay"):
-        return parts.key("variant", variant.source, variant.name, fields, kit.installed())
-    try:
-        source = Path(variant.source)
-        named = named_files(recipe_of(json.loads(source.read_text(encoding="utf-8")), variant.name,
-                                      variant.source)[0])
-        parent = parent_of(variant)
-    except (OSError, ValueError, KeyError, TypeError, RecursionError):
-        return None
-    folders = [source.parent, clip_folder(variant), sound_folder(variant), fx_folder(variant), colour_folder(variant)]
-    unique = list(dict.fromkeys(folders))
-    above = None if parent is None else content_key(parent)
-    if parent is not None and above is None:
-        return None
-    return parts.key("variant", "file", fields, tuple(unique.index(f) for f in folders),
-                     tuple(parts.stamps(f, named) for f in unique), above,
-                     kit.installed() if files_shipped(variant) else None)
 
 
 def recipe_sha(recipe: dict) -> str:
