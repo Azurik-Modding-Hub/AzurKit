@@ -20,7 +20,7 @@ import pytest
 
 import nativekit
 from azurkit.core import native
-from tests import _pyodide
+from tests import _content, _pyodide
 
 
 _ONE_NODE = {"nodes": 1, "flags": 0, "locations": 1, "counters": 1, "start": 0, "rules": (("false",),),
@@ -1518,26 +1518,18 @@ def _booblord_subdivided(characters: bytes, recipe: str, shapes: list) -> list[s
 
 def test_the_subdivide_kernel_gives_its_twins_answer_on_booblords_shapes_here_and_under_pyodide(
         usa_iso, pyodide, tmp_path, monkeypatch):
-    """``az_subdivide`` on booblord's own mesh recipe (Azurik-Custom-Content's:
-    ``$AZURKIT_CONTENT_SOURCE``, else its clone beside the main checkout) at
-    seeded shape values between 0.5 and 1.4: here and as the side module
+    """``az_subdivide`` on booblord's own mesh recipe (Azurik-Custom-Content's,
+    from ``tests/_content.py``'s source: ``$AZURKIT_CONTENT_SOURCE``, else the
+    commit tests.yml pins) at seeded shape values between 0.5 and 1.4: here and as the side module
     under Pyodide it gives the twin's answer bit for bit, every buffer
     grown on the way (her mesh splits to eight times its vertices)."""
-    import os
-    import subprocess
     from pathlib import Path
 
-    from azurkit import sdk
     from azurkit.core import iso
 
-    source = os.environ.get(sdk.SOURCE_ENV) or str(Path(subprocess.run(
-        ["git", "-C", str(Path(__file__).resolve().parents[1]), "rev-parse", "--path-format=absolute",
-         "--git-common-dir"], capture_output=True, text=True, check=True).stdout.strip()).parent.parent
-        / "Azurik-Custom-Content")
-    recipe = Path(source) / "variants" / "booblord" / "variant.json"
+    recipe = Path(_content.source()) / "variants" / "booblord" / "variant.json"
     if not recipe.is_file():
-        pytest.fail(f"booblord's recipe isn't at {recipe} (set {sdk.SOURCE_ENV}, or clone Azurik-Custom-Content beside "
-                    "the main checkout)", pytrace=False)
+        pytest.fail(f"booblord's recipe isn't at {recipe}", pytrace=False)
     rng = random.Random(1423)
     shapes = [{name: round(rng.uniform(0.5, 1.4), 2) for name in ("bust", "hips", "butt")} for _ in range(3)]
     with iso.Reader(usa_iso) as r:

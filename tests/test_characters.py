@@ -47,7 +47,7 @@ from azurkit.tools.characters import fx_edit, fx_templates, render, shipped, tex
 from azurkit.tools.characters import body_codec as bc
 from azurkit.tools.characters.index_xbr import IndexRecord, add_index_records, parse_index_xbr
 from scripts import record_goldens, record_shipped
-from tests import _hosts, _pyodide, _speed
+from tests import _content, _hosts, _pyodide, _speed
 from tests.test_art import _apart
 
 CHARACTERS, FX, INDEX = characters.FILES
@@ -2324,31 +2324,21 @@ def test_the_recorder_writes_the_characters_goldens_from_azurkits_own_builds(usa
 SEEDED = "randomize-full:seed=0,all"
 
 
-def _content_source() -> str:
-    """Azurik-Custom-Content's source: ``$AZURKIT_CONTENT_SOURCE``, else its
-    clone beside the main checkout."""
-    if env := os.environ.get(sdk.SOURCE_ENV):
-        return env
-    common = subprocess.run(["git", "-C", str(record_goldens.ROOT), "rev-parse", "--path-format=absolute",
-                             "--git-common-dir"], capture_output=True, text=True, check=True).stdout.strip()
-    return str(Path(common).parent.parent / "Azurik-Custom-Content")
-
-
 @pytest.fixture
 def booblords(tmp_path_factory, monkeypatch):
-    """Booblord installed from Azurik-Custom-Content (:func:`_content_source`:
-    Install's own path, ``sdk.content_install``, every file checked against
-    that repository's own manifest) into a new content folder, which the
-    build processes read (``AZURKIT_CONTENT``). A source it can't read stops
-    the test with one message."""
-    source, folder = _content_source(), tmp_path_factory.mktemp("content")
+    """Booblord installed from Azurik-Custom-Content (``tests/_content.py``:
+    ``$AZURKIT_CONTENT_SOURCE``, else the commit tests.yml pins; Install's own
+    path, ``sdk.content_install``, every file checked against that
+    repository's own manifest) into a new content folder, which the build
+    processes read (``AZURKIT_CONTENT``). A source it can't read stops the
+    test with one message."""
+    source, folder = _content.source(), tmp_path_factory.mktemp("content")
     monkeypatch.setattr(content, "ROOT", folder)
     monkeypatch.setenv(content.ENV, str(folder))
     try:
         sdk.content_install({"id": "booblord", "source": source})
     except (OSError, ValueError) as exc:
-        pytest.fail(f"Azurik-Custom-Content's booblord can't be installed from {source} (set "
-                    f"{sdk.SOURCE_ENV}, or clone it beside the main checkout): {exc}", pytrace=False)
+        pytest.fail(f"Azurik-Custom-Content's booblord can't be installed from {source}: {exc}", pytrace=False)
 
 
 def _variants(release, folder: Path) -> dict[str, dict]:

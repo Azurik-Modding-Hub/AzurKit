@@ -1459,7 +1459,8 @@ are the Characters section's.
   elemental's), on both releases; a build that needs booblord's clips
   fails there naming the file. With booblord installed from Azurik-Custom-Content
   into a new content folder (the `booblords` fixture: Install's own path,
-  from `$AZURKIT_CONTENT_SOURCE`, else the clone beside the main checkout),
+  from `tests/_content.py`'s source: `$AZURKIT_CONTENT_SOURCE`, else the
+  commit `tests.yml` pins, unpacked from the clone beside the main checkout),
   each of G3's 7 variant cases (the five built-ins' recipes
   applied to the player's image, booblord's with her lods and with a
   weapon, and the effects case, a recipe file's fireball row made of the
@@ -2584,7 +2585,11 @@ are the Characters section's.
   one naming its folder or sitting in it (`namers`: `scripts/ci_retry.sh`
   picks `test_contracts`), one under `devkit/<area>/` the test files
   reaching that package or a module naming its file name (`devkit/re/data/x.toml`: `devkit.re`'s and
-  what names `x.toml`), other docs nothing more; the suite's
+  what names `x.toml`), a move of `tests.yml`'s `CONTENT_COMMIT` (its
+  pin read at the base and the head, `fullsuite.pinned`) the test files
+  that read the content (those reaching `tests/_content.py`, every
+  reader's one source; a `tests.yml` edit that keeps the pin adds
+  nothing), other docs nothing more; the suite's
   configuration, what every session runs (conftest's and its plugins' top
   levels and hooks, and every module and function they import or name,
   however deep, and the files they name; not the app, whose no-window mode
@@ -2647,6 +2652,13 @@ are the Characters section's.
   (main 54ee900f passed here on the clone's v10 and failed CI on its pinned
   v11); the log's first line names the commit, and one it can't unpack or
   fetch ends the run `error`, its note naming the commit, no pytest run.
+  A plain `pytest` takes the same pin (Step 4.91a): each test that reads
+  the content takes its source from `tests/_content.py`, which is
+  `$AZURKIT_CONTENT_SOURCE` when set (so a gate's run unpacks nothing
+  twice), else that commit unpacked once a process by `perf.content_at`
+  from the clone into a temporary folder, removed as the process ends;
+  a clone that is missing or lacks the commit fails the test by name,
+  saying what to fetch, and nothing is fetched.
   The perf stage installs its own (below). Two locks (D1215's P2, adopted
   by D1271):
   pytest holds the suite lock (`<receipts>/lock`) alone; a run with a flake

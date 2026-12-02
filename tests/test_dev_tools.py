@@ -22,7 +22,7 @@ from pathlib import Path
 import pytest
 
 from scripts import devlog, flake_repeat, fullsuite, land, perf
-from tests import _page, _perf
+from tests import _content, _page, _perf
 
 ROOT = Path(__file__).resolve().parent.parent
 SMOKE = sorted(fullsuite.SMOKE)
@@ -97,6 +97,34 @@ def test_a_change_in_the_goldens_picks_the_test_files_that_read_them():
     goldens = fullsuite.plan(["tests/goldens/rando_plans.json", "tests/goldens/probes.json"], fullsuite.graph(ROOT))
     assert {f"tests/test_{name}.py" for name in ("characters", "packs", "builds", "shims", "xbr", "fps_unlock",
                                                  "randomizer", "art", "hosts", "site")} <= set(goldens) - set(SMOKE)
+
+
+def test_a_stack_that_moves_the_content_pin_plans_every_test_that_reads_the_content_and_another_ci_edit_none(
+        tmp_path, monkeypatch):
+    """Step 4.91a (AZ-876): every test that reads Azurik-Custom-Content takes its source from ``tests/_content.py``
+    (``fullsuite.CONTENT_TESTS``), so a stack whose tests.yml moves ``CONTENT_COMMIT`` (the pin CI and a gate test
+    with) plans each test file reaching it, while a tests.yml edit that keeps the pin plans only what reads the
+    workflows. On this tree those are booblord's readers: the characters', recipes', weapons', kernels' and the
+    released site's tests."""
+    _, lane, _, _ = _repo(tmp_path, monkeypatch)
+    files = {"tests/_content.py": "", "tests/test_reads.py": "from tests import _content\n",
+             "tests/test_through.py": "from tests import test_reads\n", "tests/test_ci.py": 'CI = ".github"\n',
+             "tests/test_other.py": "import json\n", perf.WORKFLOW: f"env:\n  CONTENT_COMMIT: {'a' * 40}\n"}
+    for rel, text in files.items():
+        (lane / rel).parent.mkdir(parents=True, exist_ok=True)
+        (lane / rel).write_text(text, encoding="utf-8")
+    _git(lane, "add", *files)
+    _git(lane, "commit", "-q", "-m", "base")
+    base = _git(lane, "rev-parse", "HEAD")
+    for pin, note, picks in (("a", "kept", {"tests/test_ci.py"}),
+                             ("b", "moved", {"tests/test_ci.py", "tests/test_reads.py", "tests/test_through.py"})):
+        (lane / perf.WORKFLOW).write_text(f"env:\n  CONTENT_COMMIT: {pin * 40}   # {note}\n", encoding="utf-8")
+        assert fullsuite.prepare(lane, True, base)["pytest_args"] == sorted({*SMOKE, *picks}), note
+    deps = fullsuite.graph(ROOT)
+    readers = {f"tests/test_{name}.py" for name in ("characters", "character_recipes", "character_weapons", "native",
+                                                    "site")}
+    assert readers <= set(fullsuite.plan([perf.WORKFLOW, "tests/_content.py"], deps)) - set(
+        fullsuite.plan([perf.WORKFLOW], deps))
 
 
 def test_the_page_picks_the_site_app_and_icon_tests_and_the_docs_they_restate_pick_theirs():
@@ -642,7 +670,12 @@ def test_a_gate_run_and_its_flake_stage_install_the_content_ci_pins_not_what_the
     fetched), the clone is as it was, and the unpacked tree goes with the
     run, and a tree a killed run left (SIGKILL, SIGTERM, a reboot)
     doesn't stop the same key's retry. A pinned commit the clone lacks and
-    can't fetch ends the run ``error``, naming it, with no pytest run."""
+    can't fetch ends the run ``error``, naming it, with no pytest run. A
+    plain pytest's tests take the same pin (``tests/_content.py``, Step
+    4.91a): ``$AZURKIT_CONTENT_SOURCE`` when set, else the pinned commit
+    unpacked once a process, never the clone's working tree; a pin the
+    clone lacks fails the test by name, saying what to fetch, and nothing
+    is fetched."""
     _quick_flake(monkeypatch)
     monkeypatch.setattr(fullsuite, "WORKERS", 0)
     # fullsuite's own perf module (it imports ``perf`` from its folder, not ``scripts.perf``): no case reaches GitHub
@@ -692,6 +725,15 @@ def test_a_gate_run_and_its_flake_stage_install_the_content_ci_pins_not_what_the
     into, said = fullsuite.content(wt, tmp_path / "fetched.content")
     assert said == f"fullsuite: content {fetched[:12]} (pinned), fetched from {remote} (not in {clone}): {into}"
     assert (Path(into) / "manifest.json").read_text(encoding="utf-8") == "fetched"
+    with pytest.raises(pytest.fail.Exception) as failed:   # a plain pytest's: tests/_content.py
+        _content.source(wt)
+    assert failed.value.msg == (f"Azurik-Custom-Content {fetched} (tests.yml's CONTENT_COMMIT, pinned) isn't in "
+                                f"{clone}: fetch it (git -C {clone} fetch origin {fetched}), or set {fullsuite.CONTENT}")
+    (wt / perf.WORKFLOW).write_text(f"env:\n  CONTENT_COMMIT: {pinned}   # its pin\n", encoding="utf-8")
+    plain = _content.source(wt)
+    assert (Path(plain) / "manifest.json").read_text(encoding="utf-8") == "pinned" and _content.source(wt) == plain
+    monkeypatch.setenv(fullsuite.CONTENT, str(tmp_path / "set"))
+    assert _content.source(wt) == str(tmp_path / "set")
     assert state() == before
 
 

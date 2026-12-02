@@ -11,10 +11,8 @@ import dataclasses
 import hashlib
 import json
 import math
-import os
 import re
 import struct
-import subprocess
 import sys
 from pathlib import Path
 
@@ -37,6 +35,7 @@ from azurkit.tools.characters._player_variants import (RAMP, VARIANT_DIR, _rx, _
                                                        overlay, recipe_sha)
 from azurkit.tools.characters.characters import damage_windows, marker_records, mesh_groups, read_body
 from azurkit.tools.characters.retarget import Rig, _turn, evaluate, named_clip, origins, pose, qmul, read_clip
+from tests import _content
 
 CHARACTERS, CONFIG = "gamedata/characters.xbr", "gamedata/config.xbr"
 
@@ -1225,19 +1224,11 @@ def test_a_recipes_reversed_clip_plays_its_source_backward_markers_and_all_and_m
         assert speed > 0 and planted(data, body, twin) == pytest.approx(-speed, rel=0.05)
 
 
-def _content_source() -> str:
-    """Azurik-Custom-Content's source: ``$AZURKIT_CONTENT_SOURCE``, else its clone beside the main checkout."""
-    if env := os.environ.get(sdk.SOURCE_ENV):
-        return env
-    common = subprocess.run(["git", "-C", str(Path(__file__).resolve().parents[1]), "rev-parse", "--path-format=absolute",
-                             "--git-common-dir"], capture_output=True, text=True, check=True).stdout.strip()
-    return str(Path(common).parent.parent / "Azurik-Custom-Content")
-
-
 @pytest.fixture(scope="module")
 def _booblord_installed(tmp_path_factory) -> Path:
-    """A content folder with booblord installed from Azurik-Custom-Content (``sdk.content_install``, every file checked
-    against its manifest), once a module."""
+    """A content folder with booblord installed from Azurik-Custom-Content (``tests/_content.py``'s source:
+    ``$AZURKIT_CONTENT_SOURCE``, else the commit tests.yml pins; ``sdk.content_install``, every file checked against
+    its manifest), once a module."""
     from azurkit.tools.characters import content
 
     folder = tmp_path_factory.mktemp("content")
@@ -1245,10 +1236,9 @@ def _booblord_installed(tmp_path_factory) -> Path:
         mp.setattr(content, "ROOT", folder)
         mp.setenv(content.ENV, str(folder))
         try:
-            sdk.content_install({"id": "booblord", "source": _content_source()})
+            sdk.content_install({"id": "booblord", "source": (source := _content.source())})
         except (OSError, ValueError) as exc:
-            pytest.fail(f"Azurik-Custom-Content's booblord can't be installed from {_content_source()} (set "
-                        f"{sdk.SOURCE_ENV}, or clone it beside the main checkout): {exc}", pytrace=False)
+            pytest.fail(f"Azurik-Custom-Content's booblord can't be installed from {source}: {exc}", pytrace=False)
     return folder
 
 

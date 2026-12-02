@@ -1425,7 +1425,7 @@ def test_the_released_site_reads_community_content_from_github_or_any_https_repo
     from GitHub at the visit, ``sdk.SOURCE`` on raw.githubusercontent.com, another origin, which its CSP's
     ``connect-src 'self' https:`` lets it fetch: here a route stands in for GitHub, answering as it does
     (``Access-Control-Allow-Origin: *``) with the files a second local server serves from a clone of the repository
-    (CI's, else the one beside the main checkout). With nothing set Content from is that address, its list holds
+    (``tests/_content.py``'s: tests.yml's pin). With nothing set Content from is that address, its list holds
     booblord and her Install checks each file. A player's own https repository (:data:`MINE`, another origin again)
     is read with no warning, an entry installs from it, and it is remembered for the next visit; booblord's Update
     from it is refused by name before any of her files is fetched (SEC-8: an Update comes from where she was
@@ -1434,9 +1434,9 @@ def test_the_released_site_reads_community_content_from_github_or_any_https_repo
     says what failed while the page works on, the last list read shown. Reset goes back to GitHub's, and booblord's
     Build at the page's defaults is G3's ``player-character=booblord`` golden, file for file. No CSP violation, and no
     request but GETs of the site's files and the sources'."""
-    from tests.test_characters import _content_source
+    from tests import _content
 
-    clone = Path(_content_source())
+    clone = Path(_content.source())
     assert (clone / "manifest.json").is_file(), f"{clone}: a clone of Azurik-Custom-Content stands in for GitHub's"
     manifest = json.loads((clone / "manifest.json").read_text(encoding="utf-8"))
     titles = {e["id"]: e["title"] for e in manifest["entries"]}

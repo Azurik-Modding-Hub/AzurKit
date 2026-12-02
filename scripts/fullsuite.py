@@ -24,7 +24,8 @@ home path reads whatever a change touches) and the gate's test, whose USA
 and Europe cases make every receipt show both tiers run (D26). A change in a folder the tests read by path
 (:data:`DATA`: the goldens, the workflows, the kernels) picks its readers, and so does any other file that isn't
 Python: the test files reaching a module that names it (:func:`namers`), or, under ``devkit/<area>/``, reaching
-that package. Only what every session runs
+that package, and a move of ``tests.yml``'s content pin (``CONTENT_COMMIT``) every test file that reads the
+content (:func:`pinned`). Only what every session runs
 (:func:`graph_of`'s ``every_run``: conftest's and its plugins' top levels and hooks and all they reach) or a path no
 rule covers and no module names makes it the whole suite; what only a conftest fixture runs picks the tests that
 take it, and so does a change to such a module (conftest too) in functions only fixtures or tests call
@@ -190,6 +191,10 @@ TIER = re.compile(r"^(vanilla|europe): (\d+) run$", re.M)
 PYTEST = ("uv", "run", "--locked", "pytest")   # the worktree's own pytest (uv finds its environment)
 FLAKES = "AZURKIT_FLAKES"   # tests/_rerun.py's: the file a run appends each test that passed its rerun to
 CONTENT = "AZURKIT_CONTENT_SOURCE"   # sdk.SOURCE_ENV: where the tests install content from (:func:`content`)
+#: The tests' one content source (Step 4.91a), a module: every test file that reads Azurik-Custom-Content reaches it,
+#: so a stack that moves tests.yml's pin (``perf.PIN``) is planned as a change to it too (:func:`pinned`); its path
+#: here would read as a program this module runs (:func:`_runs`), which picks this module's importers
+CONTENT_TESTS = "tests._content"
 FLAKE_LEDGER, DEBT_LEDGER = "flakes.jsonl", "perf-debt.jsonl"   # kept beside the receipts, a row a flake or debt
 #: The flake stage (Step 4.4dx2): most lost CI rounds were tests a stack had just added or edited that failed only on
 #: CI's slow runners, so a changed-area run runs each such test again and again at their pace.
@@ -785,6 +790,18 @@ def selected(wt: Path, base: str | None, untracked: list[str], changed: list[str
     return ["--select", ",".join(sorted(f"{h}:{g}" for h, g in pairs))] if pairs else []
 
 
+def pinned(wt: Path, base: str, changed: list[str]) -> list[str]:
+    """``changed`` and, where the worktree's tests.yml pins another content commit than ``base``'s (``perf.PIN``:
+    CI's ``CONTENT_COMMIT``), :data:`CONTENT_TESTS`, so :func:`plan` picks every test file that reads the content
+    (Step 4.91a); a tests.yml edit that keeps its pin adds nothing."""
+    if perf.WORKFLOW not in changed:
+        return changed
+    path = wt / perf.WORKFLOW
+    pins = [m.group(1) if (m := perf.PIN.search(text or "")) else None for text in (
+        git(wt, "show", f"{base}:{perf.WORKFLOW}", check=False), path.is_file() and path.read_text(encoding="utf-8"))]
+    return [*changed, f"{CONTENT_TESTS.replace('.', '/')}.py"] if pins[0] != pins[1] else changed
+
+
 def prepare(wt: Path, changed_area: bool, base_ref: str, perf_later: bool = False) -> dict:
     """The run's receipt fields before it runs: its key, mode, pytest
     arguments, browsers (``"all"``: every one, ``tests/conftest.py``'s
@@ -799,7 +816,7 @@ def prepare(wt: Path, changed_area: bool, base_ref: str, perf_later: bool = Fals
     selection = None
     changed = sorted(set(git(wt, "diff", "--no-renames", "--name-only", base).split() + untracked)) if base else []
     if changed_area and base:
-        selection = plan(narrowed(wt, base, changed, deps := graph(wt)), deps)
+        selection = plan(narrowed(wt, base, pinned(wt, base, changed), deps := graph(wt)), deps)
     mode, browsers = ("full", "all") if selection is None else ("changed", list(CHANGED_BROWSERS))
     flake = edited_tests(wt, base, changed) if mode == "changed" else []   # a whole run has no flake stage
     main = git(wt, "rev-parse", "--verify", "-q", "refs/heads/main", check=False).strip()
