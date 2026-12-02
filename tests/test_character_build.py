@@ -1607,7 +1607,7 @@ def test_a_worn_fire_guardians_swings_and_victories_play_without_its_shard_gener
 @pytest.mark.parametrize("species, missing_anims, expected", [
     ("town_female_4", "garret4", _garret4s(_FILLED | {11, 37, 40, 41, 42, 68, *range(75, 82)} | X9)
      | {i: ("s/g4/" + BASE_CLIPS[i], False) for i in SURFACE_SLOTS}),
-    ("town_female_4", "own", _vase(_FILLED | _G4_LACKS, False)),
+    ("town_female_4", "own", _vase(_FILLED | _G4_LACKS, False) | dict.fromkeys((13, 14), ("bw/vasewalk", False))),
     ("keylord", "garret4", {1: ("idle_1", False), 9: ("run", False), 15: ("g4/jump", False),
                             53: ("g4/step_up", False)}),
     ("spideyzar", "garret4", {**dict.fromkeys((16, 17, 20), ("jump_left", True)),
@@ -1654,7 +1654,9 @@ def test_a_swapped_bodys_empty_base_clip_slots_play_its_own_clips(species, missi
     least twice as fast (the fire elemental's idle_2, not its busy
     idle_1), its other idles still playing now and then by name. Step
     2.134b (W27): its swim slots play copies of the baked clips keyed
-    m_root, s/g4/<clip>."""
+    m_root, s/g4/<clip>. Step 4.92b (AZ-881): a backward walk or run slot
+    plays its forward twin's clip run back where that clip's feet plant,
+    bw/<clip> (town_female_4's vasewalk under own)."""
     vanilla = _vanilla("default.xbe")
     built = bytes(_swap(species, missing_anims=missing_anims)["default.xbe"])
     characters = _vanilla("gamedata/characters.xbr")
@@ -1665,6 +1667,7 @@ def test_a_swapped_bodys_empty_base_clip_slots_play_its_own_clips(species, missi
     clips |= {f"g4/{clip}": 3000 + i for i, clip in enumerate(garret4.clips)}
     clips |= {f"s/g4/{clip}": 7000 + i for i, clip in enumerate(garret4.clips)}
     clips |= {f"v/victory_{v}": 5000 + v for v in range(1, 7)}
+    clips |= {f"bw/{clip}": 9000 + i for i, clip in enumerate(body.clips)}
 
     def load(xbe: bytes, flags: int) -> dict[int, str | None]:
         return _species_load(xbe, body.name, clips, flags)
@@ -2174,7 +2177,10 @@ def test_a_body_without_a_victory_plays_garret4s_retargeted_where_its_rig_fits_e
     good_noreht's (nice_noreht's, which 24hr wears too) its idle_3, the
     owner's call to try over its mutate (D320, V01; Step 2.126).
     A body with nothing victory-like (flicken) keeps X9's stand-in, and
-    so does town_female_4, whose vase no baked clip carries."""
+    so does town_female_4, whose vase no baked clip carries. The clips a
+    build adds besides are its backward gait slots' reverses (Step 4.92b,
+    AZ-881: bw/<clip>, the forward twin's clip run back where its feet
+    plant), none on the fire elemental, which floats."""
     from azurkit.tools.characters.retarget import Retarget, evaluate, named_clip
 
     vanilla = _vanilla("gamedata/characters.xbr")
@@ -2186,6 +2192,10 @@ def test_a_body_without_a_victory_plays_garret4s_retargeted_where_its_rig_fits_e
     prefix = f"characters/{body.name}/".casefold()
     added = {n[len(prefix):] for n in set(named_resources(characters).values()) - set(named_resources(vanilla).values())
              if n.casefold().startswith(prefix)}
+    backward = {"good_noreht": {"bw/walk"}, "flicken": {"bw/walk", "bw/run"},
+                "town_female_4": {"bw/vasewalk"}}.get(species, set())   # slots 13 and 14's reverses (Step 4.92b)
+    assert {n for n in added if n.startswith("bw/")} == backward
+    added -= backward
     victories = [f"victory_{v}" for v in range(1, 7)]
     slots = [_x11_names(built).get(slot) for slot in range(75, 81)]
     if pick is None:

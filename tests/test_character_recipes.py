@@ -1790,7 +1790,8 @@ def test_a_variants_arms_hang_wider_in_every_clip_but_its_own(usa_iso, booblord)
                 t = clip.length * j / 8
                 assert qangle(rotation(clip, k, t), qmul(r, rotation(other, k, t))) < 1e-3, (key, j)
         turned += 1
-    assert turned == 56   # v3's 56: the kit's shove, garret4's baked run and run_backwards (Step 4.90f), no copy
+    assert turned == 57 and f"characters/{body}/bw/walk" in mine   # v3's 57: the kit's shove, garret4's baked run
+    # and run_backwards (Step 4.90f), her walk run back for slot 13 (Step 4.92b), no copy
     for clip in ("idle", "walk"):
         hands = [next(k for k, b in enumerate(rig.bones) if b.name == f"{side}_hand") for side in ("left", "right")]
         for j in range(4):
