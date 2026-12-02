@@ -34,7 +34,11 @@ to date at the wrap-up of the 2026-11-25/27 research session (D1335-D1357),
 against `main` 1b75e22d: round 2 had landed and gone out as 1.5.0 (2.10),
 round 3's engine half (4.83a-c) and 4.83j's fill fix had landed, 1.5.1 was
 cut in the same lane (2.11), and round 3 and the simulator area's round 2
-were part run (6.15). The next session starts at 6.15.
+were part run (6.15). The 2026-11-30/12-02 session stayed on the owner's
+asks instead (D1367): 1.5.2 and 1.5.3 went out (2.12, 2.13), and then it
+worked through this list (D1373, D1374). Step 4.91f brought it up to date
+against `main` 6237e9dc (1.5.3) with that batch's first stack (4.91a-d)
+and its gait sitting (4.91e). Round 3 (6.15) waits for a research session.
 
 ## 1. The Variants editor's first Check (D1181, D1192)
 
@@ -142,15 +146,15 @@ polish, after the next session's research (group 6, D1304).
 ## 2. Releases and content
 
 1. ~~1.0.2~~: out on 2026-11-09 (tag `v1.0.2`, 15c16383).
-2. ~~The content push~~: the hub's `main` is booblord v15 (9a44e50, which
-   needs 1.5.2) since 1.5.2's publish, after v14 (b5ba4c9) from 1.5.1's
-   (2.11), v13 (db880f7) from 1.4.0's, v12 (baef191) from 1.3.1's and v11
-   (a3bf5e7) from 1.2.0's (D1266). CI's `CONTENT_COMMIT` pins v16
-   (c8664d8) since 4.90k (her Check parts re-recorded for 1.5.3, made
-   again from v15: 4.90h's v16, 26e3822, and 4.90i's v17, 19f0543, were
-   never published), after v15 (c4922ee) from 4.87c (her Axion fix and the
-   Check parts re-recorded for 1.5.2, 2.12); the hub's `main` moves to
-   v16's needs commit (7d6dcdf) at 1.5.3's publish.
+2. ~~The content push~~: the hub's `main` is booblord v16 (7d6dcdf, which
+   needs 1.5.3) since 1.5.3's publish (2.13), after v15 (9a44e50) from
+   1.5.2's (2.12), v14 (b5ba4c9) from 1.5.1's (2.11), v13 (db880f7) from
+   1.4.0's, v12 (baef191) from 1.3.1's and v11 (a3bf5e7) from 1.2.0's
+   (D1266). CI's `CONTENT_COMMIT` pins v16 (c8664d8, the needs commit's
+   parent) since 4.90k (her Check parts re-recorded for 1.5.3, made again
+   from v15: 4.90h's v16, 26e3822, and 4.90i's v17, 19f0543, were never
+   published), after v15 (c4922ee) from 4.87c (her Axion fix and the Check
+   parts re-recorded for 1.5.2, 2.12).
 3. ~~1.1~~: out on 2026-11-13 (tag `v1.1.0`, d226ddad), with 4.38a and
    4.38b.
 4. ~~1.0.3~~: out on 2026-11-11 (tag `v1.0.3`, 7a4bab60), with 4.37r and
@@ -194,7 +198,8 @@ polish, after the next session's research (group 6, D1304).
     and 4.86c's parts re-record (its native libraries moved
     `parts.VERSION`, 10.18). Content `main` moved to b5ba4c9 (v14, needing
     1.5.1) at its publish.
-12. **1.5.2** (D1365, amending D1362, which had the Windows fix ship
+12. ~~1.5.2~~: out on 2026-12-01 (tag `v1.5.2`, e9a9e1d8; published
+    21:53Z; D1365, amending D1362, which had the Windows fix ship
     alone): 4.87a's Windows start fix (AZ-860, D1361: the app clears the
     download mark from its own files, and says what to do where Windows
     still refuses .NET) with booblord's Axion (4.87b, D1359-D1363,
@@ -203,29 +208,28 @@ polish, after the next session's research (group 6, D1304).
     moves (D1364, D1366), 4.88b's model-tool gaps (D1368) and 4.87c's
     parts re-record (content v15, which needs 1.5.2), and 4.89a's two
     devkit fixes (the kit's live-critter target, the harness selftest on a
-    busy box), landed before its tag (e9a9e1d8). Cut by Step 4.87d;
-    the orchestrator tags it once `main`'s CI is green, and moves the
-    content hub's `main` to v15's needs commit (9a44e50) at its publish.
-13. **Round 3's release** (D1356; D1362 and D1365 move it past 1.5.2):
-    round 3's derive batch (`DERIVE_VERSION` 9), the four-level witness
-    gate and round 3's sitting (6.12, 6.15), its notes saying seeds
-    changed. The 2026-11-30/12-01 session leaves round 3 alone (D1367) and
-    after 1.5.2 did D1373's small fixes and the walk-rate lane first
-    (D1372, D1374, D1375, D1377-D1379), in **1.5.3** (cut by Step 4.90l):
-    a walk or run W7 can't calibrate timed by the played clip's feet on
-    the floor (4.90b, D1379; 4.90i fixed the sleeths' run and the noreht's
-    hooves after the batch's xemu sitting failed them, and 4.90k left the
-    rider's feet out of "overlord and golem"'s run, 9.57), Garret's run
-    for a body with none of its own (4.90f, D1377), the reverse clip
-    (4.90c, AZ-870), the glTF import's mesh note (4.90d, AZ-866), the
-    unplaced rule's other loads (4.90e, AZ-872), the Check's count of a
-    body the player's copy serves alone (4.90a, AZ-863; 4.90g, AZ-874), the
-    kit's floor-cast guard (4.89b; AZ-865, AZ-871), the jiggle preview
-    test on the new run (4.90j, AZ-875) and booblord's parts re-record
-    (content v16, booblord v16, which needs 1.5.3 at the publish). The
-    orchestrator tags it once `main`'s CI is green, and moves the content
-    hub's `main` to v16's needs commit (7d6dcdf) at its publish. The
-    batch's rows are 9.54-9.60 and 10.22-10.26.
+    busy box), landed before its tag. Cut by Step 4.87d. Content `main`
+    moved to 9a44e50 (v15, needing 1.5.2) at its publish.
+13. **Round 3's release** (D1356; D1362 and D1365 move it past 1.5.2,
+    and 1.5.3 went first): round 3's derive batch (`DERIVE_VERSION` 9),
+    the four-level witness gate and round 3's sitting (6.12, 6.15), its
+    notes saying seeds changed. ~~1.5.3~~: out on 2026-12-02 (tag
+    `v1.5.3`, 6237e9dc; published 05:39Z), cut by Step 4.90l. The
+    2026-11-30/12-02 session left round 3 alone (D1367) and after 1.5.2
+    shipped D1373's small fixes and the walk-rate lane first (D1372,
+    D1374, D1375, D1377-D1379): a walk or run W7 can't calibrate timed by
+    the played clip's feet on the floor (4.90b, D1379; 4.90i fixed the
+    sleeths' run and the noreht's hooves after the batch's xemu sitting
+    failed them, and 4.90k left the rider's feet out of "overlord and
+    golem"'s run, 9.57), Garret's run for a body with none of its own
+    (4.90f, D1377), the reverse clip (4.90c, AZ-870), the glTF import's
+    mesh note (4.90d, AZ-866), the unplaced rule's other loads (4.90e,
+    AZ-872), the Check's count of a body the player's copy serves alone
+    (4.90a, AZ-863; 4.90g, AZ-874), the kit's floor-cast guard (4.89b;
+    AZ-865, AZ-871), the jiggle preview test on the new run (4.90j,
+    AZ-875) and booblord's parts re-record (content v16). Content `main`
+    moved to 7d6dcdf (v16, needing 1.5.3) at its publish. The batch's
+    rows are 9.54-9.60 and 10.22-10.26.
 
 ## 3. Stack 3 and 4.31's outcome
 
@@ -856,6 +860,30 @@ memory peaks stay strict. The gate writes both kinds of row to
     (`test_the_apps_variants_view_keeps_your_variants_where_modkit_does_and_checks_one_on_your_image`):
     120 s timeouts `[chromium]` (11-10) and `[webkit]` (11-11), each
     passing its rerun; quiet since, with no fix named.
+40. The frozen app's page `[webkit]`
+    (`test_hosts.py::test_the_frozen_apps_page_builds_each_ported_packs_g1_golden_and_saves_cpythons_image`):
+    600 s in `_page.until`, waiting for host.json's `setup.ticked` to
+    hold 18 packs while the status already read "18 packs" (4.83b's full
+    run, 11-27, load 44.5); passed its rerun. Cause unread: the remembered
+    setup's write, or its read in WebKit.
+41. The image's rest `[chromium]`
+    (`test_site.py::test_the_images_rest_is_walked_by_the_worker_that_hashes_it_and_the_other_reads_nothing_of_the_image_for_it`):
+    300 s with the vouched set short of 1,195 files and F resting (4.75f's
+    gate, 11-24 07:10Z, load 77.0); passed its rerun. Likely the night
+    11.11 names, our efficiency-core loop starving the gates (it dates
+    that from 23:20 PST; this hit is 23:10 PST), not shown.
+42. **Two tests that time out only in a lane's run** (4.87c, 4.88a,
+    4.89b's review, 4.90b, 4.90d, 4.90f): the Pyodide shipped-parts test
+    (`test_characters.py::test_a_fresh_dress_under_pyodide_asks_every_key_its_shipped_parts_are_kept_under`,
+    `tests/_pyodide.py`'s 1200 s cap) failed both tries at load 70-85, at
+    nice 20 on the efficiency cores, and takes 238-440 s alone there; the
+    gates of 8e57448c, 42f8ca4f and 6237e9dc timed it at 81, 168 and
+    87 s. The contracts import test
+    (`test_each_azurkit_module_imports_first_in_a_fresh_interpreter`, its
+    300 s cap) failed both tries in four lane runs at load 76-90 (286 s
+    alone on the efficiency cores, 10.7 s at nice 15, a scratch venv with
+    no `.pyc`); no gate lists it among its slowest. No gate has failed
+    either: a lane only if one does.
 
 ### Test-harness follow-ups
 
@@ -987,6 +1015,29 @@ memory peaks stay strict. The gate writes both kinds of row to
 35. ~~The Variants Sounds and Effects tabs test's Effects read, and its
     Sounds line read as `[[], []]` (group 8's most frequent flake: six
     times in three days, all three browsers)~~: fixed by 4.54a.
+43. ~~The Ghidra apply test
+    (`test_ghidra.py::test_an_apply_ends_its_whole_ghidra_and_never_restores_under_one_that_holds_the_project`)~~:
+    fixed by Step 4.91b (5e79b8ae, AZ-877). On 4.86a's release run (11-27)
+    its stand-in Ghidra's Python hadn't started within the apply's 2 s,
+    so the kill found nothing written; the 2 s now count from the
+    stand-in's first write.
+44. ~~The untrusted-content test
+    (`test_characters.py::test_untrusted_content_is_refused_quickly_by_name`)~~:
+    three hits over its quick bound (11-12, 11-13 twice), each on a tree
+    before 4.54d timed its rows with the collector held (ab36fce1); none
+    since.
+45. ~~The unanswered-call test `[webkit]`
+    (`test_site.py::test_a_call_a_page_leaves_unanswered_fails_by_name_with_its_state_within_its_bound`)~~:
+    held 20.4 s past its 16.0 s sum on 11-12, before 4.54d made its bounds
+    the sums of the reads each failure allows (738832e1); none since.
+46. ~~The openers test
+    (`test_randomizer.py::test_a_plan_with_another_answer_ends_the_openers_ahead_of_the_last_and_keeps_what_they_compiled_for_the_drop`)~~:
+    lost its compiled set (`{}`) once on 11-11, before 4.52a's openers
+    fixes (353274f6, 752b98bd; 9.15); none since.
+47. **The quick preview test's 3 s bound** (4.90a's lane run, -n 2):
+    `test_variant_editor.py::test_the_quick_preview_puts_each_drawn_vertex_where_a_dress_at_those_values_does`
+    took 4.94 s with its workers at about 6 % CPU beside ModMG and passed
+    its rerun; a lane run, so `flakes.jsonl` doesn't hold it.
 
 ## 9. Product follow-ups and known flaws
 
@@ -1269,27 +1320,54 @@ memory peaks stay strict. The gate writes both kinds of row to
     sitting): it reads the old level as held until the new level's first
     read. Cosmetic: a lane only if the owner wants "loading" shown during a
     load.
-53. **An edited community-only character's recipe sha is the page's
-    forms'** (4.70a): the page asks `variant_read` with no folder, so the
-    status line's "recipe <sha>" can differ from the Check's and the Save
-    as copy's. Cosmetic (no part reads it); its fix is the page sending the
-    folder.
+53. ~~An edited community-only character's recipe sha is the page's
+    forms'~~ (4.70a): fixed by Step 4.91d (9e371d7d, AZ-879). The page's
+    re-read and its JSON tab's Apply send the entry's folder, and
+    `variant_read` reads the edit as the Check does, so the status line,
+    the Check and the Save as copy give one sha. Its edge left: 66.
 54. **The water elemental's walk, timed by its feet** (4.90b, 4.90i):
     its bones disagree in every build (its right toe is carried, its
     foot_2 bones outrun the ground): at the sitting's band it slides 0.22
     (vanilla's cell 0.66), but at the skeptic's relative band 0.1 (0.3 %
     of its height, its feet lift 3-8 %) the foot_2 bones outrun the
     ground by 0.41. Recorded, no lane unless the owner sees it.
-55. **The skrits' run has no in-game verdict** (4.90b's O3, 4.90i):
-    1-5 planted samples at 7 m/s in every build, its bones -0.39 to
-    +0.70; a sitting row with a longer run phase would settle it.
+55. **The skrits' run slides** (4.90b's O3, 4.90i; 4.91e's sitting
+    and its skeptic): skrit_water's run at 5.98 m/s (20 distinct runs)
+    fails the 0.37 bar at bands 0.01 and 0.02, -0.757 and -0.750 (4 and
+    74 distinct pairs; -0.294 and 0.217 at rel 0.1 and rel 0.2), worse
+    than 1.5.2's -0.571 and -0.393 (cell 4.0, 1.5.3's 3.575), which fail
+    too: its feet sweep back through their lowest at about 1.75 times the
+    body's speed. The sitting read "no cell passes" from all six bones,
+    but foot_left_1 and foot_right_1 never reach the floor (0.32 of its
+    height up); on the four floor feet its own model passes every band
+    for a cell of 4.585-5.39, 4.90k's simple rule's 4.726 among them
+    (-0.33, -0.33, -0.12, +0.28). The fix: a cell there (that rule also
+    moves the skrits' walk +20 % and catalisk's run +4 %, so it needs its
+    own check) or the walk as the run's stand-in, timed by its planted
+    feet. Either moves the swap, so it waits for a lane that owes a parts
+    re-record (10.18's). One sitting row would choose: skrit_water's run
+    at 4.726, a config.xbr edit over the dress, read on the floor feet and
+    on all six. Also sat: its run backward plays the run forward (slot
+    14) and slides 2.75 (1.5.2 2.57), 56's class.
 56. **Species town_female_2's walk backwards plays her forward walk**
     (the batch's sitting, finding 3; not changed by the batch): RT and the
     stick back at walk tilt slide 1.77; a recipe's `reverse` clip fixes it
     for a variant, the species' own build has no backward twin (D1378).
-57. **Garret's baked run_backwards on a run-less body is sat on a town
-    woman only** (4.90f's fix, row 8): 0.05-0.29 by band on town_female_2;
-    a town man's and golem's are not sat. "overlord and golem"'s run (its
+57. ~~Garret's baked run_backwards on a run-less body is sat on a town
+    woman only~~ (4.90f's fix, row 8): settled by 4.91e's sitting, its
+    skeptic confirming. It reads 0.05-0.29 by band on town_female_2,
+    0.12-0.29 on town_male_6 and 0.16-0.20 on golem's body, under the 0.37
+    bar and better than 1.5.2's walk there (1.45-1.80) at every band and
+    in net per contact; town_male_6's right toe is carried at its lowest
+    (1.25-1.51), as in garret4's own run_backwards. **Still open:
+    "overlord and golem"'s run backward** (4.91e's row 3, pre-existing):
+    the bake doesn't serve its body golem_ol, so slot 14 plays its walk
+    forward while it runs back at 10.17 m/s, sliding 1.89-2.11 (1.5.2
+    1.79-1.92), and no cell can pass. Its walk reversed in slots 13 and 14
+    (the `reverse` generator, today a recipe's only) reads -0.105, 0.070,
+    0.062 and 0.106 by the model, or the bake could serve golem_ol;
+    either moves the swap, so it waits for a lane that owes a parts
+    re-record. "overlord and golem"'s run (its
     walk there), which 4.90i's band moved 1.743 to 1.391 by its rider's
     feet, is settled by 4.90k: the golem's own feet time it, 1.763, and its
     sitting passed it by the whole contact against 1.5.2's 2.0 (slide
@@ -1311,6 +1389,49 @@ memory peaks stay strict. The gate writes both kinds of row to
     its height up, just over `FOOT_LIFT`. Its run is timed by stride, so
     no cell reads them; a change that routes that clip through `plants()`
     would leave them out.
+61. **Walkers left on their species' rate cells** (4.90b): the ice,
+    rock and lava shards (their legs end in RightChins and LeftChins,
+    whose planted ends move forward), magmar, harvester, the guard_fire
+    trio, splinter, the fish, guard_water and the tentacles (no foot or
+    leg bone) keep their cells, each named in the build note, so their
+    walks may glide. Not sat, and the shards' gait (a hop?) not read. No
+    lane unless the owner sees it.
+62. **1.5.3's cells under `anims` own are not sat** (4.90i's review,
+    4.90b's review): the rule moves 59 slots in 48 species there (golem's
+    and kingkong's run 2.142 to 1.948, the town women's run on their walk
+    0.506 to 0.478, town_female_4's and town_female_sleep's vasewalk 5.0
+    to about 0.5); the sittings ran the default anims only. Rows for the
+    next sitting that reaches W7.
+63. **A recolour the player's copy serves alone keeps a texture the
+    game never loads** (AZ-864; 4.88b, the batch's design; accepted, no
+    lane): W30 writes the paint where only the body's own entry reaches
+    it, about 0.7 MB a 1024 px row, disk only (INTERNALS' Characters says
+    so). Dropping it means recolouring in place, which leans on nothing
+    else loading the body, and AZ-872's nine bodies break that.
+64. **Booblord's Axion, as the owner took it** (4.87b, D1371): basic2's
+    seam whips the staff 114 degrees in 3 ticks (Garret 27, v14 118; the
+    recipe rows that soften it push the staff into her body); basic1
+    strikes about 20 degrees right of his line, her left fist by her head
+    in its wind-up and the shaft along her bust (4.8 cm in, the line
+    5 cm); sweep1 holds her hand over her head 18 of 31 ticks (his 8) and
+    back2 a staff end behind her head 4 of 8. Content-side and only if the
+    owner asks (attack_9's own rows are the next lever).
+65. **24hr's and town_male_6B's grades are their twins'** (4.90b): their
+    own-body sitting texts left `mode_grades.json`, so `MODE_SHARES` gives
+    them good_noreht's and town_male_6's green; their own texts back would
+    need another rule in AZ-492's test. Cosmetic.
+66. **An edited community character read after a Check of its sibling**
+    (4.91d's review and build; since 4.70a, edge only): `_opened_from`
+    prefers the character the kept Check took, so after a Check of another
+    character in the same entry the read and the Check take that sibling's
+    forms and Save as its own (the review's repro: 4e8aebd92e7f against
+    a55b9e456107). In the app or on the site a read may also run in
+    another process or worker than the Check, so two characters of equal
+    values in different forms could read apart. No shipped entry reaches
+    it (c8664d8's characters all take built-ins' names). INTERNALS'
+    Characters sentence and 4.91d's devlog bullet state the one sha
+    without this condition. A later fix: the page sends the opened
+    character's name with the folder, and `_opened_from` takes that one.
 
 ## 10. Dev tools, tests and port notes
 
@@ -1336,8 +1457,10 @@ memory peaks stay strict. The gate writes both kinds of row to
    `tests/test_rando_db.py` by 4.52c.
 8. **4.24c's span lists:** only X3's tick writes are pinned in the shim
    data test, not every player-model shim's span size (a D10 judgement).
-9. **4.15a2's nits:** the spacing in `model.py`'s `NO_SPRING =`, and the
-   `.part` file `_import` leaves when a write fails.
+9. ~~4.15a2's nits~~: fixed by Step 4.91c (5b0f762f, AZ-878).
+   `model import --out` makes a part file of its own (a new name, made
+   exclusively), removes it when the write fails and never touches one
+   another left; `NO_SPRING`'s spacing is fixed.
 10. **Smaller port notes:**
     - qol_alloc_race's 8 sites lost Modkit's per-site labels (4.11d1).
     - drawn_settings drops Modkit's dark_fire draw, so every later draw
@@ -1384,11 +1507,15 @@ memory peaks stay strict. The gate writes both kinds of row to
     runner stays near 44 MB), and holds an entry (`land --queue hold` and
     `unhold`) in place of SIGSTOP; `waitfor` reads a gate in its flake or
     perf stage as running. It also took 4.43b's P1, one perf stage a batch.
-15. **The content a run tests** (Step 4.58b): a gate unpacks `tests.yml`'s
-    `CONTENT_COMMIT` from the sibling clone, but a plain `pytest` run
-    still reads `AZURKIT_CONTENT_SOURCE` or the clone's working tree, and
-    a stack that only moves `CONTENT_COMMIT` runs no test that reads the
-    content (`fullsuite.plan` has no rule for it). A small lane.
+15. ~~The content a run tests~~ (Step 4.58b): fixed by Step 4.91a
+    (ea017389, 99bbd893, AZ-876). A plain `pytest` run unpacks
+    `tests.yml`'s `CONTENT_COMMIT` from the sibling clone through one
+    helper (`tests/_content.py`; `AZURKIT_CONTENT_SOURCE` still wins) and
+    fails by name when the clone lacks it, and a stack that moves the pin
+    plans every test file that reads the content. The pin's code is
+    `scripts/content_pin.py`, standard library only, so a perf or app
+    change plans no content reader. A killed run leaves its unpack in
+    `$TMPDIR` (`azurkit-content-*`).
 16. **ModelKit's nits** (4.15a8): its adapter test's runner stand-in still
     handles `--export` (`tests/test_azurik_adapter.py:96`); `model rest`
     through `kit/rest.py` and v4kit's user build cache haven't run on
@@ -1421,13 +1548,11 @@ memory peaks stay strict. The gate writes both kinds of row to
     run it alone); `waitfor`'s docstring and `land.py`'s usage line lag;
     and 4.70d's swap script's `--rollback` checks no process and verifies
     no sha.
-20. **4.75f's review nit N1:** `web/worker.mjs`'s comments at :57 and :91
-    and the test's name say WebKit's engine worker keeps no JS stack, but
-    Pyodide's `PythonError` raises `Error.stackTraceLimit` while it is
-    made, so a Python exception that reaches JS still walks the stack (no
-    crash report names that path): one clause in each comment. Its N2,
-    8.12's stale "try it only if a report names it again", is fixed by
-    Step 4.81a.
+20. ~~4.75f's review nit N1~~: fixed by Step 4.91c (12e728f1, AZ-878).
+    `web/worker.mjs`'s two comments and the test's docstring say a
+    Pyodide `PythonError` still walks the stack in WebKit (it raises
+    `Error.stackTraceLimit` while it is made); the test keeps its name.
+    Its N2 is fixed by Step 4.81a.
 21. ~~**A reach model is keyed by zoning alone:**~~ AZ-857, fixed by
     Step 4.83a (the builder's code in the key). `devkit/reach/models.py`'s
     `reach_path` keeps an old build when the model builder's code changes
@@ -1446,20 +1571,53 @@ memory peaks stay strict. The gate writes both kinds of row to
     wanted).
 23. **4.90e's unplaced rule leaves out** critters_critter_data's drops
     (none wears one of the 31 bodies left) and XBE names passed other than
-    in ECX before species_get_by_name; the build log's "no level places a
+    in ECX before species_get_by_name (the other five callers, 0x1401F,
+    0x43FEE, 0x45E88, 0x53EA4 and 0x6F7C0, take their names from data,
+    none a wearer of the 31 bodies) and references by index; the build
+    log's "no level places a
     critter wearing this body" keeps its words (the game brings in none).
 24. **4.90g's leftovers:** devkit's `image.vanilla` still finds the
     release's vanilla image where a built image could take its release's
-    `placed` from the facts, and the facts test keeps its "xbe_half" name
-    (devkit/re/test_for_va.py names it).
-25. **`devkit models model import`** prints kept, changed, removed and
-    added, not the glTF import's new `moved` count (4.90d, optional).
+    `placed` from the facts. ~~The facts test's "xbe_half" name~~: fixed by
+    Step 4.91c (b00ed264, AZ-878):
+    `test_the_shipped_facts_are_what_gen_facts_writes_from_each_image`,
+    and `devkit/re/test_for_va.py`'s `FACTS_TEST` follows.
+25. ~~`devkit models model import` prints no `moved` count~~ (4.90d):
+    fixed by Step 4.91c (6c854aa9, AZ-878): the line reads "C changed (M
+    moved)". Left, a nit (its review): the leaf's help text has one
+    reflowed 96-column line, which `--help` prints ragged.
 26. **4.90k's wording nits** (its review and skeptic; no change owed):
     its commit body's "152 species" counts the bodies with clips
     (species.json has 178 rows, the 26 clipless move nothing); its
     sitting's report gives the rider's feet as carried at 0.74-1.02 (the
     run reads 0.726-0.946, 1.018 is the walk's) and band 0.01 as mostly
     the touchdown pairs (weighted toward them: 43-46 % early pairs).
+27. **Europe's address map lacks the critter vtable** (4.89a, AZ-868):
+    the kit's live-critter check (`devkit/xemu/sitting.py`'s
+    `CRITTER_VT`, USA 0x19FC08) refuses a Europe row by name. Europe's is
+    0x1A1E18 (its only writers are 0x403B6 and 0x40FAE, as USA's), and
+    the platform vtable 0x19C810 is unmapped too. `facts.europe.json` is a
+    parts source, so the entries ride 10.18's lane or the next re-record
+    (a content version). No Europe row runs the kit today.
+28. **The xemu kit's small gaps** (4.88a's sitting, 4.89a, 4.89b):
+    `oracle slots` still lists a sandbox as held after `oracle down`
+    removed it; the free camera stops about 5 cm short of its height
+    target under trigger input; `model_kit._phases` needs the capture's
+    `xz` field; the floor cast's armed set is a set, not a multiset
+    (over-strict only), and its in-capture path has run only on a
+    stand-in gdbstub (no sitting has cast since); 4.87b's own drivers
+    still poke a target's +0x168 and +0x1E0 raw, so a re-run of them goes
+    through `Kit.poke`. A small devkit lane, or the next sitting that
+    needs one.
+29. **4.88a's moved joints on Europe:** no test dresses `mesh.joints` on
+    Europe, and devkit's model verbs read USA only. Optional: a picture of
+    the moved town girl in levels/town clear of its walls (the sitting's
+    was cut by one).
+30. **weapon-fit's chest test leaves out the arms** (4.87b's
+    candidates): `devkit/models/weapon_fit.py` checks the prop against
+    `_player_weapons.Chest`, so a staff through the wearer's own arm
+    passes; only the staff table caught it. A small devkit lane when a
+    recipe needs it.
 
 ## 11. This Mac and infrastructure
 
@@ -1545,13 +1703,13 @@ memory peaks stay strict. The gate writes both kinds of row to
     - L3's watchdog is wall-clock and inside the cache keys, so a starved
       bench stage fails on the host's load, not the game, with no code fix:
       hence the bench class's performance cores.
-12. **Kept at the 2026-11-24 wrap-up:** lanes 4.76b (pinned: its file bytes
-    key the user cache's `reach-engine/` records that 4.76c and the measure
-    seats read), 4.77b (the corpus, no commit) and 4.79d (A1, uncommitted)
-    with their branches; the L3 store's held `conformance-live/` (8.45 GB);
-    the watcher (11). Each lane goes when its work ends (6.10, 6.11,
-    6.13). The session's own scratch in `/tmp` (32 folders) is gone, and
-    `prune --session-end` found nothing to delete.
+12. **Kept lanes** (since the 2026-11-27 wrap-up; read 2026-12-02): 4.76b
+    (pinned: its file bytes key the user cache's `reach-engine/` records
+    that 4.76c and the measure seats read), 4.83d (the derive batch), 4.85a,
+    4.85b and 4.85c (the simulator area's round 2) and 4.86b (the pools'
+    pause), each with its branch, for round 3 (6.15); the L3 store's held
+    `conformance-live/`; the watcher (11). 4.77b's and 4.79d's lanes are
+    gone. Each lane goes when its work ends.
 
 ## 12. Owner decisions and standing asks
 
