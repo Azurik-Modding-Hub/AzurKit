@@ -953,6 +953,57 @@ def test_a_parts_source_is_let_be_for_shipped_down_only_when_it_cant_be_reached_
         assert isinstance(got.value, ConnectionError) is unreached, raised
 
 
+def test_a_checks_parts_ahead_let_a_source_that_gives_no_answer_be_after_one_wait_and_take_the_rest_from_another(
+        tmp_path, monkeypatch):
+    """Step 4.93b's review: a Check's parts downloaded ahead on a CPython host (``sdk._ahead``) let a source that
+    gives no answer be (``shipped.let_be``) after its first wait, as the dress's own fetch does (Step 4.37c): of its
+    12 parts no more are asked than were already asked as the first failed (``sdk.AHEAD`` at once), the dress and a
+    Check after it ask it nothing while ``shipped.DOWN`` runs (``shipped.unreached``; ``sdk.variant_parts`` lists
+    none of it), and another source's parts still come whole. The bar's first record is (0, total), told before any
+    piece can come. Each part asked waited 60 s when its source didn't answer, 12 waits a Check."""
+    from types import SimpleNamespace
+
+    from azurkit.tools.characters import content, shipped
+
+    dead, alive, asked, records = "https://dead.test/", "https://alive.test/", [], []
+    rows = [{"part": f"W24:{i}", "blob": {"path": f"variants/x/shipped/parts/{i}.azkp", "size": 4,
+                                          "sha256": hashlib.sha256(b"part").hexdigest()}} for i in range(15)]
+    source = {row["blob"]["path"]: alive if i < 3 else dead for i, row in enumerate(rows)}
+
+    class Reply(io.BytesIO):
+        def geturl(self) -> str:
+            return alive
+
+    def urlopen(url, timeout):
+        asked.append(url)
+        if url.startswith(dead):
+            raise TimeoutError("timed out")
+        return Reply(b"part")
+
+    for module, attr, value in ((shipped, "together", lambda release, reads: rows), (shipped, "_DOWN", {}),
+                                (shipped, "OFF", False), (shipped, "FETCH", sdk._later), (parts, "STORE", None),
+                                (sdk, "_stamp", lambda *_: SimpleNamespace(release=None)),
+                                (_player_variants, "size_reads", lambda variant: "reads"),
+                                (content, "source_of", lambda path, sha256, root=None: source[path]),
+                                (content, "ROOT", tmp_path)):
+        monkeypatch.setattr(module, attr, value)
+    monkeypatch.setattr("urllib.request.urlopen", urlopen)
+    kept = sdk._ahead({"iso": "x.iso"}, None, lambda *record: records.append(record))
+    try:
+        assert 1 <= sum(url.startswith(dead) for url in asked) <= sdk.AHEAD   # its first wait's, none after
+        assert shipped.unreached(dead) and not shipped.unreached(alive)
+        assert sorted(path for _, path, _ in kept) == sorted(path for path, at in source.items() if at == alive)
+        assert records[0] == ("read", sdk.AHEAD_LINE, 0, 60) and records[-1] == ("read", sdk.AHEAD_LINE, 12, 60)
+        assert {p["source"] for p in sdk._listed({"iso": "x.iso"}, None)} == {alive}
+        asked.clear()
+        sdk._ahead({"iso": "x.iso"}, None, lambda *record: None)
+        assert sorted(asked) == sorted(alive + path for path, at in source.items() if at == alive)
+    finally:
+        with sdk._AHEAD_LOCK:   # none outlives the test (a Check lets go of its own as it ends)
+            for key in kept:
+                sdk._AHEAD.pop(key, None)
+
+
 def test_two_dresses_on_two_threads_take_and_keep_parts_at_once_and_hold_only_the_parts_kept(monkeypatch):
     """Step 4.6n: the app's engine dresses on a thread a call, so a Check and a build take and keep parts at once,
     under the lock it sets (``parts.LOCK``): a part let go while the other takes it is a miss, never a KeyError, and

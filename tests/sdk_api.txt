@@ -767,8 +767,10 @@ the recorded Check on the image's release whose size reads what this
 variant's does took (``shipped.together``,
 ``_player_variants.size_reads``: so an edit of its colours or sounds
 finds them too), each from the source its installed entry came from,
-but those this process or its host's store keeps (``parts.kept``) and
-those the content folder holds (a clone's), ``key`` the store's key for
+but those this process or its host's store keeps (``parts.kept``),
+those the content folder holds (a clone's) and those of a source let
+be (``shipped.unreached``: it gave no answer a while ago, so the dress
+asks it nothing either), ``key`` the store's key for
 it (the site's offered parts are kept under it) and ``bytes`` their
 total. It opens no connection, and a listed file is no answer: the
 dress takes each through ``shipped.part``, read no further than its

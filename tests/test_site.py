@@ -7106,14 +7106,76 @@ def test_the_site_engine_fetches_a_part_install_left_from_its_entrys_source_by_o
     assert waits == [260_000] + [60_000] * 5   # the whole request's cap: 60 s, and 200 s for the 10 MB part's coming
 
 
+DOWNLOADED = """%s
+const base = new URL("https://site.test/"), asked = [], stage = () => {}, mounted = (py, file, ask) => ask("/in/x.iso");
+globalThis.fetch = async (url, { signal }) => {   // alive answers at once; dead never; slow a byte each 50 ms; silent
+  asked.push(url.host);                           // one byte, then nothing
+  if (url.host === "dead.test") throw new TypeError("Failed to fetch");
+  let timer, sent = 0;
+  const body = new ReadableStream({ start(controller) {
+    signal.addEventListener("abort", () => {
+      clearTimeout(timer);
+      controller.error(new DOMException("The operation was aborted.", "AbortError"));
+    });
+    if (url.host === "alive.test") {
+      controller.enqueue(new Uint8Array(4));
+      return controller.close();
+    }
+    const send = () => {
+      if (url.host === "slow.test" && sent === 20) return controller.close();
+      if (url.host === "silent.test" && sent === 1) return;
+      controller.enqueue(new Uint8Array(1));
+      sent += 1;
+      timer = setTimeout(send, 50);
+    };
+    send();
+  } });
+  return { ok: true, body };
+};
+const rows = (host, count, size) => Array.from({ length: count }, (_, i) => (
+  { source: `https://${host}/c/`, path: `variants/x/shipped/parts/${i}.azkp`, size, key: `${host}:${i}` }));
+const seen = [];
+for (const listed of [[...rows("alive.test", 3, 4), ...rows("dead.test", 12, 4)],
+                      [...rows("slow.test", 1, 20), ...rows("silent.test", 1, 4)]]) {
+  asked.length = 0;
+  const { got, down } = await downloaded(null, () => ({ parts: listed }), { file: 1 }, null);
+  seen.push([got.map((part) => [new URL(part.href).host, part.data.length]), down, [...asked]]);
+}
+console.log(JSON.stringify(seen));
+"""
+
+
+def test_the_sites_parts_ahead_put_a_source_that_gives_no_answer_down_after_one_wait_and_cut_a_part_only_on_silence():
+    """Step 4.93b's review: worker.mjs's downloaded() (a first Check's shipped parts fetched ahead of its dress), run
+    under Node with its PART_WAIT cut to 0.3 s and fetch() stood in for: a source that gives no answer is put down
+    after its first wait (of its 12 parts only those already asked as the first failed, six at once), handed back to
+    the engine (``down``, which lets it be: ``shipped.let_be``), while another source's parts still come whole; and a
+    part is cut only after PART_WAIT with no byte, so one coming slowly past PART_WAIT (a slow link shared by six
+    streams) comes whole, and one that falls silent is cut and its source put down. Each dead part waited its own
+    60 s, and a whole-request cap (60 s and a second a 50 KB) cut big parts below about 155 KB/s."""
+    text = (_page.WEB / "worker.mjs").read_text(encoding="utf-8")
+    block = text[text.index("const AHEAD = 6, PART_WAIT = 60"):text.index("\n// A file picked to replace")]
+    run = subprocess.run(["node", "--input-type=module", "--eval",
+                          DOWNLOADED % block.replace("PART_WAIT = 60", "PART_WAIT = 0.3", 1)],
+                         capture_output=True, text=True, timeout=120)
+    assert run.returncode == 0, run.stderr[-2000:]
+    (got, down, asked), slow = json.loads(run.stdout)
+    assert sorted(got) == [["alive.test", 4]] * 3 and down == ["https://dead.test/c/"]
+    assert asked.count("alive.test") == 3 and 1 <= asked.count("dead.test") <= 6   # of 12: its first wait's alone
+    assert slow == [[["slow.test", 20]], ["https://silent.test/c/"], ["slow.test", "silent.test"]]
+
+
 def test_the_site_engine_hands_back_a_part_downloaded_ahead_with_no_request_and_asks_for_any_other(monkeypatch,
                                                                                                    tmp_path):
     """Step 4.93b: worker.mjs's engine, its Python run here under CPython (Pyodide's js modules stood in for), lists a
     Check's shipped parts for checked() to download ahead (its ``variant_parts`` ask: ``sdk.variant_parts`` on the
     mounted image) and takes those downloaded with the Check (``ahead``, each by its address): the dress's ask for one
     (``shipped.FETCH``) is handed it with no request, once and only at its row's size, and any other part it asks for
-    comes by today's synchronous request; none it didn't ask outlives the Check, so the next one's ask requests it."""
+    comes by today's synchronous request; none it didn't ask outlives the Check, so the next one's ask requests it. A
+    source checked() found down (``down``: its fetch got no answer) is let be (``shipped.let_be``), so the dress asks
+    it nothing either (Step 4.93b's review)."""
     ask = _site_engine(monkeypatch, tmp_path)
+    monkeypatch.setattr(shipped, "_DOWN", {})
     js, asked, base = sys.modules["js"], [], "https://raw.example.test/c/"
     path = {k: f"variants/x/shipped/parts/{k}.azkp" for k in "abc"}
     served = {f"{base}{path[k]}": k.upper().encode() * 4 for k in "abc"}
@@ -7146,8 +7208,10 @@ def test_the_site_engine_hands_back_a_part_downloaded_ahead_with_no_request_and_
     assert ask("variant_parts", given={"name": "mine"}, iso="/in/x.iso") == {"parts": ["/in/x.iso", "mine"], "bytes": 0}
     ahead = [types.SimpleNamespace(href=f"{base}{path[k]}", data=types.SimpleNamespace(to_bytes=lambda data=data: data))
              for k, data in (("a", b"part"), ("c", b"cut"))]   # c's not its row's size
-    assert ask("variant_check", given={"name": "mine"}, ahead=ahead) == {"got": [b"part", b"BBBB", b"AAAA", b"CCCC"]}
+    assert ask("variant_check", given={"name": "mine"}, ahead=ahead, down=["https://down.test/c/"]) == {
+        "got": [b"part", b"BBBB", b"AAAA", b"CCCC"]}
     assert asked == [path["b"], path["a"], path["c"]]
+    assert shipped.unreached("https://down.test/c/") and not shipped.unreached(base)
     asked.clear()
     assert ask("variant_check", given={"name": "mine"})["got"][0] == b"AAAA" and asked[0] == path["a"]
 

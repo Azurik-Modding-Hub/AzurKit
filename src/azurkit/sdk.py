@@ -1196,8 +1196,10 @@ def variant_parts(given: Mapping) -> dict:
     variant's does took (``shipped.together``,
     ``_player_variants.size_reads``: so an edit of its colours or sounds
     finds them too), each from the source its installed entry came from,
-    but those this process or its host's store keeps (``parts.kept``) and
-    those the content folder holds (a clone's), ``key`` the store's key for
+    but those this process or its host's store keeps (``parts.kept``),
+    those the content folder holds (a clone's) and those of a source let
+    be (``shipped.unreached``: it gave no answer a while ago, so the dress
+    asks it nothing either), ``key`` the store's key for
     it (the site's offered parts are kept under it) and ``bytes`` their
     total. It opens no connection, and a listed file is no answer: the
     dress takes each through ``shipped.part``, read no further than its
@@ -1217,7 +1219,7 @@ def _listed(given: Mapping, variant) -> list[dict]:
         want = row["blob"]
         if parts.kept(row["part"]) or (kit.ROOT / want["path"]).is_file():
             continue
-        if (source := kit.source_of(want["path"], want["sha256"])) is not None:
+        if (source := kit.source_of(want["path"], want["sha256"])) is not None and not _shipped.unreached(source):
             listed.append({"source": source, "path": want["path"], "size": want["size"], "sha256": want["sha256"],
                            "key": parts._stored(row["part"])})
     return listed
@@ -2824,9 +2826,13 @@ def _ahead(given: Mapping, variant, steps: Steps) -> list[tuple[str, str, int]]:
     each one whole at its row's size kept for :func:`_later`, which hands
     it to the dress (``shipped.part`` holds it to its row's sha256), and
     the keys kept returned, which the Check lets go of as it ends. One that
-    fails is left to the dress's own fetch; a cancel (``steps`` raising)
-    stops them at their next piece. The site's worker downloads its own
-    (``web/worker.mjs``): none here under Pyodide."""
+    fails is left to the dress's own fetch; one whose source gives no answer
+    (``_fetch``'s ``ConnectionError``) lets that source be
+    (``shipped.let_be``), so neither its other parts here nor the dress ask
+    it again: an unreachable source costs one wait, as the dress's own
+    fetch does. A cancel (``steps`` raising) stops them at their next piece.
+    The site's worker downloads its own (``web/worker.mjs``): none here
+    under Pyodide."""
     import concurrent.futures
 
     if sys.platform == "emscripten" or _shipped.FETCH is None:
@@ -2846,8 +2852,13 @@ def _ahead(given: Mapping, variant, steps: Steps) -> list[tuple[str, str, int]]:
             received[0] += n
 
     def one(p: dict) -> None:
+        if _shipped.unreached(p["source"]):   # another of its parts got no answer: none asked of it again
+            return
         try:
             data = _fetch(_source(p["source"], env=False))(p["path"], p["size"], heard)
+        except (ConnectionError, TimeoutError):   # no answer: the source let be, here and by the dress (shipped.DOWN)
+            _shipped.let_be(p["source"])
+            return
         except (OSError, ValueError):   # left to the dress's own fetch, or worked out
             return
         with _AHEAD_LOCK:
@@ -2855,9 +2866,10 @@ def _ahead(given: Mapping, variant, steps: Steps) -> list[tuple[str, str, int]]:
                 _AHEAD[key := (p["source"], p["path"], p["size"])] = data
                 kept.append(key)
 
+    steps("read", AHEAD_LINE, 0, total)   # the bar's first record, before any piece can come
     pool = concurrent.futures.ThreadPoolExecutor(AHEAD, thread_name_prefix="azurkit-parts-ahead")
     try:
-        waiting, told = {pool.submit(one, p) for p in listed}, -1
+        waiting, told = {pool.submit(one, p) for p in listed}, 0
         while True:
             if (now := received[0] * 100 // max(total, 1)) != told or not waiting:   # each percent once, and the last
                 steps("read", AHEAD_LINE, received[0], total)

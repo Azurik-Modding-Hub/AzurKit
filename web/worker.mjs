@@ -463,6 +463,8 @@ def engine(request):
                     PARTS.offered = {key: getattr(offered, key).to_bytes() for key in Object.keys(offered)}
                 for got in getattr(request, "ahead", None) or ():   # and those downloaded ahead (Step 4.93b)
                     AHEAD[str(got.href)] = got.data.to_bytes()
+                for source in getattr(request, "down", None) or ():   # sources that gave no answer ahead: let be
+                    shipped.let_be(str(source))                         # (shipped.DOWN), so the dress waits on none
             return js(call(given, progress=progressed) if request.type in BARRED else call(given))
         except (OSError, ValueError) as exc:
             return js({"refused": str(exc)})
@@ -1189,13 +1191,14 @@ async function checked({ py, engine }, data) {
   const [offered, parts] = await Promise.all([
     hint && dresses("readonly", (store) => store.get(hint)).catch(() => null),
     parted && partsOf(parted).catch(() => null)]);
-  const ahead = await downloaded(py, engine, data, parts).catch(() => []);
+  const { got, down } = await downloaded(py, engine, data, parts).catch(() => ({ got: [], down: [] }));
   const reply = mounted(py, data.file, (iso) => engine({ ...data, iso, ...(offered ? { kept: offered } : {}),
                                                          ...(parts && Object.keys(parts).length ? { parts } : {}),
-                                                         ...(ahead.length ? { ahead } : {}) }));
+                                                         ...(got.length ? { ahead: got } : {}),
+                                                         ...(down.length ? { down } : {}) }));
   freed(offered);   // the engine copied what it was offered into its heap as the call began (Step 4.37e5)
   freed(parts);
-  freed(ahead.map((got) => got.data));
+  freed(got.map((part) => part.data));
   post({ type: "reply", call: data.call, reply });
   keeping(0);
   try {
@@ -1219,18 +1222,21 @@ async function checked({ py, engine }, data) {
 // synchronous request a part, as the dress asks (fetched()), posts nothing till it ends, and a part's 4.6 MB came so.
 // The engine lists them (sdk.variant_parts: those its recorded Check took, but the ones this worker holds) and
 // opens no connection; those IndexedDB offered are left out, and the rest come AHEAD at a time by fetch() streams,
-// each from its entry's source on fetched()'s rule (https, or this site's own), with an abort timer of its own
-// (PART_WAIT seconds and a second each PART_RATE bytes of its size, as fetched() waits), told as "read" stage records
-// of their bytes received of their total. Each that comes whole at its row's size goes to the engine with the Check
-// by its address, and fetched() hands it to the dress with no request (shipped.part holds it to its row's sha256);
-// one that fails is asked again by today's request there, or worked out, and none the dress didn't ask outlives the
-// call. A Cancel ends them with the worker.
-const AHEAD = 6, PART_WAIT = 60, PART_RATE = 50_000, AHEAD_LINE = "Downloading its parts";
+// each from its entry's source on fetched()'s rule (https, or this site's own), cut after PART_WAIT seconds with no
+// answer or no byte (an idle timer, reset by each piece: one coming slowly beside five others isn't cut, as the app's
+// read waits on silence alone), told as "read" stage records of their bytes received of their total. Each that comes
+// whole at its row's size goes to the engine with the Check by its address (got), and fetched() hands it to the
+// dress with no request (shipped.part holds it to its row's sha256); one that fails is asked again by today's request
+// there, or worked out, and none the dress didn't ask outlives the call. One whose fetch fails or falls silent (no
+// answer, as shipped.DOWN's: not an HTTP refusal or a reply past its size) puts its source down: none of its other
+// parts is asked here, and the engine lets it be (shipped.let_be) so the dress asks it nothing either; an unreachable
+// source costs one wait, as before. A Cancel ends them with the worker.
+const AHEAD = 6, PART_WAIT = 60, AHEAD_LINE = "Downloading its parts";
 async function downloaded(py, engine, data, offered) {
   const listed = mounted(py, data.file, (iso) => engine({ type: "variant_parts", given: data.given ?? null, iso }));
   const rows = (listed?.parts ?? []).filter((row) => !(offered && Object.hasOwn(offered, row.key)));
-  const total = rows.reduce((n, row) => n + row.size, 0), got = [];
-  if (!total) return got;
+  const total = rows.reduce((n, row) => n + row.size, 0), got = [], down = new Set();
+  if (!total) return { got, down: [] };
   let received = 0, shown = -1, next = 0;
   const heard = () => {
     const percent = Math.floor(received * 100 / total);
@@ -1239,15 +1245,21 @@ async function downloaded(py, engine, data, offered) {
   };
   const one = async (row) => {
     const url = new URL(row.path, new URL(row.source, base));
-    if (url.protocol !== "https:" && url.origin !== base.origin) return;
-    const late = new AbortController(), timer = setTimeout(() => late.abort(),
-                                                           (PART_WAIT + Math.floor(row.size / PART_RATE)) * 1000);
+    if (down.has(row.source) || (url.protocol !== "https:" && url.origin !== base.origin)) return;
+    const late = new AbortController();
+    let timer;
+    const waiting = () => {   // PART_WAIT seconds from the ask or its last piece
+      clearTimeout(timer);
+      timer = setTimeout(() => late.abort(), PART_WAIT * 1000);
+    };
     try {
+      waiting();
       const reply = await fetch(url, { signal: late.signal });
       if (!reply.ok || !reply.body) return;
       const reader = reply.body.getReader(), bytes = new Uint8Array(row.size);
       let at = 0;
       for (let read; !(read = await reader.read()).done;) {
+        waiting();
         if (at + read.value.length > row.size) return void reader.cancel().catch(() => {});   // past its row's size
         bytes.set(read.value, at);
         at += read.value.length;
@@ -1255,7 +1267,8 @@ async function downloaded(py, engine, data, offered) {
         heard();
       }
       if (at === row.size) got.push({ href: url.href, data: bytes });
-    } catch {   // none, late or cut: the dress asks for it as before
+    } catch {   // no answer, or silent too long: its source down, the dress asks it nothing (shipped.DOWN's)
+      down.add(row.source);
     } finally {
       clearTimeout(timer);
     }
@@ -1264,7 +1277,7 @@ async function downloaded(py, engine, data, offered) {
   await Promise.all(Array.from({ length: Math.min(AHEAD, rows.length) }, async () => {
     while (next < rows.length) await one(rows[next++]);
   }));
-  return got;
+  return { got, down: [...down] };
 }
 
 // A file picked to replace one of the image's, in memory for one ask or build, and its sha256 in WebCrypto.

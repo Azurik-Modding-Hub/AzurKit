@@ -249,6 +249,20 @@ again, so an offline Check works its parts out at once; one that refuses a part 
 _DOWN: dict[str, float] = {}
 
 
+def unreached(source: str) -> bool:
+    """Whether ``source`` is let be (:data:`DOWN`): a fetch from it got no
+    answer (:func:`let_be`) less than ``DOWN`` seconds ago."""
+    return time.monotonic() < _DOWN.get(source, -DOWN) + DOWN
+
+
+def let_be(source: str) -> None:
+    """``source`` let be for :data:`DOWN` seconds: a fetch from it got no
+    answer (:data:`FETCH`'s ``ConnectionError`` or ``TimeoutError``), so
+    neither a Check's dress (:func:`part`) nor its parts downloaded ahead
+    (``sdk.variant_parts``) ask it again meanwhile: one wait, not one a part."""
+    _DOWN[source] = time.monotonic()
+
+
 def part(name: str, root: Path | None = None) -> tuple[bytes, bool] | None:
     """The bytes (``part_codec``'s) of the part :mod:`.parts` keeps under
     ``name`` as a row ships them, and whether they were fetched now: the
@@ -267,13 +281,12 @@ def part(name: str, root: Path | None = None) -> tuple[bytes, bool] | None:
         if (data := _blob(row["blob"], root)) is not None:
             return data, False
     for want in (row["blob"] for row in rows if FETCH is not None):
-        if (source := kit.source_of(want["path"], want["sha256"], root)) is None or \
-                time.monotonic() < _DOWN.get(source, -DOWN) + DOWN:
+        if (source := kit.source_of(want["path"], want["sha256"], root)) is None or unreached(source):
             continue
         try:
             data = bytes(FETCH(source, want["path"], want["size"]))
         except (ConnectionError, TimeoutError):   # the source unreached: let be a while
-            _DOWN[source] = time.monotonic()
+            let_be(source)
             continue
         except OSError:   # the one part refused (a 404, a reply past its size): the source still asked
             continue

@@ -1351,7 +1351,11 @@ are the Characters section's.
       Check ends (a folder source skips it); the site's worker by `fetch()`
       streams (The two hosts). Whoever downloaded it, a part still enters
       through `shipped.part`, so no output byte moves; one that fails ahead
-      is asked again by the dress as before. A part
+      is asked again by the dress as before, but one whose source gives no
+      answer lets that source be (`shipped.let_be`, `shipped.DOWN`): none of
+      its other parts is asked ahead, `variant_parts` lists none of it, and
+      the dress asks it nothing, so an unreachable source costs one wait, as
+      before. A part
       is read no further than its size and
       held to its sha256; a fetched one is handed to the store as a part
       made there (the app's signed store, the site's IndexedDB under the
@@ -2338,11 +2342,15 @@ are the Characters section's.
   dress it downloads the shipped parts the engine lists for it
   (`sdk.variant_parts`, Step 4.93b) but those IndexedDB offered, six at a
   time by `fetch()` streams on `fetched()`'s rule (https, or the site's own),
-  each with an abort timer of its own (60 s and a second a 50 KB), posting
+  each cut after 60 s with no answer or no byte (an idle timer, so one coming
+  slowly beside five others isn't cut), posting
   `read` "Downloading its parts" records of their bytes, and hands them in
   with the Check by address (`AHEAD`), so `fetched()` gives the dress each
   with no request and makes today's synchronous one for any other; what the
-  dress didn't ask goes with the call, and any fault leaves today's path.
+  dress didn't ask goes with the call, and any fault leaves today's path. A
+  fetch that fails or falls silent puts its source down: its other parts
+  aren't asked, and the Check hands the engine the source (`down`), which
+  lets it be (`shipped.let_be`), so the dress asks it nothing either.
   The default source is another origin, which `sw.js` never sees; a
   same-origin one (`content-source/`) it passes to the network. A build's changed files are hashed there too (`sdk.image_staged`,
   `edits.staged`), one at a time, each handed over only for its digest. It posts its start's steps, a kept image's walk and a build's, a
