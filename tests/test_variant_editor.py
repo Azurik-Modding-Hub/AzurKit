@@ -228,23 +228,29 @@ def test_a_check_dresses_a_built_in_answers_then_draws_it_and_one_it_cant_dress_
 
 
 def test_a_check_of_a_dress_that_leaves_characters_xbr_vanilla_reads_the_images_own(usa_iso, tmp_path):
-    """A New on flicken (his own moves) dresses with characters.xbr left as the image holds it: Check answers from the
-    image's own file, as Modkit's (its dress holds the whole game) does, not a KeyError: his body and its bones, and
-    the own load Modkit's Check gives the same recipe."""
-    found = sdk.variant_check(_given(usa_iso, tmp_path, library.new("flicken")))
-    assert (found["refusal"], found["body"], found["load"]["own"]) == (None, "flicken", 253952)
-    assert found["bones"] == sdk.base_bones({"iso": str(usa_iso), "species": "flicken"})["bones"]
+    """A New on firefly (its own moves; it floats, with no foot bone, so X11 runs neither backward slot back) dresses
+    with characters.xbr left as the image holds it: Check answers from the image's own file, as Modkit's (its dress
+    holds the whole game) does, not a KeyError: its body and its bones, its own load runs (49,152 B), and the dress
+    the Check keeps is the image's characters.xbr. A New on flicken took this path until Step 4.92b (AZ-881) wrote
+    his walk and run played back (``bw/<clip>``), as it did the skrits' and town_female_4's own: of the bodies whose
+    feet plant, none takes it now."""
+    found = sdk.variant_check(_given(usa_iso, tmp_path, library.new("firefly")))
+    assert (found["refusal"], found["body"], found["load"]["own"]) == (None, "firefly", 49152)
+    assert found["bones"] == sdk.base_bones({"iso": str(usa_iso), "species": "firefly"})["bones"]
+    assert _sha12(sdk._CHECKED["last"]["characters"]) == _sha12(_game(usa_iso)[1])
 
 
 def test_a_check_counts_a_recoloured_body_the_players_copy_serves_alone_as_its_build_does(usa_iso, tmp_path,
                                                                                          monkeypatch):
     """Step 4.90a (AZ-863): a recolour of town_child_1, whose body no level places a critter wearing, is served by the
     player's copy (``v/skin``) alone, so Check with game data counts its own load runs as its build's line does,
-    without what only the body's own entry reaches (``model_inspect.served_alone``, AZ-761): 2,560,000 B, not the
-    2,789,376 B counting the entry; the same recipe with no colours writes no copy, and its Check counts the entry."""
+    without what only the body's own entry reaches (``model_inspect.served_alone``, AZ-761): 2,576,384 B, not the
+    2,805,760 B counting the entry (Step 4.92b, AZ-881: 16,384 B more than before, the one 4-page run of its run
+    played back as ``bw/run`` for slots 13 and 14); the same recipe with no colours writes no copy, and its Check
+    counts the entry."""
     monkeypatch.setattr(model_inspect, "lines_for", lambda budget, tier=64: (1 << 40, 0))   # the build logs its line
     body, plain = "townspeople/child_1", {"base": "town_child_1"}
-    for recipe, own in ((plain | {"colours": [{"ops": [{"op": "hsv", "hue": 120}]}]}, 2560000), (plain, None)):
+    for recipe, own in ((plain | {"colours": [{"ops": [{"op": "hsv", "hue": 120}]}]}, 2576384), (plain, None)):
         found = sdk.variant_check(_given(usa_iso, tmp_path, recipe))
         line, = [s for s in found["log"] if s.startswith("Player model budget: ")]
         worn = sdk._CHECKED["last"]["characters"]   # the dress before its colours
@@ -258,14 +264,15 @@ def test_a_check_of_a_recolour_reads_no_level_for_the_species_the_game_brings_in
     ``scripts/gen_facts.py`` records from each image), so a Check of a town_child_1 recolour reads none of the image's
     levels for them, whether its dress is fresh (the build's ``copy_alone``) or kept (the Check's ``served_alone``,
     which read all 41 where no dress of its process had: 0.4-1.5 s natively, 5 s in Pyodide), and still counts the
-    player's copy alone (2,560,000 B)."""
+    player's copy alone (2,576,384 B: since Step 4.92b, AZ-881, with its run played back as ``bw/run``, one 4-page
+    run more)."""
     read, level = set(), re.compile(r"gamedata/[^/]+\.xbr", re.I)
     checked = ports.Vanilla._checked
     monkeypatch.setattr(ports.Vanilla, "_checked", lambda self, path: read.add(path) or checked(self, path))
     assert model_inspect.placed_species(ports.Vanilla(gate.USA, usa_iso)) is facts.of(gate.USA).placed   # no memo
     found = sdk.variant_check(_given(usa_iso, tmp_path, {"base": "town_child_1",
                                                          "colours": [{"ops": [{"op": "hsv", "hue": 120}]}]}))
-    assert found["load"]["own"] == 2560000
+    assert found["load"]["own"] == 2576384
     assert {p for p in read if level.fullmatch(p)} <= {*characters.READS, *characters.SOUNDS}, sorted(read)
 
 
