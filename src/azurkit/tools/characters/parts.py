@@ -64,7 +64,7 @@ import pickle
 from collections import OrderedDict
 from pathlib import Path
 
-VERSION = "2-0924ab382d04"
+VERSION = "2-9bf0572ce457"
 """The parts' scheme and code, in every key (:func:`key`) and the store's (:func:`_stored`): ``2-`` and the first 12
 hex digits of the sha256 of what a dress runs: :data:`SOURCES`, :data:`KERNELS` and :data:`FACTS` through the pin
 (``scripts/parts_version.py`` writes it and the pin; ``tests/test_characters.py`` holds it to them, as ``test_art``
