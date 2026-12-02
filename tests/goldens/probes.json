@@ -1794,11 +1794,11 @@
   },
   "europe": {
    "files": {
-    "default.xbe": "62b339b8eeacf4eef7d4a7811e8c2cdca4c580203da5cd784752c5a704a82f00",
-    "gamedata/characters.xbr": "07a867797d9ad1fc4674de4aa53b8cf6b39b739c1bcd46fa56f939cc591e2434",
+    "default.xbe": "569e2806842cc9e7a28e15ad2b7f3b1fa9aba50d035b41d81cc6280457a1eeb1",
+    "gamedata/characters.xbr": "e9773f7daabcd2ec2869674b19b811375966e836ddfa25a59ee904e52dcdf6e4",
     "gamedata/config.xbr": "a9202acb2cb63bde6c046a64c57c2512e63c2065d7c7d4a2884a68dfb44d21d8",
     "gamedata/fx.xbr": "585b9aa9cd9ddc0bc4ca1a868ac19e3e165db86afb1c88264f6f0904e586eb36",
-    "gamedata/index/index.xbr": "26f0abe2c09c13f1559ca6e41120b9ce79c6abc0b46c2f3180b1cfda70436dbf"
+    "gamedata/index/index.xbr": "82b7ca52a9f12fb2654e1df90f0a1983b477c7bd49993d90e8f6d709ba98f65d"
    },
    "resources": {
     "gamedata/characters.xbr": {
@@ -1810,7 +1810,7 @@
        "2ef58bc8924486b1eaf247dc9e84bd54e63d6f2c0285674a165d5a7b4577db21"
       ]
      ],
-     "count": 3483,
+     "count": 3484,
      "new": [
       [
        "characters/townspeople/male_6/g4/climb_down",
@@ -2240,10 +2240,17 @@
        []
       ],
       [
+       "characters/townspeople/male_6/bw/walk",
+       "banm",
+       15240,
+       "695c60892b13edc76571246fba71cf3c53d6af6dbe9eac93f5ed760246a77052",
+       []
+      ],
+      [
        "characters/debug",
        "body",
        1168,
-       "32f5fbf417508a6536566924a68e886c3ac35f19b75ab4ef071811fecb76681b",
+       "ca3fe4a61e47d95e56231056005fccfebfa767207042a7df7efabce60c7e6a3f",
        [
         272
        ]
@@ -2252,7 +2259,7 @@
        null,
        "bmsh",
        8764,
-       "24142ccdc9de7b6e58b73fbf398f897ec8a2e9038849cdb5f9e31516651ce0d3",
+       "e1c343a03e07ec6873c3cd37bf4b6490315d19352eb2f96d6bb5718cc6f3afd4",
        [
         40
        ]
@@ -2261,7 +2268,7 @@
        null,
        "gshd",
        240,
-       "788bc18ee52565a0cba741035d9bdb35c3b6dc77a5882115a314b413f861e5e1",
+       "dc6acf9e920f8121e60dbdaddd7b7033b32e9e61de4a41b942f7c91db153f946",
        [
         8,
         112,
@@ -2300,7 +2307,7 @@
        "characters/debug/fx/fx_default",
        "node",
        826,
-       "005c766c08920de08c3ef53af35fb991d2d24c7348d30b06beb688a3fa2158ab",
+       "dd9880a1e357e1b6fbbce825c130e54f23221b9358c23b516af148409dc25401",
        [
         28
        ]
@@ -2316,7 +2323,7 @@
        "characters/debug/fx/fx_break",
        "node",
        28556,
-       "b37037f4f29b09133fd4a76116a5dd93d62efc200f868d20af7396c5fa3bd0f5",
+       "7637bccb2c8063ddd9349ec15ddb7d499632b0cf533f1e77d50368c3d8c9e22a",
        [
         28,
         752,
@@ -2348,7 +2355,7 @@
        null,
        "rdms",
        4124,
-       "31118b7f7b6d17dd32b920b5232a993fca88ba73d23fff9cfbef535c4e0ae64e",
+       "de46b44d60a04b0a8c55743473e9a85f4b8fc69042abfebfa9f9043d6761134e",
        [
         4
        ]
@@ -2357,7 +2364,7 @@
        null,
        "gshd",
        344,
-       "0885c177fc56dc295e0b0a0a039527f7e5af901cb6a7401e22dbc0653ec473b6",
+       "902b381bef980eec0ee13268f7da67778cfa210df94c0e88486ec19ada7c99c2",
        [
         8,
         112,
@@ -2382,7 +2389,7 @@
        null,
        "rdms",
        4620,
-       "e7fc3ad5f1363d75bdefa9cd5f036ac64a84cddc3e8e49c600a9fb72e1c15e11",
+       "5892327bba9af8dd613831a03fcef02f84a3349a27c795487f6f46bd55714fcf",
        [
         4
        ]
@@ -2398,7 +2405,7 @@
        null,
        "rdms",
        5468,
-       "fadf806ef37f2592e295afe5140919590da889956b1f1bc6aa991a8fb62ad24c",
+       "6fb481ebc4efec7369e986c87854cb003e9f2b0a6b63bf6fd66f12eef07187db",
        [
         4
        ]
@@ -2414,7 +2421,7 @@
        null,
        "rdms",
        3592,
-       "3634c343e19937a19e374b7891e422e8904d6573b14bf31672710dc2591f5251",
+       "3ff0e5d4e321f97cd6b3b152930041d0d1c72e112625ccd96aff0476aedd6ae0",
        [
         4
        ]
@@ -2430,7 +2437,7 @@
        null,
        "rdms",
        2136,
-       "6f0e3dbbfcb1b683833b1ab2feb3f8357382925650fd935f7f520dda9561af93",
+       "9b69a01d627ce447fb1df6d28593848c5c8d2ff8efcc937be57c7f5f9b92886a",
        [
         4
        ]
@@ -2446,7 +2453,7 @@
        null,
        "rdms",
        2972,
-       "50919ec97451dcd1a61ac096ba0692f69f78b09a0a9dcd1b0ff6b329f45537b8",
+       "ca87dffaaef8d3b7be87a2f4eede707d4101a07fe3c5957147557acd98abd6d9",
        [
         4
        ]
@@ -2462,7 +2469,7 @@
        null,
        "rdms",
        2848,
-       "4ceb3029ca13d29de1e4d74f06ff2fc4312260db63410de43e106845e8143aa0",
+       "727a8455be86ce8f2fedaeaa0a5a3d1357a1a6a2521534df892a04e91fce718b",
        [
         4
        ]
@@ -2482,8 +2489,8 @@
        []
       ]
      ],
-     "sha256": "07a867797d9ad1fc4674de4aa53b8cf6b39b739c1bcd46fa56f939cc591e2434",
-     "size": 70121544,
+     "sha256": "e9773f7daabcd2ec2869674b19b811375966e836ddfa25a59ee904e52dcdf6e4",
+     "size": 70137974,
      "vanilla_count": 3394
     },
     "gamedata/config.xbr": {
@@ -2889,8 +2896,8 @@
       [
        0,
        "indx",
-       202145,
-       "8020e7681154bbe943e65157d3eb9d68096bfe54f19ae65b11111ceee182951e"
+       202203,
+       "97e558d61c81b02fd13df0cb83098b5a13dde5646b89174bcba248758e011a71"
       ]
      ],
      "count": 1,
@@ -3202,6 +3209,11 @@
        "banm"
       ],
       [
+       "characters/townspeople/male_6/bw/walk",
+       "characters.xbr",
+       "banm"
+      ],
+      [
        "characters/debug",
        "characters.xbr",
        "body"
@@ -3252,7 +3264,7 @@
        "wave"
       ]
      ],
-     "sha256": "26f0abe2c09c13f1559ca6e41120b9ce79c6abc0b46c2f3180b1cfda70436dbf",
+     "sha256": "82b7ca52a9f12fb2654e1df90f0a1983b477c7bd49993d90e8f6d709ba98f65d",
      "size": 208918,
      "vanilla_count": 1
     }
@@ -3260,11 +3272,11 @@
   },
   "usa": {
    "files": {
-    "default.xbe": "aba0b6809dbfdc0b3ace08987ebcbb94d5fd3c9bdee9210947ab6a38a599fed8",
-    "gamedata/characters.xbr": "07a867797d9ad1fc4674de4aa53b8cf6b39b739c1bcd46fa56f939cc591e2434",
+    "default.xbe": "9ac937298b0002999b0e10a0ba486ea3fb0b1c8e0ca886ce779d1b83a7d53aad",
+    "gamedata/characters.xbr": "e9773f7daabcd2ec2869674b19b811375966e836ddfa25a59ee904e52dcdf6e4",
     "gamedata/config.xbr": "a9202acb2cb63bde6c046a64c57c2512e63c2065d7c7d4a2884a68dfb44d21d8",
     "gamedata/fx.xbr": "585b9aa9cd9ddc0bc4ca1a868ac19e3e165db86afb1c88264f6f0904e586eb36",
-    "gamedata/index/index.xbr": "b7d771a257287bf93594536c733a557e8d8484ef9c851132ddfd267e16782fc7"
+    "gamedata/index/index.xbr": "f06c8b77aecc75a324a86fb2fdfb635800d1560f244cb0cbb2fa55c90e40624b"
    },
    "resources": {
     "gamedata/characters.xbr": {
@@ -3276,7 +3288,7 @@
        "2ef58bc8924486b1eaf247dc9e84bd54e63d6f2c0285674a165d5a7b4577db21"
       ]
      ],
-     "count": 3483,
+     "count": 3484,
      "new": [
       [
        "characters/townspeople/male_6/g4/climb_down",
@@ -3706,10 +3718,17 @@
        []
       ],
       [
+       "characters/townspeople/male_6/bw/walk",
+       "banm",
+       15240,
+       "695c60892b13edc76571246fba71cf3c53d6af6dbe9eac93f5ed760246a77052",
+       []
+      ],
+      [
        "characters/debug",
        "body",
        1168,
-       "32f5fbf417508a6536566924a68e886c3ac35f19b75ab4ef071811fecb76681b",
+       "ca3fe4a61e47d95e56231056005fccfebfa767207042a7df7efabce60c7e6a3f",
        [
         272
        ]
@@ -3718,7 +3737,7 @@
        null,
        "bmsh",
        8764,
-       "24142ccdc9de7b6e58b73fbf398f897ec8a2e9038849cdb5f9e31516651ce0d3",
+       "e1c343a03e07ec6873c3cd37bf4b6490315d19352eb2f96d6bb5718cc6f3afd4",
        [
         40
        ]
@@ -3727,7 +3746,7 @@
        null,
        "gshd",
        240,
-       "788bc18ee52565a0cba741035d9bdb35c3b6dc77a5882115a314b413f861e5e1",
+       "dc6acf9e920f8121e60dbdaddd7b7033b32e9e61de4a41b942f7c91db153f946",
        [
         8,
         112,
@@ -3766,7 +3785,7 @@
        "characters/debug/fx/fx_default",
        "node",
        826,
-       "005c766c08920de08c3ef53af35fb991d2d24c7348d30b06beb688a3fa2158ab",
+       "dd9880a1e357e1b6fbbce825c130e54f23221b9358c23b516af148409dc25401",
        [
         28
        ]
@@ -3782,7 +3801,7 @@
        "characters/debug/fx/fx_break",
        "node",
        28556,
-       "b37037f4f29b09133fd4a76116a5dd93d62efc200f868d20af7396c5fa3bd0f5",
+       "7637bccb2c8063ddd9349ec15ddb7d499632b0cf533f1e77d50368c3d8c9e22a",
        [
         28,
         752,
@@ -3814,7 +3833,7 @@
        null,
        "rdms",
        4124,
-       "31118b7f7b6d17dd32b920b5232a993fca88ba73d23fff9cfbef535c4e0ae64e",
+       "de46b44d60a04b0a8c55743473e9a85f4b8fc69042abfebfa9f9043d6761134e",
        [
         4
        ]
@@ -3823,7 +3842,7 @@
        null,
        "gshd",
        344,
-       "0885c177fc56dc295e0b0a0a039527f7e5af901cb6a7401e22dbc0653ec473b6",
+       "902b381bef980eec0ee13268f7da67778cfa210df94c0e88486ec19ada7c99c2",
        [
         8,
         112,
@@ -3848,7 +3867,7 @@
        null,
        "rdms",
        4620,
-       "e7fc3ad5f1363d75bdefa9cd5f036ac64a84cddc3e8e49c600a9fb72e1c15e11",
+       "5892327bba9af8dd613831a03fcef02f84a3349a27c795487f6f46bd55714fcf",
        [
         4
        ]
@@ -3864,7 +3883,7 @@
        null,
        "rdms",
        5468,
-       "fadf806ef37f2592e295afe5140919590da889956b1f1bc6aa991a8fb62ad24c",
+       "6fb481ebc4efec7369e986c87854cb003e9f2b0a6b63bf6fd66f12eef07187db",
        [
         4
        ]
@@ -3880,7 +3899,7 @@
        null,
        "rdms",
        3592,
-       "3634c343e19937a19e374b7891e422e8904d6573b14bf31672710dc2591f5251",
+       "3ff0e5d4e321f97cd6b3b152930041d0d1c72e112625ccd96aff0476aedd6ae0",
        [
         4
        ]
@@ -3896,7 +3915,7 @@
        null,
        "rdms",
        2136,
-       "6f0e3dbbfcb1b683833b1ab2feb3f8357382925650fd935f7f520dda9561af93",
+       "9b69a01d627ce447fb1df6d28593848c5c8d2ff8efcc937be57c7f5f9b92886a",
        [
         4
        ]
@@ -3912,7 +3931,7 @@
        null,
        "rdms",
        2972,
-       "50919ec97451dcd1a61ac096ba0692f69f78b09a0a9dcd1b0ff6b329f45537b8",
+       "ca87dffaaef8d3b7be87a2f4eede707d4101a07fe3c5957147557acd98abd6d9",
        [
         4
        ]
@@ -3928,7 +3947,7 @@
        null,
        "rdms",
        2848,
-       "4ceb3029ca13d29de1e4d74f06ff2fc4312260db63410de43e106845e8143aa0",
+       "727a8455be86ce8f2fedaeaa0a5a3d1357a1a6a2521534df892a04e91fce718b",
        [
         4
        ]
@@ -3948,8 +3967,8 @@
        []
       ]
      ],
-     "sha256": "07a867797d9ad1fc4674de4aa53b8cf6b39b739c1bcd46fa56f939cc591e2434",
-     "size": 70121544,
+     "sha256": "e9773f7daabcd2ec2869674b19b811375966e836ddfa25a59ee904e52dcdf6e4",
+     "size": 70137974,
      "vanilla_count": 3394
     },
     "gamedata/config.xbr": {
@@ -4355,8 +4374,8 @@
       [
        0,
        "indx",
-       164301,
-       "0b0a8ac9bce079feb769369f095147d761dad39660ca190d706464b31b59e3c7"
+       164359,
+       "7c663eeefa74ef9dfbca17cd1b05a1b48c0e53277e3aa19b086eb35b26c3828d"
       ]
      ],
      "count": 1,
@@ -4668,6 +4687,11 @@
        "banm"
       ],
       [
+       "characters/townspeople/male_6/bw/walk",
+       "characters.xbr",
+       "banm"
+      ],
+      [
        "characters/debug",
        "characters.xbr",
        "body"
@@ -4718,7 +4742,7 @@
        "wave"
       ]
      ],
-     "sha256": "b7d771a257287bf93594536c733a557e8d8484ef9c851132ddfd267e16782fc7",
+     "sha256": "f06c8b77aecc75a324a86fb2fdfb635800d1560f244cb0cbb2fa55c90e40624b",
      "size": 172054,
      "vanilla_count": 1
     }
@@ -4735,11 +4759,11 @@
   },
   "europe": {
    "files": {
-    "default.xbe": "c5ee3cef192a69e7683e36481d17f335a48e7cbed43c77ac84403ae711d51149",
-    "gamedata/characters.xbr": "490a8ecc0d771164784eb6b59d94c8f1bcd1ab52b06a0f06ba626ac9f72817ae",
+    "default.xbe": "722a022a930887c4c7c00e35d0d613cab65e45b47dac82b8f08d023f655b24b7",
+    "gamedata/characters.xbr": "ec0b77db3673b290029208ace3bf9ebe949231fc3c663c9e4b705c23506bf820",
     "gamedata/config.xbr": "b58e4ed4479545760aff9959124a59b5445990d38d74dd048d174d3580f09ac1",
     "gamedata/fx.xbr": "5a359097dd3e61df902e29c199d59a45b163409246706a70145692e76b7d1a48",
-    "gamedata/index/index.xbr": "029b5b5945cb0736b626749deacefdf281e5b6eee7ea2d277abc7d8e5f4d3d8c"
+    "gamedata/index/index.xbr": "1a2cf08fb6cc7df6822cb1623bba636e58d1a9d8fe90e3355b05dcd74b41f34c"
    },
    "resources": {
     "gamedata/characters.xbr": {
@@ -4754,7 +4778,7 @@
        2956,
        "bmsh",
        526640,
-       "ee57b0fdf5db07e3f9fb857b67743acf59edd34b6ac823080bfe95c4fe7f9c41"
+       "75bdce0d834bab5ccaba09dd958efc8a9e7ff433b4ce8c71906606584df6855c"
       ],
       [
        2957,
@@ -4793,7 +4817,7 @@
        "c6b57cc1a7fe14e1aad3e5ebae9ae7848d681af34403cb6199117f9b13c80492"
       ]
      ],
-     "count": 3479,
+     "count": 3480,
      "new": [
       [
        null,
@@ -5321,6 +5345,13 @@
        []
       ],
       [
+       "characters/townspeople/female_2/bw/walk",
+       "banm",
+       18252,
+       "b11d779140adf8ea0cce4cdb3fcc6810a9c5f1fdc18265400372fe69754438a5",
+       []
+      ],
+      [
        null,
        "sprv",
        2488,
@@ -5338,7 +5369,7 @@
        null,
        "gshd",
        240,
-       "3c63fad5ac5c2f310de3278fd91773e810f7e9c1da2b619f57ef3ef8ce946a20",
+       "d4ed9af0cd7952acd2bf2a98c23af77ff65500fc4f078a5f6f33a2458496d038",
        [
         8,
         112,
@@ -5349,7 +5380,7 @@
        "characters/townspeople/female_2/v/skin",
        "body",
        66816,
-       "4c3f8a798deb8c500c71d18a6e9fd910bdafd01a6b8fee12e9172e50ffd58bae",
+       "5e195dcc6efcea732e34592d09ed1230329de0d32702a0947ad46b33f00eb266",
        [
         16768
        ]
@@ -5358,7 +5389,7 @@
        null,
        "bmsh",
        526640,
-       "5f59b48b47b9e7a9b4be51a00ffbc449e48c568ea4ab698c5354868f2b928ca0",
+       "311c008753a4bcf4fd97912abb7bd6b90d3a8c3b2c5bd4817484871777256503",
        [
         40,
         80,
@@ -5374,7 +5405,7 @@
        null,
        "gshd",
        924,
-       "207a8ce25c21d89ca1bcd9025b757c6389716ef3af8c9bdcbf1003e9d0d726f1",
+       "8cdd598c0fae479ce6409c33a21de6b9fbbfefdd3e58fa510d96d9d143da5f73",
        [
         8,
         112,
@@ -5398,7 +5429,7 @@
        null,
        "gshd",
        240,
-       "3e53fdca2ea938b9f3ebd6c6c83f9052b501cc59bd2ee495e0cdc14bd86fcd3e",
+       "f481b0c9b61e8a74f028b061eca82bd1beb74e63ce8db30e070dc165bed8946a",
        [
         8,
         112,
@@ -5420,8 +5451,8 @@
        []
       ]
      ],
-     "sha256": "490a8ecc0d771164784eb6b59d94c8f1bcd1ab52b06a0f06ba626ac9f72817ae",
-     "size": 73095928,
+     "sha256": "ec0b77db3673b290029208ace3bf9ebe949231fc3c663c9e4b705c23506bf820",
+     "size": 73116456,
      "vanilla_count": 3394
     },
     "gamedata/config.xbr": {
@@ -5741,8 +5772,8 @@
       [
        0,
        "indx",
-       202752,
-       "8756282bf518d400f612a418f0b03e1c28d04b982c5415094d354087cf4e6413"
+       202812,
+       "390db300fab5da2ef321f4282c11c30a72606dbfc18ec02425fe70ed3e25579f"
       ]
      ],
      "count": 1,
@@ -6114,12 +6145,17 @@
        "banm"
       ],
       [
+       "characters/townspeople/female_2/bw/walk",
+       "characters.xbr",
+       "banm"
+      ],
+      [
        "characters/townspeople/female_2/v/skin",
        "characters.xbr",
        "body"
       ]
      ],
-     "sha256": "029b5b5945cb0736b626749deacefdf281e5b6eee7ea2d277abc7d8e5f4d3d8c",
+     "sha256": "1a2cf08fb6cc7df6822cb1623bba636e58d1a9d8fe90e3355b05dcd74b41f34c",
      "size": 208918,
      "vanilla_count": 1
     }
@@ -6127,11 +6163,11 @@
   },
   "usa": {
    "files": {
-    "default.xbe": "5b24eb6dd1cf90a77f17073967335272b96e64fc1ee6a1e7c1185db7a3df5204",
-    "gamedata/characters.xbr": "490a8ecc0d771164784eb6b59d94c8f1bcd1ab52b06a0f06ba626ac9f72817ae",
+    "default.xbe": "ca80b0dcf255bc3c76380c5cb87ecc0cd7bde228d59f9a039461ad90b8e344c3",
+    "gamedata/characters.xbr": "ec0b77db3673b290029208ace3bf9ebe949231fc3c663c9e4b705c23506bf820",
     "gamedata/config.xbr": "b58e4ed4479545760aff9959124a59b5445990d38d74dd048d174d3580f09ac1",
     "gamedata/fx.xbr": "5a359097dd3e61df902e29c199d59a45b163409246706a70145692e76b7d1a48",
-    "gamedata/index/index.xbr": "a45ea44562eac6735aab78d2d59ad5028c6816387b9d0a0298d1812f655e9243"
+    "gamedata/index/index.xbr": "59c732e0f4f619dd655704fb06a51f93360939fe44252f1274a5c194ca00d594"
    },
    "resources": {
     "gamedata/characters.xbr": {
@@ -6146,7 +6182,7 @@
        2956,
        "bmsh",
        526640,
-       "ee57b0fdf5db07e3f9fb857b67743acf59edd34b6ac823080bfe95c4fe7f9c41"
+       "75bdce0d834bab5ccaba09dd958efc8a9e7ff433b4ce8c71906606584df6855c"
       ],
       [
        2957,
@@ -6185,7 +6221,7 @@
        "c6b57cc1a7fe14e1aad3e5ebae9ae7848d681af34403cb6199117f9b13c80492"
       ]
      ],
-     "count": 3479,
+     "count": 3480,
      "new": [
       [
        null,
@@ -6713,6 +6749,13 @@
        []
       ],
       [
+       "characters/townspeople/female_2/bw/walk",
+       "banm",
+       18252,
+       "b11d779140adf8ea0cce4cdb3fcc6810a9c5f1fdc18265400372fe69754438a5",
+       []
+      ],
+      [
        null,
        "sprv",
        2488,
@@ -6730,7 +6773,7 @@
        null,
        "gshd",
        240,
-       "3c63fad5ac5c2f310de3278fd91773e810f7e9c1da2b619f57ef3ef8ce946a20",
+       "d4ed9af0cd7952acd2bf2a98c23af77ff65500fc4f078a5f6f33a2458496d038",
        [
         8,
         112,
@@ -6741,7 +6784,7 @@
        "characters/townspeople/female_2/v/skin",
        "body",
        66816,
-       "4c3f8a798deb8c500c71d18a6e9fd910bdafd01a6b8fee12e9172e50ffd58bae",
+       "5e195dcc6efcea732e34592d09ed1230329de0d32702a0947ad46b33f00eb266",
        [
         16768
        ]
@@ -6750,7 +6793,7 @@
        null,
        "bmsh",
        526640,
-       "5f59b48b47b9e7a9b4be51a00ffbc449e48c568ea4ab698c5354868f2b928ca0",
+       "311c008753a4bcf4fd97912abb7bd6b90d3a8c3b2c5bd4817484871777256503",
        [
         40,
         80,
@@ -6766,7 +6809,7 @@
        null,
        "gshd",
        924,
-       "207a8ce25c21d89ca1bcd9025b757c6389716ef3af8c9bdcbf1003e9d0d726f1",
+       "8cdd598c0fae479ce6409c33a21de6b9fbbfefdd3e58fa510d96d9d143da5f73",
        [
         8,
         112,
@@ -6790,7 +6833,7 @@
        null,
        "gshd",
        240,
-       "3e53fdca2ea938b9f3ebd6c6c83f9052b501cc59bd2ee495e0cdc14bd86fcd3e",
+       "f481b0c9b61e8a74f028b061eca82bd1beb74e63ce8db30e070dc165bed8946a",
        [
         8,
         112,
@@ -6812,8 +6855,8 @@
        []
       ]
      ],
-     "sha256": "490a8ecc0d771164784eb6b59d94c8f1bcd1ab52b06a0f06ba626ac9f72817ae",
-     "size": 73095928,
+     "sha256": "ec0b77db3673b290029208ace3bf9ebe949231fc3c663c9e4b705c23506bf820",
+     "size": 73116456,
      "vanilla_count": 3394
     },
     "gamedata/config.xbr": {
@@ -7133,8 +7176,8 @@
       [
        0,
        "indx",
-       164908,
-       "b3fef9ce1b15529f6ab465c6b751abd6c88953b79ff4f75234ba300194087596"
+       164968,
+       "f78af3c2291bbd269aa6f60a11b5617a90c33c54a82243063c2ea513efb38d92"
       ]
      ],
      "count": 1,
@@ -7506,12 +7549,17 @@
        "banm"
       ],
       [
+       "characters/townspeople/female_2/bw/walk",
+       "characters.xbr",
+       "banm"
+      ],
+      [
        "characters/townspeople/female_2/v/skin",
        "characters.xbr",
        "body"
       ]
      ],
-     "sha256": "a45ea44562eac6735aab78d2d59ad5028c6816387b9d0a0298d1812f655e9243",
+     "sha256": "59c732e0f4f619dd655704fb06a51f93360939fe44252f1274a5c194ca00d594",
      "size": 172054,
      "vanilla_count": 1
     }

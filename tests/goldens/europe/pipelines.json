@@ -1,14 +1,15 @@
 {
  "randomize-full:player-character=firelord,variant-file=tests/fixtures/effects.json": {
-  "ISO": "3512495c26d2819a92d3bd43eebb3de18e8c41409390f4aced65ebaffdace1de",
-  "default.xbe": "646f8852438f9cc2b772ed48e2fde876910b6062c77eb180482e2a86573045fb",
-  "filelist.txt": "fbfc4460a096bdb316d7e68ec48dc48d9b74a349ac1d2a59c1544f5667de265f",
-  "gamedata/index/index.xbr": "5d5b9e297b10070a9e4f4dc84be33df3e7e998d51133565e99312c608487108c"
+  "ISO": "fef5ed0225151d13a4300b5ebb049f7377cdb3cedb566a0dbdc3bcafa33d5d9f",
+  "default.xbe": "c20ce1474bf68d0941209a0aaa941457e2b05c8c974d47f2d661e10647214d53",
+  "filelist.txt": "f19c9205e1bf8fb433dfdfc857c735c2f2fa6de1d55baf27a8400c897031db10",
+  "gamedata/index/index.xbr": "9656f29cb00bd56ea045fcf86e9ec72b3b58c1eda2a5c6479ccba8c50fbfbaef"
  },
  "randomize-full:seed=0,all": {
-  "ISO": "94915af4feed882663fc4acd0f5523d6b2aea4acf07acb92b7ffd894ededb66c",
-  "default.xbe": "36cfd7689de300ad814189055162810723f3f7841e2ca64f6e9546dbd00bf354",
-  "filelist.txt": "0295b7f3f4c46db5d43f149e808fbc8fbb38ba66826a88656f1503562ad27f7c"
+  "ISO": "e3aa3d3283ded9b65dc002f4ac433de429fbc7d66bfa6f51f9461e9d6135d215",
+  "default.xbe": "691e6e865e10156f4574cd2f60af18ae4f5da60947fa9cbba43c832579c0b6c9",
+  "filelist.txt": "0122417a87d61cd7a97c92b3d5f8b78dcbbe51b499764b7843de896e6e63e5c4",
+  "gamedata/index/index.xbr": "e8a097383fea75911373ec4d9c406f0d284cbce9ae66ace85b57db785966acb6"
  },
  "randomize-full:seed=2,default": {
   "ISO": "4af96d99018350efb8ce8642da43bfc7ac10b193d177483f06c839ecc8be2e58",
