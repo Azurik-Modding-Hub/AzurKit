@@ -424,8 +424,8 @@ def _import(args) -> int:
         return _refused("import", exc)
     print(f"{body}: {got.vertices} glTF vertices imported ({mode}{', y up' if got.swapped else ''})"
           + (f"; ignored, not skinned to it: {', '.join(got.ignored)}" if got.ignored else ""))
-    print(f"its vertices: {got.kept} kept, {got.changed} changed, {got.removed} removed, {got.added} added; "
-          f"{got.triangles} triangles; {got.new_groups} groups added, {got.removed_groups} removed")
+    print(f"its vertices: {got.kept} kept, {got.changed} changed ({got.moved} moved), {got.removed} removed, "
+          f"{got.added} added; {got.triangles} triangles; {got.new_groups} groups added, {got.removed_groups} removed")
     if got.new_bones:
         print(f"new bones: {', '.join(got.new_bones)}")
     print(f"written: {len(after)} groups, {sum(len(g.vertices) for g in after)} vertices, "
@@ -771,8 +771,8 @@ moved or deleted vertices and triangles, new bones, painted weights) onto
 BODY's vanilla mesh, matched by its bones', materials' and vertices' names
 and ids, and writes it through the model toolkit's writer (new strips, a
 group past 31 bones split, the file grown in place). --weights takes only
-the skin weights (the same topology). Prints what it kept, changed, added
-and removed and the recipe row ("import": "topology" or "weights") for a
+the skin weights (the same topology). Prints what it kept, changed (and
+of those, moved), added and removed and the recipe row ("import": "topology" or "weights") for a
 variant's "mesh"; a file whose bones were moved, not turned, is imported
 onto them, the body's own clips re-fitted on them, and its row gains their
 "joints". --out writes the edited characters.xbr (a game asset) for

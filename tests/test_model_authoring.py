@@ -435,7 +435,9 @@ def test_an_edited_gltf_writes_its_moved_vertices_in_place(exported, usa_iso, tm
     y-up frame, the two split copies merged and the Cube named; the
     normals rewritten are unit and only round the band; every other byte
     of characters.xbr stays vanilla's.  ``model check`` prints those
-    counts and the recipe row with the file's sha256, writing nothing."""
+    counts and the recipe row with the file's sha256, writing nothing, and
+    ``model import`` counts the band's vertices changed and, of those,
+    moved, every other vertex kept (AZ-878, PENDING 10.25)."""
     characters, gltf = exported
     plan = _plan(characters, path := _glb(_shaped(gltf), tmp_path / "edit.glb"))
     code, said, _ = _run(capsys, "check", "town_female_2", str(path), "--iso", str(usa_iso))
@@ -446,6 +448,10 @@ def test_an_edited_gltf_writes_its_moved_vertices_in_place(exported, usa_iso, tm
         f"{plan.turned} triangles turned over"]
     assert f'"gltf": {{"file": "edit.glb", "sha256": "{hashlib.sha256(path.read_bytes()).hexdigest()}"}}' in said
     assert sorted(p.name for p in tmp_path.iterdir()) == ["edit.glb"]
+    code, said, _ = _run(capsys, "import", "town_female_2", str(path), "--iso", str(usa_iso))
+    assert code == 0 and said.splitlines()[1] == (
+        "its vertices: 3255 kept, 172 changed (172 moved), 0 removed, 0 added; 5151 triangles; 0 groups added, "
+        "0 removed"), said
     groups = [g for g in mesh_groups(characters, BODY) if g.lod == 0]
     cells = {(g.index, j): g.vertices + 60 * j for g in groups for j in range(g.count)}
     old = {vid: struct.unpack_from("<3f", characters, at) for vid, at in cells.items()}
