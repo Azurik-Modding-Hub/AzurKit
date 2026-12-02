@@ -65,6 +65,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
+from azurkit import __version__
 from azurkit.core import jsondepth
 
 ENV = "AZURKIT_CONTENT"
@@ -92,6 +93,8 @@ MAX_ENTRY = 256 << 20
 """An entry's files, and an Install's (the entry and those it requires), at most, in bytes (D992's SEC-9)."""
 XISO = b"MICROSOFT*XBOX*MEDIA"
 """An XISO image's media magic (at 0x10000 of an image, and of each of its parts): never content (D960)."""
+RELEASE = re.compile(r"[0-9]{1,6}(?:\.[0-9]{1,6}){0,3}\Z")
+"""An AzurKit release a manifest's top-level ``needs`` names: dotted whole numbers (``1.3.0``)."""
 _ID = re.compile(r"[a-z][a-z0-9_]*\Z")
 _SHA = re.compile(r"[0-9a-f]{64}\Z")
 _DEVICE = re.compile(r"(con|prn|aux|nul|com[1-9¹²³]|lpt[1-9¹²³]) *(\..*)?\Z", re.IGNORECASE)
@@ -173,9 +176,13 @@ def check(manifest: bytes | str | Mapping) -> dict:
     entry only, letter case aside), sha256 (64 hex digits) and size (a
     whole number up to :data:`MAX_FILE`; an entry's files up to
     :data:`MAX_ENTRY` in all), and at most :data:`MAX_ENTRIES` entries and
-    :data:`MAX_FILES` files in all.
-    ``ValueError`` names the first fault, in time linear in the manifest
-    (its requires walked once, :func:`needs`)."""
+    :data:`MAX_FILES` files in all; its top-level ``needs`` (``{id:
+    "1.3.0"}``, the oldest AzurKit an entry's version fits) kept where it
+    holds any, each id a listed entry's and each release dotted whole
+    numbers (:data:`RELEASE`). Top-level, as a released AzurKit refuses an
+    entry key it doesn't know but reads past a top-level one (PENDING 2.6,
+    Step 4.59b). ``ValueError`` names the first fault, in time linear in the
+    manifest (its requires walked once, :func:`needs`)."""
     if isinstance(manifest, (bytes, str)):
         raw = manifest.encode() if isinstance(manifest, str) else manifest
         if len(raw) > MAX_MANIFEST:
@@ -250,7 +257,16 @@ def check(manifest: bytes | str | Mapping) -> dict:
         if lost := [r for r in e["requires"] if r not in ids]:
             raise ValueError(f"manifest: entry {e['id']!r} requires {', '.join(map(repr, lost))}, which it lists not")
     _walk(list(ids), ids)   # a cycle is named
-    return {"format": FORMAT, "schema_version": SCHEMA_VERSION, "entries": out}
+    if not isinstance(wanted := manifest.get("needs", {}), Mapping):
+        raise ValueError("manifest: needs is no object of entries' ids and the AzurKit each needs")
+    for name, release in wanted.items():
+        if name not in ids:
+            raise ValueError(f"manifest: needs names {name!r}, an entry it lists not")
+        if not isinstance(release, str) or not RELEASE.match(release):
+            raise ValueError(f"manifest: needs: entry {name!r}'s AzurKit {release!r} is no release of dotted whole "
+                             "numbers (1.3.0)")
+    return {"format": FORMAT, "schema_version": SCHEMA_VERSION, "entries": out} | (
+        {"needs": dict(wanted)} if wanted else {})
 
 
 def filled(manifest: Mapping, read: Callable[[str], bytes]) -> dict:
@@ -318,6 +334,40 @@ def writes(chosen: Iterable[Mapping], entry: str, record: Mapping) -> list[Mappi
     """The entries of ``chosen`` an install of ``entry`` writes: it, and each
     it requires that ``record`` (:func:`installed`) doesn't hold at its version."""
     return [e for e in chosen if e["id"] == entry or _record(record, e["id"]).get("version") != e["version"]]
+
+
+def _release(version: str) -> tuple[int, ...]:
+    """``version``'s leading dotted whole numbers (``1.3.0rc1``: 1.3.0), its
+    trailing zeros dropped, so 1.3 and 1.3.0 are one release."""
+    found = re.match(r"[0-9]+(?:\.[0-9]+)*", version)
+    parts = [int(p) for p in found.group().split(".")] if found else []
+    while parts and parts[-1] == 0:
+        parts.pop()
+    return tuple(parts)
+
+
+def _too_new(e: Mapping, release: str | None) -> str | None:
+    """Why entry ``e``'s version doesn't fit this AzurKit (``__version__``;
+    the oldest it fits ``release``), or ``None``."""
+    if release is None or _release(__version__) >= _release(release):
+        return None
+    return f"v{e['version']} needs AzurKit {release} or newer; this is {__version__}: update AzurKit"
+
+
+def fits(manifest: Mapping, entry: str, record: Mapping) -> None:
+    """Refuse by name, before anything is fetched, an install of ``entry``
+    of ``manifest`` (checked) that writes an entry (it, or one it requires
+    that ``record``, :func:`installed`, doesn't hold at its version:
+    :func:`writes`) whose version its ``needs`` holds to a newer AzurKit,
+    naming it; an installed copy stays as it is."""
+    if not (wanted := manifest.get("needs")):
+        return
+    entries = {e["id"]: e for e in manifest["entries"]}
+    for e in sorted(writes([entries[name] for name in needs(entry, entries)], entry, record),
+                    key=lambda e: e["id"] != entry):   # the entry's own first
+        if (line := _too_new(e, wanted.get(e["id"]))) is not None:
+            raise ValueError(f"{entry}: {line}" if e["id"] == entry
+                             else f"{entry}: it requires {e['id']}, whose {line}")
 
 
 def held_to(chosen: Iterable[Mapping], record: Mapping, source: str | None = None) -> None:
@@ -737,7 +787,12 @@ def states(manifest: Mapping | None, record: Mapping) -> list[dict]:
     newer one installed is ``"installed"``: no Update goes down, SEC-8), and
     ``installed`` (the version held, or ``None``); an entry installed that the
     manifest no longer lists comes last, ``"installed"``; an entry's
-    ``description``, when it has one, is kept."""
+    ``description``, when it has one, is kept. With the manifest's
+    ``needs``, each listed entry has its ``needs`` where it has one, and one
+    whose Install or Update :func:`fits` refuses is ``"newer"``, its line in
+    ``why`` (an installed copy at its version stays ``"installed"``): one
+    walk, those required first, so a lattice of requires costs its size
+    (D992's SEC-6)."""
     out = []
     for e in (manifest or {}).get("entries", []):
         held = record.get(e["id"], {}).get("version")
@@ -751,4 +806,23 @@ def states(manifest: Mapping | None, record: Mapping) -> list[dict]:
              "files": [{"path": path, "sha256": sha} for path, sha in held.get("files", {}).items()],
              "state": "installed", "installed": held.get("version")}
             for name, held in record.items() if name not in listed and isinstance(held, Mapping)]
+    if not manifest or not (wanted := manifest.get("needs")):
+        return out
+    entries = {e["id"]: e for e in manifest["entries"]}
+    own = {name: line for name, release in wanted.items() if (line := _too_new(entries[name], release)) is not None}
+
+    below: dict[str, str | None] = {}   # the too-new entry an install of each writes as one it requires, if any
+
+    def through(r: str) -> str | None:   # r, too new and written (not held at its version, as writes), or below
+        held = record.get(r)
+        written = not isinstance(held, Mapping) or held.get("version") != entries[r]["version"]
+        return r if r in own and written else below[r]
+    for name in _walk(list(entries), entries) if own else ():
+        below[name] = next(filter(None, map(through, entries[name]["requires"])), None)
+    for row in out[:len(entries)]:   # the listed entries' rows, in its order; an unlisted installed one's after
+        name = row["id"]
+        row |= {"needs": wanted[name]} if name in wanted else {}
+        why = own.get(name) or (f"it requires {below[name]}, whose {own[below[name]]}" if below.get(name) else None)
+        if why and row["state"] != "installed":
+            row |= {"state": "newer", "why": why}
     return out

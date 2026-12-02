@@ -466,7 +466,7 @@ content folder, when the source can't be read, with ``why``), each
 entry's state against what the content folder holds (``entries``:
 install, installed at its version, update, kept until its Update, or
 newer, its version too new for this AzurKit, with its line, as its
-``needs`` says: :func:`_content_states`) and ``installed`` (the
+``needs`` says: ``tools.characters.content.states``) and ``installed`` (the
 folder's ``installed.json``). CPython's: the
 site's page fetches, and its worker checks (:func:`content_check`).
 

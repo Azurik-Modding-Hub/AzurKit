@@ -687,8 +687,6 @@ def _content(args: argparse.Namespace) -> int:
             folder = Path(args.target or ".")
             raw = json.loads((folder / content.MANIFEST).read_text(encoding="utf-8"))
             manifest = content.filled(raw, lambda path: (folder / path).read_bytes()) if args.write else content.check(raw)
-            if isinstance(raw, dict) and "needs" in raw:   # its top-level needs, checked by the sdk and kept (--write)
-                manifest = sdk.content_check({"manifest": manifest | {"needs": raw["needs"]}})["manifest"]
             for entry in manifest["entries"]:
                 content.verify(manifest, entry["id"], {f["path"]: (folder / f["path"]).read_bytes()
                                                        for e in manifest["entries"] for f in e["files"]},

@@ -1555,8 +1555,9 @@ def test_an_entry_installs_whole_or_not_at_all_pinned_to_its_version(tmp_path, m
 
 
 def test_an_entry_that_needs_a_newer_azurkit_is_greyed_and_refused_before_any_file_is_fetched(tmp_path, monkeypatch):
-    """PENDING 2.6 (Step 4.59b): the manifest's top-level ``needs`` (the oldest AzurKit an entry's version fits; a
-    released AzurKit reads past a top-level key) is kept with the checked manifest, a bad one refused by name; it greys
+    """PENDING 2.6 (Step 4.59b; read by ``content.py`` since Step 4.92c): the manifest's top-level ``needs`` (the
+    oldest AzurKit an entry's version fits; a released AzurKit reads past a top-level key) is kept with the checked
+    manifest (``content.check``), a bad one refused by name; it greys
     an entry too new for this AzurKit, and one that requires it, with its line (``sdk.content``'s rows, the site's
     ``sdk.content_check``), and its Install or Update, the app's and the site's, is refused by name before any file is
     fetched, nothing written (D35); an installed older copy stays as it is, and an entry at or below this AzurKit
@@ -1565,7 +1566,7 @@ def test_an_entry_that_needs_a_newer_azurkit_is_greyed_and_refused_before_any_fi
     source, folder = tmp_path / "source", tmp_path / "content"
     monkeypatch.setattr(content, "ROOT", folder)
     monkeypatch.delenv(sdk.SOURCE_ENV, raising=False)
-    monkeypatch.setattr(sdk, "__version__", "1.2.0")
+    monkeypatch.setattr(content, "__version__", "1.2.0")   # the AzurKit content.py holds each entry's needs to
     fetch = sdk._fetch
 
     def manifest_only(where):   # the app's install: its manifest read, any other file a fault
@@ -1616,7 +1617,7 @@ def test_an_entry_that_needs_a_newer_azurkit_is_greyed_and_refused_before_any_fi
     refused(manifest, "b", "b: v2 needs AzurKit 1.3 or newer; this is 1.2.0: update AzurKit")
     refused(manifest, "a", "a: it requires b, whose v2 needs AzurKit 1.3 or newer; this is 1.2.0: update AzurKit")
     assert content.installed()["b"]["version"] == 1 and (folder / "packs/b/pack.json").read_bytes() == b"[1]"
-    monkeypatch.setattr(sdk, "__version__", "1.3.0")
+    monkeypatch.setattr(content, "__version__", "1.3.0")
     assert [e["state"] for e in sdk.content({"source": str(source)})["entries"]] == ["installed", "update", "install"]
     worn = {"variants/booblord/variant.json": b"{}", "clips/booblord/a.glb": b"x"}   # a built-in's, its clips beside it
     for needs, why in (("1.3", "Install Booblord (community) first"),
