@@ -1676,6 +1676,108 @@ def test_a_check_asked_while_the_last_ones_dress_is_kept_and_drawn_shows_a_bar_t
         served.close()
 
 
+LINES = """() => {   // each line the bottom bar shows from the Check's click until it answers
+    const row = document.getElementById("progress-row"), line = document.getElementById("progress-line");
+    const seen = self.lines = [];
+    new MutationObserver(() => {
+      if (!row.hidden && seen.at(-1) !== line.textContent) seen.push(line.textContent);
+    }).observe(row, { subtree: true, childList: true, characterData: true, attributes: true });
+}"""
+
+
+def _checked_natively(clone: Path, tmp_path: Path, monkeypatch, name: str, image: Path
+                      ) -> tuple[dict, dict, list[str]]:
+    """booblord's own copy ``name`` (New from this) checked by this process's engine, her entry installed from the
+    folder ``clone``, whose parts it reads as the dress asks (none downloaded ahead: a folder's), at the packs on by
+    default: its recipe, its answer and the paths :func:`sdk.variant_parts` lists for it."""
+    from azurkit.tools.characters import content, library
+
+    monkeypatch.delenv(sdk.SOURCE_ENV, raising=False)
+    monkeypatch.setenv(content.ENV, str(tmp_path / "content"))   # a content folder of its own, each folder bound to it
+    for module in [m for key, m in sys.modules.items() if key.startswith(characters.__name__)]:
+        for attr, value in list(vars(module).items()):
+            if isinstance(value, Path) and value.is_relative_to(content.ROOT) and module is not content:
+                monkeypatch.setattr(module, attr, tmp_path / "content" / value.relative_to(content.ROOT))
+    monkeypatch.setattr(content, "ROOT", tmp_path / "content")
+    monkeypatch.setattr(library, "ROOT", tmp_path / "variants")
+    for module, attr, value in ((shipped, "OFF", False), (shipped, "_DOWN", {}), (parts, "STORE", None),
+                                (characters, "CACHE", None)):
+        monkeypatch.setattr(module, attr, value)
+    sdk.content_install({"id": "booblord", "source": str(clone)})
+    sdk.variant_save({"name": "booblord", "recipe": sdk.variant_open({"name": "booblord"})["recipe"], "as": name})
+    folder = library.root() / name
+    given = {"iso": str(image), "name": name, "folder": str(folder),
+             "recipe": json.loads((folder / library.RECIPE).read_text(encoding="utf-8"))[name],
+             "packs": {p.name: {} for p in mods.PACKS.values() if p.default_on}}
+    parts.clear()
+    sdk._CHECKED.clear()
+    try:
+        listed = [p["path"] for p in sdk.variant_parts(given)["parts"]]
+        return given["recipe"], sdk.variant_check(given), listed
+    finally:
+        parts.clear()
+        sdk._CHECKED.clear()
+
+
+def test_a_first_checks_parts_download_fills_a_bar_by_their_bytes_before_its_dress(browser, site, usa_iso, tmp_path,
+                                                                                   monkeypatch):
+    """Step 4.93b (D980): a first Check's shipped parts come before its dress, together, from the source booblord was
+    installed from (GitHub's raw address: a route here, each part answering late, as a far network does), by the
+    worker's own fetch() streams: the bottom bar's line names the download, "Downloading its parts", its percent
+    rising and never falling while they come, every one of its lines before the dress's, and the Check of her own
+    copy (New from this) answers as one with no parts ahead does (this process's engine reading them from a folder as
+    its dress asks). Each listed part was asked for once, by fetch(), none by the dress's synchronous request. No CSP
+    violation."""
+    from tests import _content
+
+    clone, asked = Path(_content.source()), []
+    files, served = _page.Served(clone), Site(browser, site)
+
+    def repository(route, request) -> None:   # GitHub's, from files' server
+        rel = request.url.removeprefix(sdk.SOURCE)
+        if "/shipped/parts/" in rel:
+            asked.append((rel, request.resource_type))
+            time.sleep(0.1)   # a far network
+        got = served.context.request.get(f"{files.url}/{rel}")
+        route.fulfill(response=got, headers=got.headers | {"Access-Control-Allow-Origin": "*"})
+    _routed(served.context, re.compile(rf"^{re.escape(sdk.SOURCE)}"), repository)
+    try:
+        page = served.open()
+        _page.click(page, "tab-characters")
+        install = """document.querySelector('#char-community .entry[data-entry="booblord"] button')"""
+        _page.until(page, f"() => {install} && !{install}.disabled", 300)
+        _page.answer(page, _perf.INSTALL)
+        assert not str(_page.until(page, _perf.INSTALLED, 600)).startswith("error: ")
+        _page.pick(page, "#iso", usa_iso)
+        _page.click(page, "char-view-variants")
+        _page.until(page, "() => azurkit.variants.state.list", 120)
+        page.evaluate(VARIANTS_ROW, "booblord")
+        _page.until(page, f"() => azurkit.variants.state.name === 'booblord' && {_perf.VAR_READ}", 600)
+        _page.click(page, "var-from")
+        _page.until(page, _perf.VAR_ASKED, 60)
+        _page.click(page, "var-ask-yes")
+        name, recipe = _page.until(page, f"() => ({_perf.VAR_SAVED})() && azurkit.variants.state.name.startsWith("
+                                         "'booblord_') && [azurkit.variants.state.name, azurkit.variants.state.recipe]",
+                                   1800)
+        _page.until(page, "() => !document.getElementById('var-check').disabled", 600)
+        page.evaluate(LINES)
+        _page.click(page, "var-check")
+        _page.until(page, _perf.VAR_CHECKED, 1800)
+        lines, answer = page.evaluate("() => [self.lines, azurkit.variants.state.checked[1]]")
+        _page.check_csp(page)
+    finally:
+        served.close()
+        files.close()
+    down = [int(m[1]) for line in lines if (m := re.fullmatch(r"Downloading its parts… (\d+) %", line))]
+    first = next(i for i, line in enumerate(lines) if line.startswith("Dressing"))
+    assert len(down) > 2 and down == sorted(down) and all(not line.startswith("Downloading") for line in lines[first:])
+    held, native, listed = _checked_natively(clone, tmp_path, monkeypatch, name, usa_iso)
+    assert recipe == held
+    shown = ("refusal", "sha", "body", "bones", "load", "effects")
+    assert {k: answer[k] for k in shown} == {k: native[k] for k in shown} and answer["refusal"] is None
+    assert sorted(asked) == sorted((path, "fetch") for path in listed) and listed
+
+
 def test_pictures_a_worker_that_kept_no_check_refuses_show_no_drawing_line_on_the_ask_behind_them(
         browser, site, usa_iso):
     """A Check's pictures, asked with it, go to a worker that keeps no Check where that Check ended with no answer
@@ -7002,6 +7104,52 @@ def test_the_site_engine_fetches_a_part_install_left_from_its_entrys_source_by_o
         assert isinstance(got.value, ConnectionError) is (words.startswith("no answer")), words
     assert len(asked) == 6   # the plain-http source elsewhere asked nothing
     assert waits == [260_000] + [60_000] * 5   # the whole request's cap: 60 s, and 200 s for the 10 MB part's coming
+
+
+def test_the_site_engine_hands_back_a_part_downloaded_ahead_with_no_request_and_asks_for_any_other(monkeypatch,
+                                                                                                   tmp_path):
+    """Step 4.93b: worker.mjs's engine, its Python run here under CPython (Pyodide's js modules stood in for), lists a
+    Check's shipped parts for checked() to download ahead (its ``variant_parts`` ask: ``sdk.variant_parts`` on the
+    mounted image) and takes those downloaded with the Check (``ahead``, each by its address): the dress's ask for one
+    (``shipped.FETCH``) is handed it with no request, once and only at its row's size, and any other part it asks for
+    comes by today's synchronous request; none it didn't ask outlives the Check, so the next one's ask requests it."""
+    ask = _site_engine(monkeypatch, tmp_path)
+    js, asked, base = sys.modules["js"], [], "https://raw.example.test/c/"
+    path = {k: f"variants/x/shipped/parts/{k}.azkp" for k in "abc"}
+    served = {f"{base}{path[k]}": k.upper().encode() * 4 for k in "abc"}
+
+    class URL:
+        def __init__(self, url, base=None):
+            self.href = url if base is None else urllib.parse.urljoin(getattr(base, "href", base), url)
+            split = urllib.parse.urlsplit(self.href)
+            self.protocol, self.origin = f"{split.scheme}:", f"{split.scheme}://{split.netloc}"
+        new = classmethod(lambda cls, *args: cls(*args))
+
+    class Request:
+        new = classmethod(lambda cls: cls())
+
+        def open(self, method, url, wait):
+            asked.append(url.removeprefix(base))
+
+        def send(self):
+            self.status, self.response = 200, served[f"{base}{asked[-1]}"]
+
+    monkeypatch.setattr(js, "URL", URL, raising=False)
+    monkeypatch.setattr(js, "XMLHttpRequest", Request, raising=False)
+    monkeypatch.setattr(js, "Uint8Array", types.SimpleNamespace(
+        new=lambda data: types.SimpleNamespace(to_bytes=lambda: bytes(data))), raising=False)
+    monkeypatch.setattr(js, "azurkitBase", "http://site.test/", raising=False)
+    monkeypatch.setattr(sdk, "variant_parts", lambda given: {"parts": [given["iso"], given["name"]], "bytes": 0},
+                        raising=False)
+    monkeypatch.setattr(sdk, "variant_check", lambda given, progress=None: {"got": [
+        shipped.FETCH(base, path[k], 4) for k in "abac"]})
+    assert ask("variant_parts", given={"name": "mine"}, iso="/in/x.iso") == {"parts": ["/in/x.iso", "mine"], "bytes": 0}
+    ahead = [types.SimpleNamespace(href=f"{base}{path[k]}", data=types.SimpleNamespace(to_bytes=lambda data=data: data))
+             for k, data in (("a", b"part"), ("c", b"cut"))]   # c's not its row's size
+    assert ask("variant_check", given={"name": "mine"}, ahead=ahead) == {"got": [b"part", b"BBBB", b"AAAA", b"CCCC"]}
+    assert asked == [path["b"], path["a"], path["c"]]
+    asked.clear()
+    assert ask("variant_check", given={"name": "mine"})["got"][0] == b"AAAA" and asked[0] == path["a"]
 
 
 def test_the_site_engines_restore_reads_the_logic_before_the_page_is_ready_when_randomize_comes_back_on(

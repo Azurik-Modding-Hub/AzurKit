@@ -1332,7 +1332,26 @@ are the Characters section's.
       request, given 60 s plus a second a 50 KB of the part's size so a big
       part still coming slowly isn't cut, a timeout failing as any other);
       a source that can't be reached (no connection, DNS or answer in time)
-      is let be for `shipped.DOWN`, one that refuses a part (a 404) never. A part
+      is let be for `shipped.DOWN`, one that refuses a part (a 404) never.
+      **Downloaded ahead** (Step 4.93b, D980): the recorder also writes which
+      part rows each of its Checks takes (`together`: the release, what its
+      size reads, `_player_variants.size_reads`, so a copy edited in colour or
+      sound finds them too, and the names, heard by `parts.ASKED` as the
+      Check is asked again with every part held but those no row ships, so
+      it lists what a player's Check takes, never what a part it takes would
+      have asked: a W36 taken asks no cut; none for a built-in whose plan
+      ships, `PLANS`, which its Check takes whole), and `sdk.variant_parts`
+      lists them for a Check (`shipped.together`), less those the process
+      or its store holds (`parts.kept`, the app's store by `holds`, no read)
+      and those the content folder has; the engine opens no connection. A
+      host downloads the list before the dress under a bar stage of its own,
+      `read` "Downloading its parts", bytes received of their total: the
+      app's engine on a URL source, `sdk.AHEAD` at a time on threads, each
+      in pieces (`_fetch`'s `heard`), kept for `_later` and let go as the
+      Check ends (a folder source skips it); the site's worker by `fetch()`
+      streams (The two hosts). Whoever downloaded it, a part still enters
+      through `shipped.part`, so no output byte moves; one that fails ahead
+      is asked again by the dress as before. A part
       is read no further than its size and
       held to its sha256; a fetched one is handed to the store as a part
       made there (the app's signed store, the site's IndexedDB under the
@@ -2315,7 +2334,17 @@ are the Characters section's.
   sounds left out (a built-in's its name), the last 8 hints and the parts
   they list; offered with the Check, each let go of as it is taken, and
   those it took (from the page or, `parts.STORE.used`, the worker's memory)
-  and worked out kept after its answer, a refusal's too). A build's changed files are hashed there too (`sdk.image_staged`,
+  and worked out kept after its answer, a refusal's too). Before a Check's
+  dress it downloads the shipped parts the engine lists for it
+  (`sdk.variant_parts`, Step 4.93b) but those IndexedDB offered, six at a
+  time by `fetch()` streams on `fetched()`'s rule (https, or the site's own),
+  each with an abort timer of its own (60 s and a second a 50 KB), posting
+  `read` "Downloading its parts" records of their bytes, and hands them in
+  with the Check by address (`AHEAD`), so `fetched()` gives the dress each
+  with no request and makes today's synchronous one for any other; what the
+  dress didn't ask goes with the call, and any fault leaves today's path.
+  The default source is another origin, which `sw.js` never sees; a
+  same-origin one (`content-source/`) it passes to the network. A build's changed files are hashed there too (`sdk.image_staged`,
   `edits.staged`), one at a time, each handed over only for its digest. It posts its start's steps, a kept image's walk and a build's, a
   plan's and a tracker's stages as `core/progress.py`'s record, a Check's four keeping steps after its answer
   (its parts and its dress, each worked out, then written to IndexedDB) and its pictures (only right after a Check it

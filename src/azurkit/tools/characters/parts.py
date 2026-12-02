@@ -128,11 +128,15 @@ PAGE = 4096
 HEARD: dict[str, dict[str, int]] | None = None
 """A dict: each stage's parts taken (``hit``; of them ``stored``, from :data:`STORE`, ``shipped`` and ``fetched``) and
 worked out (``miss``), by stage name (a test's, a measure's)."""
+ASKED: set[str] | None = None
+"""A set: the name of each part asked for (:func:`get`, :func:`held`), taken or worked out (``scripts/
+record_shipped.py``'s: the parts a Check takes, ``shipped.json``'s ``together``, Step 4.93b)."""
 
 STORE = None
 """A host's store of parts across visits (``get(key) -> bytes | None``, ``put(key, bytes or what makes them)``, made
 behind the answer, and ``used(key, what makes its bytes)``: a part this process held, taken again, so the site keeps
-it for the content asking too), or ``None``: kept in this process only."""
+it for the content asking too; a store that can say whether it keeps a key without reading it has ``holds(key)``,
+the app's), or ``None``: kept in this process only."""
 
 LOCK: contextlib.AbstractContextManager = contextlib.nullcontext()
 """Held over the kept parts by :func:`get`, :func:`held`, :func:`put` and :func:`clear`: none here (the engine holds
@@ -268,6 +272,8 @@ def get(name: str, stage: str | None = None) -> object | None:
     (``stage``: heard as taken or not, and as taken from the store); one
     held here is told to :data:`STORE` as used."""
     with LOCK:
+        if ASKED is not None:
+            ASKED.add(name)
         found = None if OFF else _SLOTS.get(name)
         if found is not None:
             _SLOTS.move_to_end(name)
@@ -289,9 +295,26 @@ def held(name: str) -> bool:
     """Whether a part is kept under ``name``, here or in :data:`STORE` (taken
     into this process then; none heard)."""
     with LOCK:
+        if ASKED is not None:
+            ASKED.add(name)
         if OFF or name in _SLOTS:
             return not OFF
     return _fetch(name) is not None
+
+
+def kept(name: str) -> bool:
+    """Whether the part ``name`` is held in this process or :data:`STORE`
+    keeps it (its ``holds(key)``, where a host's store can tell without
+    reading it: the app's), none fetched, read or heard: a Check's shipped
+    parts listed ahead of its dress (``sdk.variant_parts``, Step 4.93b)
+    leave it out."""
+    with LOCK:
+        if OFF:
+            return False
+        if name in _SLOTS:
+            return True
+    holds = getattr(STORE, "holds", None)
+    return bool(holds(_stored(name))) if callable(holds) else False
 
 
 def put(name: str, part: object, size: int) -> None:
@@ -380,6 +403,6 @@ def size_of(part: tuple) -> int:
     return len(pages) + (0 if spans is None else spans.itemsize * len(spans))
 
 
-__all__ = ["FACTS", "HEARD", "KERNELS", "LOCK", "NOT_KERNELS", "NOT_SOURCES", "OFF", "OTHERS", "PAGE", "ROOM", "ROWS",
-           "SOURCES", "STORE", "VERSION", "Pickled", "clear", "delta", "digest", "dump", "frame", "get", "held", "key",
-           "load", "put", "size_of", "stamps", "undelta"]
+__all__ = ["ASKED", "FACTS", "HEARD", "KERNELS", "LOCK", "NOT_KERNELS", "NOT_SOURCES", "OFF", "OTHERS", "PAGE", "ROOM",
+           "ROWS", "SOURCES", "STORE", "VERSION", "Pickled", "clear", "delta", "digest", "dump", "frame", "get", "held",
+           "kept", "key", "load", "put", "size_of", "stamps", "undelta"]

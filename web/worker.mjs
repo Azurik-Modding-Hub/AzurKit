@@ -249,11 +249,15 @@ def kept(files, installed):
     return dropped
 
 
+AHEAD = {}   # a Check's parts checked() downloaded ahead of its dress, by address: each handed back once, then let go
+
+
 def fetched(source, path, size):
     """tools.characters.shipped.FETCH here (Step 4.6p): a file Install left for the Check that asks for it
     (content.later: a built-in's shipped Check part, held to its row there), fetched from source (its entry's: an
     https address or this site's own, as content.mjs's where() holds a source, a relative one read against the site's
-    folder: this worker's location is a blob: URL) by a synchronous request, which a worker may make, so the dress
+    folder: this worker's location is a blob: URL): one checked() downloaded ahead of the dress (AHEAD, Step 4.93b) at
+    its size handed back with no request, else by a synchronous request, which a worker may make, so the dress
     that asks waits on it, at most PART_WAIT seconds and a second each PART_RATE bytes of size (the whole request's
     cap: a download still coming at that pace isn't cut); OSError where it can't (the part is worked out), a timeout as
     any other: a ConnectionError where no answer came (shipped.DOWN's: the source let be a while), a plain one where
@@ -262,6 +266,8 @@ def fetched(source, path, size):
     url = browser.URL.new(path, browser.URL.new(source, here))
     if url.protocol != "https:" and url.origin != browser.URL.new(here).origin:
         raise OSError(f"{path}: {source} is no https address")
+    if (data := AHEAD.pop(url.href, None)) is not None and len(data) == size:   # shipped.part holds it to its row
+        return data
     request = browser.XMLHttpRequest.new()
     try:
         request.open("GET", url.href, False)
@@ -428,6 +434,11 @@ def engine(request):
                                                              or "null"))})
     if request.type == "library":   # through to_py: each file a memoryview
         return js({"dropped": library(request.folders.to_py())})
+    if request.type == "variant_parts":   # a Check's shipped parts, listed for checked() to download ahead (Step 4.93b)
+        try:
+            return js(sdk.variant_parts(json.loads(JSON.stringify(request.given)) | {"iso": request.iso}))
+        except (OSError, ValueError, TypeError) as exc:
+            return js({"refused": str(exc)})
     if request.type in VARIANTS:   # through JSON: a null is None; an Import's bytes beside it
         try:
             given = getattr(request, "given", None)
@@ -450,9 +461,13 @@ def engine(request):
                     KEPT.offered = {key: getattr(offered, key).to_bytes() for key in Object.keys(offered)}
                 if offered := getattr(request, "parts", None):   # and the parts kept for its content (Step 4.6o)
                     PARTS.offered = {key: getattr(offered, key).to_bytes() for key in Object.keys(offered)}
+                for got in getattr(request, "ahead", None) or ():   # and those downloaded ahead (Step 4.93b)
+                    AHEAD[str(got.href)] = got.data.to_bytes()
             return js(call(given, progress=progressed) if request.type in BARRED else call(given))
         except (OSError, ValueError) as exc:
             return js({"refused": str(exc)})
+        finally:
+            AHEAD.clear()   # what the dress didn't ask for goes with the call
     if request.type == "restore":
         out = sdk.restore(json.loads(JSON.stringify(request.setup)) if request.setup else request.setup)
         if out.get("randomizer", {}).get("on") is True:   # its logic read before the page is ready, as the app's
@@ -1174,10 +1189,13 @@ async function checked({ py, engine }, data) {
   const [offered, parts] = await Promise.all([
     hint && dresses("readonly", (store) => store.get(hint)).catch(() => null),
     parted && partsOf(parted).catch(() => null)]);
+  const ahead = await downloaded(py, engine, data, parts).catch(() => []);
   const reply = mounted(py, data.file, (iso) => engine({ ...data, iso, ...(offered ? { kept: offered } : {}),
-                                                         ...(parts && Object.keys(parts).length ? { parts } : {}) }));
+                                                         ...(parts && Object.keys(parts).length ? { parts } : {}),
+                                                         ...(ahead.length ? { ahead } : {}) }));
   freed(offered);   // the engine copied what it was offered into its heap as the call began (Step 4.37e5)
   freed(parts);
+  freed(ahead.map((got) => got.data));
   post({ type: "reply", call: data.call, reply });
   keeping(0);
   try {
@@ -1195,6 +1213,58 @@ async function checked({ py, engine }, data) {
   }
   keeping(4);
   checkedLast = !("refused" in reply || reply.refusal);
+}
+
+// A first Check's shipped parts downloaded ahead of its dress (Step 4.93b), so its bar moves with their bytes: a
+// synchronous request a part, as the dress asks (fetched()), posts nothing till it ends, and a part's 4.6 MB came so.
+// The engine lists them (sdk.variant_parts: those its recorded Check took, but the ones this worker holds) and
+// opens no connection; those IndexedDB offered are left out, and the rest come AHEAD at a time by fetch() streams,
+// each from its entry's source on fetched()'s rule (https, or this site's own), with an abort timer of its own
+// (PART_WAIT seconds and a second each PART_RATE bytes of its size, as fetched() waits), told as "read" stage records
+// of their bytes received of their total. Each that comes whole at its row's size goes to the engine with the Check
+// by its address, and fetched() hands it to the dress with no request (shipped.part holds it to its row's sha256);
+// one that fails is asked again by today's request there, or worked out, and none the dress didn't ask outlives the
+// call. A Cancel ends them with the worker.
+const AHEAD = 6, PART_WAIT = 60, PART_RATE = 50_000, AHEAD_LINE = "Downloading its parts";
+async function downloaded(py, engine, data, offered) {
+  const listed = mounted(py, data.file, (iso) => engine({ type: "variant_parts", given: data.given ?? null, iso }));
+  const rows = (listed?.parts ?? []).filter((row) => !(offered && Object.hasOwn(offered, row.key)));
+  const total = rows.reduce((n, row) => n + row.size, 0), got = [];
+  if (!total) return got;
+  let received = 0, shown = -1, next = 0;
+  const heard = () => {
+    const percent = Math.floor(received * 100 / total);
+    if (percent !== shown) stage("read", AHEAD_LINE, received, total);
+    shown = percent;
+  };
+  const one = async (row) => {
+    const url = new URL(row.path, new URL(row.source, base));
+    if (url.protocol !== "https:" && url.origin !== base.origin) return;
+    const late = new AbortController(), timer = setTimeout(() => late.abort(),
+                                                           (PART_WAIT + Math.floor(row.size / PART_RATE)) * 1000);
+    try {
+      const reply = await fetch(url, { signal: late.signal });
+      if (!reply.ok || !reply.body) return;
+      const reader = reply.body.getReader(), bytes = new Uint8Array(row.size);
+      let at = 0;
+      for (let read; !(read = await reader.read()).done;) {
+        if (at + read.value.length > row.size) return void reader.cancel().catch(() => {});   // past its row's size
+        bytes.set(read.value, at);
+        at += read.value.length;
+        received += read.value.length;
+        heard();
+      }
+      if (at === row.size) got.push({ href: url.href, data: bytes });
+    } catch {   // none, late or cut: the dress asks for it as before
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  heard();
+  await Promise.all(Array.from({ length: Math.min(AHEAD, rows.length) }, async () => {
+    while (next < rows.length) await one(rows[next++]);
+  }));
+  return got;
 }
 
 // A file picked to replace one of the image's, in memory for one ask or build, and its sha256 in WebCrypto.

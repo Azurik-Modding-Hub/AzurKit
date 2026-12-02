@@ -11,7 +11,9 @@ and of its own copy (New from this) works out there (``part`` rows, Step
 named for its bytes' sha256, so a re-record writes only the parts that
 changed; each row's ``release`` the first whose Checks work it out: the
 glue after the body's parts is keyed on the release's own files, DRESS, so
-Europe's W28, W39 and cut parts are rows of their own, Step 4.37m1).
+Europe's W28, W39 and cut parts are rows of their own, Step 4.37m1), and
+which of them each of those Checks takes (``together`` rows, Step 4.93b:
+what a host downloads ahead of its dress).
 
     uv run --locked python scripts/record_shipped.py [--check] [--content CLONE] [--workers N]
 
@@ -118,7 +120,42 @@ def _plan(job: tuple) -> tuple[dict, bytes]:
     return seen["plan"] | {"blob": {"path": rel, "sha256": sha, "size": len(blob)}}, blob
 
 
-def _checks(job: tuple) -> tuple[str, list[dict], dict[str, bytes], str]:
+def _together(rows: dict, checks: list[tuple[dict, bool]], release: str) -> list[dict]:
+    """The ``together`` row of each of ``checks`` (``(given, dresses)``,
+    the Checks :func:`_checks` made fresh): its ``release``, what its size
+    reads (``_player_variants.size_reads``, the anchor a later Check of the
+    same body, its colours or sounds edited, finds it by) and the names of
+    the part rows (``rows``) it asks for (``parts.ASKED``) when asked
+    again with every part those Checks worked out held but the ones no row
+    ships (a player's Check works those out, which may ask others) and a
+    size (a built-in's own answers its Check by its ``size`` row), as a
+    player's Check with what ships in reach asks: a fresh one also asks
+    what a part it takes would have asked (a W36 taken asks no cut). None
+    for a Check that doesn't dress (``dresses`` false: a built-in whose
+    plan ships at the page's defaults, :data:`PLANS`, takes it whole), nor
+    one that asks no part a row ships."""
+    held = {name: slot for name, slot in parts._SLOTS.items() if name in rows or name.startswith("size:")}
+    parts.clear()
+    for name, (part, size) in held.items():
+        parts._hold(name, part, size)
+    out = []
+    for given, dresses in checks:
+        if not dresses:
+            continue
+        sdk._CHECKED.clear()   # asked again: not the last Check's answer
+        parts.ASKED = set()
+        try:
+            sdk.variant_check(given)
+            asked = parts.ASKED
+        finally:
+            parts.ASKED = None
+        if names := sorted(name for name in asked if name in rows):
+            out.append({"release": release, "reads": variants.size_reads(sdk._edited(given, "variant_check")[1]),
+                        "parts": names})
+    return out
+
+
+def _checks(job: tuple) -> tuple[str, list[dict], dict[str, bytes], str, list[dict]]:
     """``(built-in, release, image)``'s Check and its own copy's (New from
     this, in a library of the process's own), at the page's defaults, each
     as the Variants editor asks it (``sdk.variant_check``) and fresh: the
@@ -129,8 +166,9 @@ def _checks(job: tuple) -> tuple[str, list[dict], dict[str, bytes], str]:
     refusal); the built-in's own size part ships nowhere (its ``size`` row
     answers a Check of it by name first), its copy's (Step 4.93a, keyed by
     what its dress reads, ``_player_variants.size_reads``) only where the
-    built-in reads one content entry, whose parts it is with; and the
-    release's iso sha256."""
+    built-in reads one content entry, whose parts it is with; the
+    release's iso sha256; and each Check's ``together`` row
+    (:func:`_together`)."""
     import shutil
     import tempfile
 
@@ -150,23 +188,26 @@ def _checks(job: tuple) -> tuple[str, list[dict], dict[str, bytes], str]:
         finally:
             shipped.SEEN = None
     try:
-        check({"iso": path, "name": builtin, "packs": packs}, False)
+        own = {"iso": path, "name": builtin, "packs": packs}
+        check(own, False)
         copy = f"{builtin}_own"
         sdk.variant_save({"name": builtin, "recipe": sdk.variant_open({"name": builtin})["recipe"], "as": copy})
         folder = library.root() / copy
         recipe = json.loads((folder / library.RECIPE).read_text(encoding="utf-8"))[copy]
-        check({"iso": path, "name": copy, "recipe": recipe, "folder": str(folder), "packs": packs}, len(owner) == 1)
+        copied = {"iso": path, "name": copy, "recipe": recipe, "folder": str(folder), "packs": packs}
+        check(copied, len(owner) == 1)
+        blobs = {key: part_codec.encode(parts._SLOTS[key], PART_LEVEL) for key in rows}
+        together = _together(rows, [(own, {"species": builtin} not in PLANS), (copied, True)],
+                             _release(name).iso_sha256) if rows else []
     finally:
         shutil.rmtree(library.ROOT, ignore_errors=True)
     if rows and len(owner) != 1:
         raise SystemExit(f"{builtin}'s parts: it reads {len(owner)} content entries, not one")
-    blobs = {}
     for key, row in rows.items():
-        blobs[key] = part_codec.encode(parts._SLOTS[key], PART_LEVEL)
         if part_codec.digest(part_codec.decode(blobs[key])) != row["answer"]:
             raise SystemExit(f"{shipped.name('part', row)} of {builtin}: its bytes don't read back to its answer")
     parts.clear()
-    return owner[0] if rows else "", list(rows.values()), blobs, _release(name).iso_sha256
+    return owner[0] if rows else "", list(rows.values()), blobs, _release(name).iso_sha256, together
 
 
 def _key(row: dict) -> tuple:
@@ -184,7 +225,20 @@ def _differs(kind: str, old: dict | None, new: dict | None, exact: bool) -> bool
             or not shipped.agrees(kind, old[answer], new[answer], exact))
 
 
-def _files(checked: list[tuple[str, list[dict], dict[str, bytes], str]]) -> tuple[dict[str, bytes], list[dict]]:
+def _together_rows(checked: list[tuple]) -> list[dict]:
+    """:func:`_checks`' ``together`` rows, one a release and size reads
+    (a copy and its colour variant's read alike: the parts both take), in
+    order."""
+    joined: dict[tuple[str, str], set[str]] = {}
+    for *_, together in checked:
+        for row in together:
+            joined.setdefault((row["release"], row["reads"]), set()).update(row["parts"])
+    return [{"release": release, "reads": reads, "parts": sorted(names)}
+            for (release, reads), names in sorted(joined.items())]
+
+
+def _files(checked: list[tuple[str, list[dict], dict[str, bytes], str, list[dict]]]
+           ) -> tuple[dict[str, bytes], list[dict]]:
     """The parts' files (``{path: bytes}``: each entry's in its
     ``shipped/parts/``, named for their sha256) and rows from
     :func:`_checks`' answers, each naming the first release whose Checks
@@ -192,7 +246,7 @@ def _files(checked: list[tuple[str, list[dict], dict[str, bytes], str]]) -> tupl
     pin's dresses on USA ask USA's); refused naming each part two Checks worked
     out to two answers (a part is a function of its key: never so on one host)."""
     files, rows, answers, heard = {}, {}, {}, {}
-    for entry, made, blobs, release in checked:
+    for entry, made, blobs, release, _ in checked:
         for row in made:
             sha = hashlib.sha256(blobs[row["part"]]).hexdigest()
             path = f"variants/{entry}/shipped/parts/{sha[:16]}.azkp"
@@ -226,6 +280,10 @@ def _parts_held(rows, content: Path) -> list[str]:
     return drift
 
 
+def _named(release: str) -> str:
+    return next((r.name for r in gate.RELEASES if r.iso_sha256 == release), release[:12])
+
+
 def text(table: dict) -> str:
     return json.dumps(table, indent=1, sort_keys=True) + "\n"
 
@@ -253,18 +311,24 @@ def main(argv: list[str] | None = None) -> int:
         sized = [pool.submit(_size, (r, name, path)) for name, path in paths.items() for r in recipes()]
         plans = [f.result() for f in planned]
         done = [f.result() for f in sized]
-        files, part_rows = _files([f.result() for f in checked])
+        checks = [f.result() for f in checked]
+        files, part_rows = _files(checks)
     sizes = [row for row, _ in done if row is not None]
     places = {_key(row): row for _, heard in done for row in heard}
     made = {"host": shipped.host(), "keys": parts.VERSION, "places": sorted(places.values(), key=_key),
             "plan": sorted((row for row, _ in plans), key=_key), "size": sorted(sizes, key=_key),
-            "part": part_rows}
+            "part": part_rows, "together": _together_rows(checks)}
     held, drift = shipped.table(), []
     for kind in ("places", "plan", "size", "part"):
         new = {_key(r): {k: v for k, v in r.items() if k != "blob"} for r in made[kind]}
         old = {_key(r): {k: v for k, v in r.items() if k != "blob"} for r in held.get(kind, ())}
         drift += [shipped.name(kind, (new.get(k) or old[k])) for k in sorted(new.keys() | old.keys())
                   if _differs(kind, old.get(k), new.get(k), held.get("host") == shipped.host())]
+    together = {(r["release"], r["reads"]): r["parts"] for r in held.get("together", ())}
+    for row in made["together"]:   # which parts each Check takes (Step 4.93b)
+        if together.pop((row["release"], row["reads"]), None) != row["parts"]:
+            drift.append(f"together of {row['reads'].rpartition(':')[2][:12]} on {_named(row['release'])}")
+    drift += [f"together of {reads.rpartition(':')[2][:12]} on {_named(release)}" for release, reads in together]
     if held.get("keys") != parts.VERSION:   # rows of other code's keys (Step 4.37m1): none is asked
         drift.append(f"{shipped.TABLE.name}'s keys {held.get('keys')!r}, not parts.VERSION {parts.VERSION!r}")
     if args.check:
@@ -297,7 +361,7 @@ def main(argv: list[str] | None = None) -> int:
         if text(made) != (shipped.TABLE.read_text(encoding="utf-8") if shipped.TABLE.is_file() else None):
             shipped.TABLE.write_text(text(made), encoding="utf-8")
             print(f"wrote: {shipped.TABLE.name} ({len(made['plan'])} plans, {len(made['size'])} sizes, "
-                  f"{len(made['places'])} places, {len(made['part'])} parts)")
+                  f"{len(made['places'])} places, {len(made['part'])} parts, {len(made['together'])} together)")
     for line in drift:
         print(f"{'differs' if args.check else 'changed'}: {line}")
     print(f"{len(plans)} plans and {len(sizes)} sizes in {time.perf_counter() - start:.0f} s")

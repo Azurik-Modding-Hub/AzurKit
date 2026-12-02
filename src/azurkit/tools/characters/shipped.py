@@ -51,6 +51,12 @@ for one (``content.later``: fetched then, :data:`FETCH`), read no further
 than its size and taken only when its sha256 is the row's. The table names
 the keys' version (``keys``, :data:`~.parts.VERSION`), and a table of
 another version gives no part (its rows were recorded by other code).
+And beside them, which parts each recorded Check took (``together`` rows,
+Step 4.93b: its release, what its size reads, ``_player_variants.
+size_reads``, so a copy's colour or sound edit still finds them, and the
+names of the part rows it took), so a host downloads a Check's parts
+together ahead of its dress under a bar of their own (:func:`together`,
+``sdk.variant_parts``); each still enters through :func:`part`.
 
 Each row's floats are its recording host's (:data:`TABLE`'s ``host``,
 :func:`host`). Another host's maths may round otherwise and that's close
@@ -75,8 +81,8 @@ from pathlib import Path
 from azurkit.edits.layer import Change, Claim, Layer
 
 TABLE = Path(__file__).with_name("shipped.json")
-"""The rows, ``{"host": ..., "keys": ..., "size": [...], "plan": [...], "places": [...], "part": [...]}`` (the
-recorder's)."""
+"""The rows, ``{"host": ..., "keys": ..., "size": [...], "plan": [...], "places": [...], "part": [...], "together":
+[...]}`` (the recorder's)."""
 MAGIC = b"AZKP1\0"
 CHARACTERS = "gamedata/characters.xbr"
 LEVEL = 19
@@ -274,6 +280,25 @@ def part(name: str, root: Path | None = None) -> tuple[bytes, bool] | None:
         if len(data) == want["size"] and hashlib.sha256(data).hexdigest() == want["sha256"]:
             return data, True
     return None
+
+
+def together(release, reads: str | None) -> list[Mapping]:
+    """The ``part`` rows a Check on ``release`` whose size reads ``reads``
+    (``_player_variants.size_reads``) took when it was recorded (the
+    ``together`` rows of :data:`TABLE`, ``scripts/record_shipped.py``'s:
+    each Check of a built-in and of its own copy at the page's defaults),
+    each part once, in its row's order: what a host downloads ahead of
+    that Check's dress (``sdk.variant_parts``, Step 4.93b); none with
+    :data:`OFF`, for ``None``, from a table of another code's keys or
+    where no Check was recorded so."""
+    from azurkit.tools.characters import parts
+
+    held = table()
+    if OFF or reads is None or held.get("keys") != parts.VERSION:
+        return []
+    names = [name for row in held.get("together", ()) if row["release"] == release.iso_sha256
+             and row["reads"] == reads for name in row["parts"]]
+    return [rows[0] for name in dict.fromkeys(names) if (rows := _part_rows(name))]
 
 
 def heard_part(name: str, part: object, size: int) -> None:

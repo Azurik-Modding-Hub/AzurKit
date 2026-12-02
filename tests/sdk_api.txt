@@ -752,7 +752,27 @@ Check of what it checked last, unchanged (:func:`_check_key`), answers
 at once (D1015), and a dress worked out before is taken as kept
 (``characters.cache_key``, by content), so only the first Check of new
 content dresses. A field or value the loader refuses is a
-``ValueError`` naming it.
+``ValueError`` naming it. A first Check's shipped parts are downloaded
+first, together, their bar their bytes (:func:`_ahead`).
+
+
+def variant_parts(given: 'Mapping') -> 'dict':
+
+The shipped parts a first Check of the variant ``given`` holds
+(:func:`variant_check`'s ``given``) will ask for, listed before its
+dress so a host downloads them together under a bar of their own (Step
+4.93b): ``{"parts": [{"source", "path", "size", "sha256", "key"}],
+"bytes"}``, the files Install left (``content.later``) of the part rows
+the recorded Check on the image's release whose size reads what this
+variant's does took (``shipped.together``,
+``_player_variants.size_reads``: so an edit of its colours or sounds
+finds them too), each from the source its installed entry came from,
+but those this process or its host's store keeps (``parts.kept``) and
+those the content folder holds (a clone's), ``key`` the store's key for
+it (the site's offered parts are kept under it) and ``bytes`` their
+total. It opens no connection, and a listed file is no answer: the
+dress takes each through ``shipped.part``, read no further than its
+row's size and held to its sha256, whoever downloaded it.
 
 
 def variant_pictures(given: 'Mapping') -> 'dict':

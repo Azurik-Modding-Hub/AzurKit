@@ -171,8 +171,9 @@ In the page's Characters tab, or from the command line (`azurkit build --charact
   it's refused). The status line gives its grade, and whether it's saved and checked; Check with game data (once you
   pick your image) dresses it as a build would, answers, then draws it: a first Check of new content takes a while,
   with a bar; one of a built-in, its own copy or a copy of a variant checked before, or one after you change a
-  spring's numbers, a colour or a sound, takes a few seconds; checking it again unchanged answers at once, or in a
-  couple of seconds right after a Check. Unsaved edits are asked about before you leave them, build that variant, or
+  spring's numbers, a colour or a sound, takes a few seconds (the first time, a built-in's Check parts download
+  first, together, with a bar of their own); checking it again unchanged answers at once, or in a couple of seconds
+  right after a Check. Unsaved edits are asked about before you leave them, build that variant, or
   close the page or the app's window. The web page keeps your variants in your browser (Clear in the Tools tab removes
   them: Export one to keep a copy). Yours show under the models too, as Yours, and Edit… opens a chosen variant here.
   Writing a recipe by hand, or sharing one: [VARIANTS.md](VARIANTS.md).

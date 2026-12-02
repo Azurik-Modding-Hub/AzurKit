@@ -304,6 +304,14 @@ class Parts:
     def used(self, key: str, make: Callable[[], bytes]) -> None:
         """Nothing: a part held here was put here or taken from here, kept by its key."""
 
+    def holds(self, key: str) -> bool:
+        """Whether a part is kept under ``key`` (written, or the writer's still), none read or made: a Check's parts
+        listed ahead leave it out (``parts.kept``, Step 4.93b; a torn one the dress fetches as before)."""
+        with _BEHIND.lock:
+            if (self.kept.folder, "swap", key) in _BEHIND.held:
+                return True
+        return self.kept.file("swap", key).is_file()
+
 
 class Stamps:
     """``core.gate.STAMPS``: ``{key: the release's name}`` in one JSON file

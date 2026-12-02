@@ -14,6 +14,7 @@ import array
 import concurrent.futures
 import dataclasses
 import hashlib
+import http.server
 import io
 import json
 import math
@@ -23,7 +24,9 @@ import re
 import struct
 import subprocess
 import sys
+import threading
 import time
+import urllib.parse
 import wave
 import zipfile
 from collections import Counter
@@ -39,7 +42,7 @@ from azurkit.tools import characters
 from azurkit.tools.characters import _player_variants, colour_preview, library, mesh_edit, model_inspect, parts, ports
 from azurkit.tools.characters import retarget
 from azurkit.tools.randomizer import art
-from tests import _hosts
+from tests import _content, _hosts
 
 #: booblord_human's colours (W38: her skin's reds warmed, her purples turned green; the booblord pass: her face's
 #: blues evened, her top and sash indigo, row 2), which the views draw on her base species' own body here.
@@ -841,6 +844,71 @@ def test_a_built_ins_shipped_part_is_fetched_only_when_a_check_asks_for_it_held_
                               env=os.environ | {"PYTHONHASHSEED": seed}, capture_output=True, text=True,
                               check=True).stdout for seed in ("1", "2")}
     assert len(digests) == 1
+
+
+def test_a_checks_parts_are_listed_ahead_as_the_files_its_dress_then_asks_for(usa_iso, tmp_path, monkeypatch):
+    """Step 4.93b (D980): a first Check's shipped parts are listed before its dress (``sdk.variant_parts``: the part
+    rows ``scripts/record_shipped.py`` heard its recorded Check take, ``shipped.json``'s ``together``, found by what
+    its size reads), and a CPython host downloads them from a URL source together before the dress, its bar the
+    ``read`` stage's "Downloading its parts", the bytes received rising to their total: on USA, booblord's own copy
+    (New from this), installed from a server here, lists exactly the files its dress then asks for (``shipped.FETCH``),
+    each downloaded once, ahead, and the dress requests none of its own."""
+    from azurkit.tools import mods
+    from azurkit.tools.characters import content, shipped
+
+    clone, heard = Path(_content.source()), []
+
+    class Files(http.server.SimpleHTTPRequestHandler):   # the clone, as GitHub's raw address serves it
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, directory=str(clone), **kwargs)
+
+        def log_message(self, *_) -> None:
+            pass
+
+        def do_GET(self) -> None:
+            heard.append(urllib.parse.unquote(urllib.parse.urlsplit(self.path).path).lstrip("/"))
+            super().do_GET()
+
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Files)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        monkeypatch.delenv(sdk.SOURCE_ENV, raising=False)
+        monkeypatch.setenv(content.ENV, str(tmp_path / "content"))   # a content folder of its own, each folder bound
+        for module in [m for name, m in sys.modules.items() if name.startswith(characters.__name__)]:   # to it too
+            for attr, value in list(vars(module).items()):
+                if isinstance(value, Path) and value.is_relative_to(content.ROOT) and module is not content:
+                    monkeypatch.setattr(module, attr, tmp_path / "content" / value.relative_to(content.ROOT))
+        monkeypatch.setattr(content, "ROOT", tmp_path / "content")
+        monkeypatch.setattr(library, "ROOT", tmp_path / "variants")
+        for name, value in (("OFF", False), ("_DOWN", {})):
+            monkeypatch.setattr(shipped, name, value)
+        monkeypatch.setattr(parts, "STORE", None)
+        monkeypatch.setattr(characters, "CACHE", None)
+        sdk.content_install({"id": "booblord", "source": f"http://127.0.0.1:{server.server_port}/"})
+        sdk.variant_save({"name": "booblord", "recipe": sdk.variant_open({"name": "booblord"})["recipe"],
+                          "as": "booblord_own"})
+        folder = library.root() / "booblord_own"
+        given = {"iso": str(usa_iso), "name": "booblord_own", "folder": str(folder),
+                 "recipe": json.loads((folder / library.RECIPE).read_text(encoding="utf-8"))["booblord_own"],
+                 "packs": {p.name: {} for p in mods.PACKS.values() if p.default_on}}
+        parts.clear()
+        sdk._CHECKED.clear()
+        listed, asked, records, fetch = sdk.variant_parts(given), [], [], shipped.FETCH
+        monkeypatch.setattr(shipped, "FETCH", lambda *args: asked.append(args[1]) or fetch(*args))
+        heard.clear()
+        assert sdk.variant_check(given, progress=records.append)["refusal"] is None
+        paths = [p["path"] for p in listed["parts"]]
+        assert (sorted(paths), len(set(paths))) == (sorted(asked), len(asked)) and asked
+        assert sorted(heard) == sorted(paths)   # each downloaded once, ahead: the dress requested none
+        bar = [(r["done"], r["total"]) for r in records if r["stage"] == "read" and r["label"] == sdk.AHEAD_LINE]
+        assert bar[0] == (0, listed["bytes"]) and bar[-1] == (listed["bytes"],) * 2 and bar == sorted(bar)
+        at = [i for i, r in enumerate(records) if r["label"] == sdk.AHEAD_LINE]
+        assert at[-1] < next(i for i, r in enumerate(records) if r["stage"] == "dress")   # all before the dress
+    finally:
+        server.shutdown()
+        server.server_close()
+        parts.clear()
+        sdk._CHECKED.clear()
 
 
 def test_a_parts_source_is_let_be_for_shipped_down_only_when_it_cant_be_reached_never_when_it_refuses_the_part(

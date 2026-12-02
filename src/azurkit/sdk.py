@@ -141,7 +141,7 @@ __all__ = ["catalog", "verify", "vanilla", "layout", "prime", "image", "image_st
            "preset_encode", "preset_decode", "plan", "spoiler", "randomizer_logic", "randomizer_settings", "tracker",
            "art", "art_world", "restore", "content", "content_install", "content_check", "pickers", "match", "preview",
            "data", "data_edit", "mods_diff", "mod_template", "entity_diff", "image_info", "verify_all", "files", "extract", "mods_file", "community",
-           "content_refusal", "file_entry", "saves", "variant_check", "variant_pictures", "variant_colours",
+           "content_refusal", "file_entry", "saves", "variant_check", "variant_parts", "variant_pictures", "variant_colours",
            "variant_preview", "variant_rows", "export_pngs", "add_png", "add_wav", "base_bones", "own_sounds", "kit_throw", "move_sources",
            "variant_weapons", "variants", "variant_open", "variant_read", "variant_save", "variant_delete", "variant_import", "variant_export"]
 RECIPE = ("iso", "packs", "xbr", "randomizer", "character", "community", "files")
@@ -1127,50 +1127,100 @@ def variant_check(given: Mapping, *, progress: Callable[[dict], object] | None =
     at once (D1015), and a dress worked out before is taken as kept
     (``characters.cache_key``, by content), so only the first Check of new
     content dresses. A field or value the loader refuses is a
-    ``ValueError`` naming it."""
-    from azurkit.tools.characters import colour_preview, editor, picker, ports
-    from azurkit.tools.characters import model_inspect as mi
-
+    ``ValueError`` naming it. A first Check's shipped parts are downloaded
+    first, together, their bar their bytes (:func:`_ahead`)."""
     with noting(Steps(progress)) as steps:
         name, variant, recipe, opened = _edited(given, "variant_check")
         place = _place(given)   # the image checked and the packs read first: their refusals are raised
         asked = _check_key(given, name, recipe)
         if (last := _CHECKED.get("last")) is not None and last["asked"] == asked:   # checked last, unchanged
             return dict(last["answer"])
-        steps("dress", f"Dressing {name}")
-        _CHECKED.clear()   # the last one's dress goes before this one is worked out (one heap)
-        dresses = colour_preview.dresses(variant)
+        ahead = _ahead(given, variant, steps)
         try:
-            files, log = _dressing(given, recipe, steps)
-            bare = _uncoloured(variant, recipe)
-            plain = files if bare is recipe or not dresses else _dressing(given, bare, steps)[0]
-        except (ValueError, OSError) as exc:
-            _, config, bodies = _game(given["iso"])
-            try:
-                bones = editor.bones(bodies, colour_preview.body_of(config, bodies, variant.base))
-            except (ValueError, KeyError):
-                bones = None
-            return {"refusal": str(exc), "sha": variant.sha, "bones": bones}
-        body, worn, stamp = picker.worn_body(files["config.xbr"]), files["characters.xbr"], _stamp(given["iso"])
-        vanilla = ports.Vanilla(stamp.release, stamp.path, stamped=stamp)
-        # AZ-863: the build's count (AZ-761): where the game loads the player's copy alone, the body's own entry isn't
-        # loaded (the species the game brings in: the release's facts' placed, AZ-874)
-        alone = mi.served_alone(worn, files["config.xbr"], body, lambda: mi.placed_species(vanilla))
-        xbe, own = files["default.xbe"], mi.own_runs(worn, body, files["fx.xbr"], body_entry=not alone)
-        with ports.building(ports.Build(vanilla,
-                                        packs=characters.packs_view(stamp.release, mods.PACKS))):   # the packs' sites
-            error, warning = mi.lines_for(mi.budget_of(xbe), mi.lines_ram(xbe, mi.DEFAULT_RAM))
-        answer = {"refusal": None, "sha": variant.sha, "log": log, "body": body, "bones": editor.bones(worn, body),
-                  "load": {"own": own["bytes"], "error": error, "warning": warning, "words": mi.own_words(own)},
-                  "effects": editor.effect_bytes(log, variant.effects)}
-        characters_xbr = plain["characters.xbr"]
-        _CHECKED["last"] = {"place": place, "uncoloured": _edit_key(given, recipe, ("colours",)),
-                            "edit": _edit_key(given, recipe), "variant": variant, "body": body,
-                            "base": None, "pictures": None, "characters": characters_xbr, "kept": None,
-                            "drawn": (lambda: colour_preview.base(characters_xbr, body, True)) if dresses else
-                            (lambda: _base_of(given, name, variant, recipe)), "asked": asked, "answer": answer,
-                            "opened": opened}
-        return dict(answer)
+            return _variant_checked(given, name, variant, recipe, opened, place, asked, steps)
+        finally:
+            with _AHEAD_LOCK:   # what the dress didn't ask for goes with the call
+                for key in ahead:
+                    _AHEAD.pop(key, None)
+
+
+def _variant_checked(given: Mapping, name: str, variant, recipe: Mapping | None, opened: tuple | None, place: str,
+                     asked: str, steps: Steps) -> dict:
+    """:func:`variant_check`'s dress and answer, once its parts are downloaded ahead (:func:`_ahead`)."""
+    from azurkit.tools.characters import colour_preview, editor, picker, ports
+    from azurkit.tools.characters import model_inspect as mi
+
+    steps("dress", f"Dressing {name}")
+    _CHECKED.clear()   # the last one's dress goes before this one is worked out (one heap)
+    dresses = colour_preview.dresses(variant)
+    try:
+        files, log = _dressing(given, recipe, steps)
+        bare = _uncoloured(variant, recipe)
+        plain = files if bare is recipe or not dresses else _dressing(given, bare, steps)[0]
+    except (ValueError, OSError) as exc:
+        _, config, bodies = _game(given["iso"])
+        try:
+            bones = editor.bones(bodies, colour_preview.body_of(config, bodies, variant.base))
+        except (ValueError, KeyError):
+            bones = None
+        return {"refusal": str(exc), "sha": variant.sha, "bones": bones}
+    body, worn, stamp = picker.worn_body(files["config.xbr"]), files["characters.xbr"], _stamp(given["iso"])
+    vanilla = ports.Vanilla(stamp.release, stamp.path, stamped=stamp)
+    # AZ-863: the build's count (AZ-761): where the game loads the player's copy alone, the body's own entry isn't
+    # loaded (the species the game brings in: the release's facts' placed, AZ-874)
+    alone = mi.served_alone(worn, files["config.xbr"], body, lambda: mi.placed_species(vanilla))
+    xbe, own = files["default.xbe"], mi.own_runs(worn, body, files["fx.xbr"], body_entry=not alone)
+    with ports.building(ports.Build(vanilla,
+                                    packs=characters.packs_view(stamp.release, mods.PACKS))):   # the packs' sites
+        error, warning = mi.lines_for(mi.budget_of(xbe), mi.lines_ram(xbe, mi.DEFAULT_RAM))
+    answer = {"refusal": None, "sha": variant.sha, "log": log, "body": body, "bones": editor.bones(worn, body),
+              "load": {"own": own["bytes"], "error": error, "warning": warning, "words": mi.own_words(own)},
+              "effects": editor.effect_bytes(log, variant.effects)}
+    characters_xbr = plain["characters.xbr"]
+    _CHECKED["last"] = {"place": place, "uncoloured": _edit_key(given, recipe, ("colours",)),
+                        "edit": _edit_key(given, recipe), "variant": variant, "body": body,
+                        "base": None, "pictures": None, "characters": characters_xbr, "kept": None,
+                        "drawn": (lambda: colour_preview.base(characters_xbr, body, True)) if dresses else
+                        (lambda: _base_of(given, name, variant, recipe)), "asked": asked, "answer": answer,
+                        "opened": opened}
+    return dict(answer)
+
+
+def variant_parts(given: Mapping) -> dict:
+    """The shipped parts a first Check of the variant ``given`` holds
+    (:func:`variant_check`'s ``given``) will ask for, listed before its
+    dress so a host downloads them together under a bar of their own (Step
+    4.93b): ``{"parts": [{"source", "path", "size", "sha256", "key"}],
+    "bytes"}``, the files Install left (``content.later``) of the part rows
+    the recorded Check on the image's release whose size reads what this
+    variant's does took (``shipped.together``,
+    ``_player_variants.size_reads``: so an edit of its colours or sounds
+    finds them too), each from the source its installed entry came from,
+    but those this process or its host's store keeps (``parts.kept``) and
+    those the content folder holds (a clone's), ``key`` the store's key for
+    it (the site's offered parts are kept under it) and ``bytes`` their
+    total. It opens no connection, and a listed file is no answer: the
+    dress takes each through ``shipped.part``, read no further than its
+    row's size and held to its sha256, whoever downloaded it."""
+    listed = _listed(given, _edited(given, "variant_parts")[1])
+    return {"parts": listed, "bytes": sum(p["size"] for p in listed)}
+
+
+def _listed(given: Mapping, variant) -> list[dict]:
+    """:func:`variant_parts`' ``parts`` for ``variant``, the one ``given`` holds."""
+    from azurkit.tools.characters import _player_variants as variants
+    from azurkit.tools.characters import content as kit
+    from azurkit.tools.characters import parts
+
+    listed = []
+    for row in _shipped.together(_stamp(given["iso"]).release, variants.size_reads(variant)):
+        want = row["blob"]
+        if parts.kept(row["part"]) or (kit.ROOT / want["path"]).is_file():
+            continue
+        if (source := kit.source_of(want["path"], want["sha256"])) is not None:
+            listed.append({"source": source, "path": want["path"], "size": want["size"], "sha256": want["sha256"],
+                           "key": parts._stored(row["part"])})
+    return listed
 
 
 def _kept_base(kept: dict):
@@ -2714,11 +2764,12 @@ def _fetch(source: str) -> Callable[..., bytes]:
     ``OSError`` names what failed, a ``ConnectionError`` where a URL
     source gave no answer (no connection, no DNS answer, none in time:
     ``shipped.DOWN``'s), any other where it refused the file (an HTTP
-    error). CPython hosts' (the app's, the CLI's): the site fetches in its
-    page."""
+    error); ``heard(n)`` hears each piece of a URL's answer as it comes
+    (:data:`CHUNK` bytes at most, :func:`_ahead`'s bar). CPython hosts'
+    (the app's, the CLI's): the site fetches in its page."""
     from azurkit.tools.characters import content
 
-    def fetch(path: str, size: int | None = None) -> bytes:
+    def fetch(path: str, size: int | None = None, heard: Callable[[int], object] | None = None) -> bytes:
         most = content.MAX_FILE if size is None else size
         if not source.startswith(("http://", "https://")):
             where = str(Path(source) / path)
@@ -2733,7 +2784,15 @@ def _fetch(source: str) -> Callable[..., bytes]:
                 with urllib.request.urlopen(where, timeout=10 if path == content.MANIFEST else 60) as reply:
                     if not _secure(reply.geturl()):   # a redirect's end is held to the source's rule
                         raise OSError(f"redirected to {reply.geturl()}, which isn't https")
-                    data = reply.read(most + 1)
+                    if heard is None:
+                        data = reply.read(most + 1)
+                    else:   # in pieces, each told as it comes (a download ahead's bar, _ahead)
+                        pieces, got = [], 0
+                        while got <= most and (piece := reply.read(min(CHUNK, most + 1 - got))):
+                            pieces.append(piece)
+                            got += len(piece)
+                            heard(len(piece))
+                        data = b"".join(pieces)
             except OSError as exc:   # urllib's HTTPError and URLError are OSErrors: an answer that refuses, and none
                 unreached = isinstance(exc, (ConnectionError, TimeoutError)) or (
                     isinstance(exc, urllib.error.URLError) and not isinstance(exc, urllib.error.HTTPError))
@@ -2746,13 +2805,90 @@ def _fetch(source: str) -> Callable[..., bytes]:
     return fetch
 
 
+CHUNK = 1 << 16
+"""Bytes a download ahead reads at a time (:func:`_fetch`'s ``heard``)."""
+AHEAD = 4
+"""Parts a CPython host downloads at once ahead of a Check's dress (:func:`_ahead`; the site's worker, six)."""
+AHEAD_LINE = "Downloading its parts"
+"""The bar's line while they download (the site's worker says the same)."""
+_AHEAD: dict[tuple[str, str, int], bytes] = {}   # (source, path, size): a part downloaded ahead, taken once by _later
+_AHEAD_LOCK = threading.Lock()
+
+
+def _ahead(given: Mapping, variant, steps: Steps) -> list[tuple[str, str, int]]:
+    """A Check's shipped parts (:func:`variant_parts`) downloaded before
+    its dress on a CPython host (the app's engine, the CLI's; Step 4.93b),
+    from a URL source (a folder's are read as the dress asks), :data:`AHEAD`
+    at a time on threads of their own, told as ``steps("read",
+    AHEAD_LINE, received, total)`` in bytes, a moving bar that fills once;
+    each one whole at its row's size kept for :func:`_later`, which hands
+    it to the dress (``shipped.part`` holds it to its row's sha256), and
+    the keys kept returned, which the Check lets go of as it ends. One that
+    fails is left to the dress's own fetch; a cancel (``steps`` raising)
+    stops them at their next piece. The site's worker downloads its own
+    (``web/worker.mjs``): none here under Pyodide."""
+    import concurrent.futures
+
+    if sys.platform == "emscripten" or _shipped.FETCH is None:
+        return []
+    try:
+        listed = [p for p in _listed(given, variant) if p["source"].startswith(("http://", "https://"))]
+    except (OSError, ValueError):
+        return []
+    if not listed:
+        return []
+    total, received, kept, stop = sum(p["size"] for p in listed), [0], [], threading.Event()
+
+    def heard(n: int) -> None:
+        if stop.is_set():
+            raise OSError("stopped")
+        with _AHEAD_LOCK:
+            received[0] += n
+
+    def one(p: dict) -> None:
+        try:
+            data = _fetch(_source(p["source"], env=False))(p["path"], p["size"], heard)
+        except (OSError, ValueError):   # left to the dress's own fetch, or worked out
+            return
+        with _AHEAD_LOCK:
+            if len(data) == p["size"] and not stop.is_set():   # none kept past a cancel
+                _AHEAD[key := (p["source"], p["path"], p["size"])] = data
+                kept.append(key)
+
+    pool = concurrent.futures.ThreadPoolExecutor(AHEAD, thread_name_prefix="azurkit-parts-ahead")
+    try:
+        waiting, told = {pool.submit(one, p) for p in listed}, -1
+        while True:
+            if (now := received[0] * 100 // max(total, 1)) != told or not waiting:   # each percent once, and the last
+                steps("read", AHEAD_LINE, received[0], total)
+                told = now
+            if not waiting:
+                break
+            waiting = concurrent.futures.wait(waiting, timeout=0.1)[1]
+    except BaseException:   # a cancel: none it downloaded is kept
+        with _AHEAD_LOCK:
+            stop.set()
+            for key in kept:
+                _AHEAD.pop(key, None)
+        raise
+    finally:
+        stop.set()
+        pool.shutdown(wait=False, cancel_futures=True)
+    return kept
+
+
 def _later(source: str, path: str, size: int) -> bytes:
     """``tools.characters.shipped.FETCH`` on CPython hosts (the app's
     engine, the CLI's): a file Install left for the Check that asks for it
     (``content.later``), read from ``source`` (its installed entry's, held
     to :func:`_source`'s rule, never ``$AZURKIT_CONTENT_SOURCE``, which
     chose it at Install: SEC-8; ``ValueError`` an ``OSError`` here) by
-    :func:`_fetch`, at most ``size`` bytes."""
+    :func:`_fetch`, at most ``size`` bytes; one :func:`_ahead` downloaded
+    is handed over with no request, once."""
+    with _AHEAD_LOCK:
+        data = _AHEAD.pop((source, path, size), None)
+    if data is not None:
+        return data
     try:
         return _fetch(_source(source, env=False))(path, size)
     except ValueError as exc:
