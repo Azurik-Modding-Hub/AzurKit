@@ -10,6 +10,32 @@ Each change's entry is its own file in `devlog/`, never a line here:
 `devlog/<section>/<step>-<slug>.md`, its section `added`, `changed`, `removed` or `fixed`, its name in lower-case
 letters, digits, dots and hyphens, the file one Markdown bullet. A release joins them into a section below.
 
+## [1.5.4 (December 2, 2026)]
+
+### Changed
+- `devkit models model import` says how many of the vertices it changed the glTF moved, as "172 changed (172 moved)", beside the counts it kept, removed and added (AZ-878, Step 4.91c).
+  Test: `test_an_edited_gltf_writes_its_moved_vertices_in_place`.
+- The content manifest's `needs` (the oldest AzurKit each entry's version fits) is read where the rest of the manifest is, in `content.py` (`check` keeps it, `states` greys a too-new entry, `fits` refuses its Install), not in the sdk, which held it only while `content.py`'s bytes waited for a parts re-record (Step 4.92c, PENDING 10.18); `azurkit content check` keeps it through `check` alone. Nothing a player sees changes.
+  Test: `test_an_entry_that_needs_a_newer_azurkit_is_greyed_and_refused_before_any_file_is_fetched`.
+- `parts.VERSION`, the code digest every Check part's key holds, now reads the nine compiled kernels' sources a dress calls in place of the six built libraries, and of each release's facts only the rows that were there when it was last written, through a pin (`tests/parts_facts.json`) that only `scripts/parts_version.py` writes; so a pack's new facts site, function or Europe address (which a dress reads only for the load budget's check, never for a part's bytes), or a change to the randomizer's fill kernel that leaves `core/native.py` as it is, no longer re-keys booblord's shipped parts and owes no content re-record, while a pinned row changed or removed, or any source changed, still moves it; a row added since stays outside it until it is next written, the shipped answers' re-record pin holding it till then (AZ-882, Step 4.92c). Nothing a player sees changes.
+  Test: `test_the_parts_version_moves_with_what_a_dress_runs_and_not_with_a_facts_row_no_part_stands_on`.
+- Booblord's shipped Check parts are recorded again under the new `parts.VERSION` (Step 4.92d): a gait timed by the
+  feet that reach the floor (Step 4.92a), a backward walk or run played as the forward clip in reverse (Step 4.92b) and
+  what the version reads (Step 4.92c) changed what a dress runs, so `shipped.json`'s keys move and two of her 84 parts
+  are new files, and her content entry goes to version 17, which carries them. Version 17 needs AzurKit 1.5.4: an older
+  app keeps version 16, whose parts match it.
+
+### Fixed
+- A plain `pytest` run installs Azurik-Custom-Content at the commit `tests.yml` pins (`CONTENT_COMMIT`, CI's and the gate's), unpacked from the clone beside the main checkout, not whatever the clone has checked out: every test that reads the content takes its source from one helper, `tests/_content.py` (`$AZURKIT_CONTENT_SOURCE` still wins), which fails by name, saying what to fetch, when the clone lacks the pin; and the gate's changed-area plan runs every test file that reads the content when a stack moves the pin. The pin's code is `scripts/content_pin.py`, which imports the standard library alone (perf.py and fullsuite.py take it from there), so the helper adds no perf gate or app module to a content reader's plan (Step 4.91a, AZ-876).
+  Tests: `test_a_stack_that_moves_the_content_pin_plans_every_test_that_reads_the_content_and_a_ci_or_perf_gate_edit_none`, `test_a_gate_run_and_its_flake_stage_install_the_content_ci_pins_not_what_the_clone_has_checked_out`.
+- The developer kit's Ghidra apply test no longer fails on a busy machine: it gave its stand-in Ghidra 2 s from its spawn to start and write the project before the apply's timeout ended it, and on the 11-27 release run Python's own start took longer, so the stand-in was killed before it had written; the 2 s now count from the stand-in's first write, and a stand-in that never writes fails the test by name after 60 s (AZ-877, Step 4.91b).
+  Test: `test_an_apply_ends_its_whole_ghidra_and_never_restores_under_one_that_holds_the_project`.
+- `devkit models model import --out` removes its own part file when writing the edited `characters.xbr` fails (a full disk, say), leaving no `--out`, and makes that part file under a new name of its own, so one another left beside `--out` is never written over or removed (AZ-878, Step 4.91c).
+  Test: `test_a_model_import_whose_write_fails_removes_its_own_part_file_and_no_other`.
+- An edited community-only character's status line gives the recipe sha its Check and its Save as copy give: the page's re-read now sends the character's entry folder, as its Check does, so the sdk reads the edit in the forms it opened in rather than the page's JavaScript forms (1.0 as 1, -0.0 as 0) (Step 4.91d, AZ-879).
+- A walk or run timed by its planted feet now counts only the feet that reach the floor: any foot whose lowest stays more than 0.1 of the body's height over the lowest foot's is left out, whatever its name or chain, so the skrits' hocks, 0.3-0.5 of their height up, no longer time their run too slow, which made its legs cycle too fast (3.575 to 4.726; in the xemu sitting their feet slid back about three quarters of the ground at the old rate), nor their walk (0.900 to 1.079), and catalisk's run is timed by its toes alone (1.362 to 1.418). No other species' cell moves: 13 cells in 9 species in each anims mode (AZ-880, Step 4.92a).
+- A dressed body with no backward walk or run of its own walks and runs backward on its forward walk or run played in reverse, where that clip's feet touch the floor: it played the forward clip forward there, so its feet slid forward about twice the ground (in the xemu sitting "overlord and golem"'s run backward and town_female_2's walk backward). 50 species under Garret's rule for missing moves and 52 under the body's own; a recipe's own backward slots, Garret's backward walk or run baked onto a townsperson or the golem, and a floating body keep theirs (AZ-881, Step 4.92b).
+
 ## [1.5.3 (December 1, 2026)]
 
 ### Added

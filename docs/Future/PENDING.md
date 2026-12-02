@@ -38,7 +38,9 @@ were part run (6.15). The 2026-11-30/12-02 session stayed on the owner's
 asks instead (D1367): 1.5.2 and 1.5.3 went out (2.12, 2.13), and then it
 worked through this list (D1373, D1374). Step 4.91f brought it up to date
 against `main` 6237e9dc (1.5.3) with that batch's first stack (4.91a-d)
-and its gait sitting (4.91e). Round 3 (6.15) waits for a research session.
+and its gait sitting (4.91e). Step 4.92e cut 1.5.4 (2.14) against `main`
+ca2fc2b6 with batch 4.92 (4.92a-d) and brought its rows up to date. Round
+3 (6.15) waits for a research session.
 
 ## 1. The Variants editor's first Check (D1181, D1192)
 
@@ -150,11 +152,13 @@ polish, after the next session's research (group 6, D1304).
    needs 1.5.3) since 1.5.3's publish (2.13), after v15 (9a44e50) from
    1.5.2's (2.12), v14 (b5ba4c9) from 1.5.1's (2.11), v13 (db880f7) from
    1.4.0's, v12 (baef191) from 1.3.1's and v11 (a3bf5e7) from 1.2.0's
-   (D1266). CI's `CONTENT_COMMIT` pins v16 (c8664d8, the needs commit's
-   parent) since 4.90k (her Check parts re-recorded for 1.5.3, made again
-   from v15: 4.90h's v16, 26e3822, and 4.90i's v17, 19f0543, were never
-   published), after v15 (c4922ee) from 4.87c (her Axion fix and the Check
-   parts re-recorded for 1.5.2, 2.12).
+   (D1266); it moves to v17's needs commit (a72b4c9, which needs 1.5.4)
+   at 1.5.4's publish (2.14). CI's `CONTENT_COMMIT` pins v17 (dda7d5f,
+   the needs commit's parent) since 4.92d (her Check parts re-recorded for
+   1.5.4, from v16), after v16 (c8664d8) from 4.90k (her Check parts
+   re-recorded for 1.5.3, made again from v15: 4.90h's v16, 26e3822, and
+   4.90i's v17, 19f0543, were never published), after v15 (c4922ee) from
+   4.87c (her Axion fix and the Check parts re-recorded for 1.5.2, 2.12).
 3. ~~1.1~~: out on 2026-11-13 (tag `v1.1.0`, d226ddad), with 4.38a and
    4.38b.
 4. ~~1.0.3~~: out on 2026-11-11 (tag `v1.0.3`, 7a4bab60), with 4.37r and
@@ -164,8 +168,9 @@ polish, after the next session's research (group 6, D1304).
 6. ~~Content that fits the app it reaches~~: done in Step 4.59b. The
    manifest's top-level `needs` (`{id: "1.3.0"}`) greys an entry too new
    for the app with "update AzurKit", and Install and Update refuse it
-   before any fetch; the sdk reads it, as `content.py` is among
-   `parts.SOURCES`. The content repo's `scripts/check.py` takes `needs`
+   before any fetch; `content.py` reads it since 4.92c (the sdk did
+   until then, so that moving it waited for a parts re-record, 10.18).
+   The content repo's `scripts/check.py` takes `needs`
    and `description` (its commit c096e10, pushed when 4.59b lands). It
    helps the apps after 1.2.0: the hub sets `needs` when its `main` moves
    at a release's publish, and an app up to 1.2.0 still refuses a moved
@@ -211,9 +216,9 @@ polish, after the next session's research (group 6, D1304).
     busy box), landed before its tag. Cut by Step 4.87d. Content `main`
     moved to 9a44e50 (v15, needing 1.5.2) at its publish.
 13. **Round 3's release** (D1356; D1362 and D1365 move it past 1.5.2,
-    and 1.5.3 went first): round 3's derive batch (`DERIVE_VERSION` 9),
-    the four-level witness gate and round 3's sitting (6.12, 6.15), its
-    notes saying seeds changed. ~~1.5.3~~: out on 2026-12-02 (tag
+    and 1.5.3 and 1.5.4, 14, went first): round 3's derive batch
+    (`DERIVE_VERSION` 9), the four-level witness gate and round 3's
+    sitting (6.12, 6.15), its notes saying seeds changed. ~~1.5.3~~: out on 2026-12-02 (tag
     `v1.5.3`, 6237e9dc; published 05:39Z), cut by Step 4.90l. The
     2026-11-30/12-02 session left round 3 alone (D1367) and after 1.5.2
     shipped D1373's small fixes and the walk-rate lane first (D1372,
@@ -230,6 +235,25 @@ polish, after the next session's research (group 6, D1304).
     AZ-875) and booblord's parts re-record (content v16). Content `main`
     moved to 7d6dcdf (v16, needing 1.5.3) at its publish. The batch's
     rows are 9.54-9.60 and 10.22-10.26.
+14. **1.5.4** (cut by Step 4.92e; D1374, D1380): a walk or run timed by
+    the feet that reach the floor, any foot over 0.1 of the height left
+    out (4.92a, AZ-880: the skrits' run 3.575 to 4.726, their walk 0.900
+    to 1.079, catalisk's run 1.362 to 1.418), and a backward walk or run
+    with no clip of its own played as its forward twin's clip run back
+    (4.92b, AZ-881; D1378's twin rule kept: 50 species under anims
+    garret4 and 52 under own, town_female_2 and "overlord and golem"
+    among them), both passed by batch 4.92's xemu sitting and its skeptic
+    (9.55-9.57); `parts.VERSION` on the dress kernels' sources and a pin
+    of the facts rows (4.92c, AZ-882, 10.18), with `needs` read in
+    `content.py`; booblord's parts re-record (4.92d: `parts.VERSION`
+    2-0924ab382d04, content v17, booblord v17, which needs 1.5.4 at the
+    publish). With batch 4.91 (4.91a-d): plain runs install the content
+    CI pins (AZ-876), the Ghidra apply test on a busy box (AZ-877),
+    `model import`'s part file and moved count (AZ-878) and an edited
+    community-only character's sha (AZ-879). The orchestrator tags it
+    once `main`'s CI is green, and moves the content hub's `main` to v17's
+    needs commit (a72b4c9) at its publish. The batch's rows are 9.55-9.57,
+    9.62, 9.67, 10.18, 10.27, 10.28 and 10.31.
 
 ## 3. Stack 3 and 4.31's outcome
 
@@ -297,8 +321,8 @@ census and 6.11's lanes first, in 6.9's order. Group 7's reach and derive
 ids, 9.26, 6.7, 6.8, 9.49's next steps, 9.54 and 9.55 are its rows; 10.11's
 P7(b) is the reach rounds' yardstick. Then 8.29, with 3.4's art nits on the
 first lane that re-records the art. Beside it: D1075's read at its start
-(12.7), the parts' narrower key (10.18) and a whole run on `main`'s head
-(the wrap-up skipped it while the owner played, D1334).
+(12.7) and a whole run on `main`'s head (the wrap-up skipped it while the
+owner played, D1334); the parts' narrower key (10.18) is done by 4.92c.
 
 1. ~~x7's route graphs~~ (D1172): 4.13f built all 44 (35.4 GiB) from
    5a3b0954 on 2026-11-09. They are stale again: the 11-10 reboot moved
@@ -1331,43 +1355,40 @@ memory peaks stay strict. The gate writes both kinds of row to
     (vanilla's cell 0.66), but at the skeptic's relative band 0.1 (0.3 %
     of its height, its feet lift 3-8 %) the foot_2 bones outrun the
     ground by 0.41. Recorded, no lane unless the owner sees it.
-55. **The skrits' run slides** (4.90b's O3, 4.90i; 4.91e's sitting
-    and its skeptic): skrit_water's run at 5.98 m/s (20 distinct runs)
-    fails the 0.37 bar at bands 0.01 and 0.02, -0.757 and -0.750 (4 and
-    74 distinct pairs; -0.294 and 0.217 at rel 0.1 and rel 0.2), worse
-    than 1.5.2's -0.571 and -0.393 (cell 4.0, 1.5.3's 3.575), which fail
-    too: its feet sweep back through their lowest at about 1.75 times the
-    body's speed. The sitting read "no cell passes" from all six bones,
-    but foot_left_1 and foot_right_1 never reach the floor (0.32 of its
-    height up); on the four floor feet its own model passes every band
-    for a cell of 4.585-5.39, 4.90k's simple rule's 4.726 among them
-    (-0.33, -0.33, -0.12, +0.28). The fix: a cell there (that rule also
-    moves the skrits' walk +20 % and catalisk's run +4 %, so it needs its
-    own check) or the walk as the run's stand-in, timed by its planted
-    feet. Either moves the swap, so it waits for a lane that owes a parts
-    re-record (10.18's). One sitting row would choose: skrit_water's run
-    at 4.726, a config.xbr edit over the dress, read on the floor feet and
-    on all six. Also sat: its run backward plays the run forward (slot
-    14) and slides 2.75 (1.5.2 2.57), 56's class.
-56. **Species town_female_2's walk backwards plays her forward walk**
-    (the batch's sitting, finding 3; not changed by the batch): RT and the
-    stick back at walk tilt slide 1.77; a recipe's `reverse` clip fixes it
-    for a variant, the species' own build has no backward twin (D1378).
+55. ~~The skrits' run slides~~ (4.90b's O3, 4.90i; 4.91e's sitting and
+    its skeptic): fixed by Step 4.92a (3438923a, AZ-880). W7 times a gait
+    by the feet that reach the floor, so the skrits' hocks (0.32 of their
+    height up in the run) no longer count: their run 3.575 to 4.726, their
+    walk 0.900 to 1.079, and catalisk's run 1.362 to 1.418 (its toes
+    alone). Batch 4.92's sitting, its skeptic confirming, on the floor
+    feet: skrit_water's run -0.316 / -0.303 / -0.143 / +0.291 by band
+    (1.5.3 -0.756 / -0.756 / -0.478 / +0.051), its walk 0.050-0.162 and
+    catalisk's run 0.050-0.214, under the 0.37 bar. Its run backward: 56;
+    its thin margins: 67.
+56. ~~Species town_female_2's walk backwards plays her forward walk~~
+    (4.91e's sitting, finding 3): fixed by Step 4.92b (5c76d7e0, AZ-881)
+    for every species: a backward slot whose fill is its forward twin's
+    very clip, where that clip's feet plant, plays it run back
+    (`bw/<clip>`), in 50 species under anims garret4 and 52 under own; a
+    recipe's own backward pair still owes D1378's twin rule. Batch 4.92's
+    sitting: her walk backward 0.165 / 0.260 / 0.072 / 0.141 (1.5.3 1.844
+    / 1.762 / 1.934 / 1.877), town_girlchild_1's run and walk backward
+    0.251-0.275 and -0.035 to +0.013 (1.73-2.03), skrit_water's run
+    backward -0.315 / -0.304 / -0.081 / +0.364 (1.95-2.76), each within
+    0.08 of its forward twin.
 57. ~~Garret's baked run_backwards on a run-less body is sat on a town
     woman only~~ (4.90f's fix, row 8): settled by 4.91e's sitting, its
     skeptic confirming. It reads 0.05-0.29 by band on town_female_2,
     0.12-0.29 on town_male_6 and 0.16-0.20 on golem's body, under the 0.37
     bar and better than 1.5.2's walk there (1.45-1.80) at every band and
     in net per contact; town_male_6's right toe is carried at its lowest
-    (1.25-1.51), as in garret4's own run_backwards. **Still open:
-    "overlord and golem"'s run backward** (4.91e's row 3, pre-existing):
-    the bake doesn't serve its body golem_ol, so slot 14 plays its walk
-    forward while it runs back at 10.17 m/s, sliding 1.89-2.11 (1.5.2
-    1.79-1.92), and no cell can pass. Its walk reversed in slots 13 and 14
-    (the `reverse` generator, today a recipe's only) reads -0.105, 0.070,
-    0.062 and 0.106 by the model, or the bake could serve golem_ol;
-    either moves the swap, so it waits for a lane that owes a parts
-    re-record. "overlord and golem"'s run (its
+    (1.25-1.51), as in garret4's own run_backwards. ~~"overlord and
+    golem"'s run backward~~ (4.91e's row 3), its last open part: fixed by
+    Step 4.92b (5c76d7e0, AZ-881): slots 13 and 14 play its walk run back
+    (the bake still doesn't serve golem_ol), and batch 4.92's sitting read
+    its run backward -0.063 / 0.082 / 0.067 / 0.113 (1.5.3 2.105 / 1.935 /
+    1.938 / 1.894) and its walk backward 0.139-0.247 (1.75-1.82). "overlord
+    and golem"'s run (its
     walk there), which 4.90i's band moved 1.743 to 1.391 by its rider's
     feet, is settled by 4.90k: the golem's own feet time it, 1.763, and its
     sitting passed it by the whole contact against 1.5.2's 2.0 (slide
@@ -1396,12 +1417,14 @@ memory peaks stay strict. The gate writes both kinds of row to
     leg bone) keep their cells, each named in the build note, so their
     walks may glide. Not sat, and the shards' gait (a hop?) not read. No
     lane unless the owner sees it.
-62. **1.5.3's cells under `anims` own are not sat** (4.90i's review,
-    4.90b's review): the rule moves 59 slots in 48 species there (golem's
-    and kingkong's run 2.142 to 1.948, the town women's run on their walk
-    0.506 to 0.478, town_female_4's and town_female_sleep's vasewalk 5.0
-    to about 0.5); the sittings ran the default anims only. Rows for the
-    next sitting that reaches W7.
+62. **1.5.3's and 1.5.4's cells under `anims` own are not sat** (4.90i's
+    review, 4.90b's review): the rule moves 59 slots in 48 species there
+    (golem's and kingkong's run 2.142 to 1.948, the town women's run on
+    their walk 0.506 to 0.478, town_female_4's and town_female_sleep's
+    vasewalk 5.0 to about 0.5), and 1.5.4 moves the same 13 cells as in
+    the default and reverses backward slots in 52 species there (4.92a,
+    4.92b); the sittings ran the default anims only. Rows for the next
+    sitting that reaches W7.
 63. **A recolour the player's copy serves alone keeps a texture the
     game never loads** (AZ-864; 4.88b, the batch's design; accepted, no
     lane): W30 writes the paint where only the body's own entry reaches
@@ -1432,6 +1455,15 @@ memory peaks stay strict. The gate writes both kinds of row to
     Characters sentence and 4.91d's devlog bullet state the one sha
     without this condition. A later fix: the page sends the opened
     character's name with the folder, and `_opened_from` takes that one.
+67. **The skrits' run's thin margins** (batch 4.92's sitting and its
+    skeptic; accepted): at 4.726 its run backward (`bw/run`) reads +0.364
+    at rel 0.2 against the 0.37 bar, +0.379 on its four fixed-start passes
+    alone (the skeptic reads that as the phase grid: the run and its
+    reverse are one pose set, +0.311 pooled); its run's band 0.01 rests on
+    one foot's bones (foot_right_2, a margin of 0.054); and on all six
+    bones, its hocks counted, the run reads +0.401 at rel 0.2 (the floor
+    feet decide, as declared before the sitting). Recorded, no lane unless
+    the owner sees it.
 
 ## 10. Dev tools, tests and port notes
 
@@ -1525,19 +1557,18 @@ memory peaks stay strict. The gate writes both kinds of row to
     the capped profile with D1017's 9 s and 6 GiB), and its perf passed
     with one debt row (8.38). fullsuite still takes `--all` only on main's
     clean whole run.
-18. **`parts.VERSION` digests `core/facts.*.json` and `core/_native/*` whole**
-    (4.83j's fill kernel moved it again: 4.86c, content v14)
-    (`parts.SOURCES`), so any pack's new facts site or function forces
-    booblord's content re-record: 4.71e's death realm sites and
-    `ai_think_base` re-keyed all 105 rows and took her to v13 (2.9), though
-    only her two parts that hold keys changed bytes. The next session's
-    lane: narrow it to the facts parts the swap reads (its functions,
-    hooks and kernel slots and the swap's sites), which moves `VERSION`
-    once more (a re-record and a content version). It carries what waits
-    for a re-record: `parts.py`'s docstring line "the same bits
-    everywhere" (4.60b), INTERNALS' "booblord and her own copy share her
-    body", true only until the copy is edited or saved from the page, and
-    `sdk.py`'s `needs` logic moved into `content.py` (4.59b).
+18. ~~`parts.VERSION` digests `core/facts.*.json` and `core/_native/*`
+    whole~~ (4.71e's facts took her to v13, 4.83j's fill kernel to v14):
+    fixed by Step 4.92c (1ad181a0, c9ac3a86; AZ-882) and written by 4.92d
+    (e115780c: 2-0924ab382d04, content v17). It digests the nine dress
+    kernels' C sources and, of each release's facts, the rows
+    `tests/parts_facts.json` pins (only `scripts/parts_version.py` writes
+    it), so a pack's new facts row, or a fill or reach kernel change that
+    leaves `core/native.py` alone, no longer re-keys booblord's parts; the
+    swap-only subset this row first named was not safe (eight dresses ask
+    Europe's map for addresses outside it). Its waiting lines rode it:
+    `parts.py`'s float line and INTERNALS' own-copy line (118a3222), and
+    `needs` read in `content.py` (b87e30fb).
 19. **The landing queue's loose ends after Step 4.70d**
     (`$EV/tools/landq.py`, swapped live 11-15: a red parent's children
     are held, a plain rebase names each commit it drops, a hold costs no
@@ -1566,7 +1597,8 @@ memory peaks stay strict. The gate writes both kinds of row to
     her run's rate from her build's own config.xbr (x1.59, garret4's baked
     run) and the test's copy of her back sash has its top link and lower
     two links stiffer, so every target passes; her shipped recipe is
-    unchanged. Left: booblord's own recipe (v15's, the same in v16) misses
+    unchanged. Left: booblord's own recipe (v15's, the same in v16 and
+    v17) misses
     `chain` and `rate` in the preview (a content-side tuning lane if
     wanted).
 23. **4.90e's unplaced rule leaves out** critters_critter_data's drops
@@ -1596,9 +1628,9 @@ memory peaks stay strict. The gate writes both kinds of row to
     the kit's live-critter check (`devkit/xemu/sitting.py`'s
     `CRITTER_VT`, USA 0x19FC08) refuses a Europe row by name. Europe's is
     0x1A1E18 (its only writers are 0x403B6 and 0x40FAE, as USA's), and
-    the platform vtable 0x19C810 is unmapped too. `facts.europe.json` is a
-    parts source, so the entries ride 10.18's lane or the next re-record
-    (a content version). No Europe row runs the kit today.
+    the platform vtable 0x19C810 is unmapped too. Since 4.92c's pin
+    (10.18) a new address-map row no longer moves `parts.VERSION`, so the
+    entries can land in any small lane. No Europe row runs the kit today.
 28. **The xemu kit's small gaps** (4.88a's sitting, 4.89a, 4.89b):
     `oracle slots` still lists a sandbox as held after `oracle down`
     removed it; the free camera stops about 5 cm short of its height
@@ -1607,8 +1639,11 @@ memory peaks stay strict. The gate writes both kinds of row to
     (over-strict only), and its in-capture path has run only on a
     stand-in gdbstub (no sitting has cast since); 4.87b's own drivers
     still poke a target's +0x168 and +0x1E0 raw, so a re-run of them goes
-    through `Kit.poke`. A small devkit lane, or the next sitting that
-    needs one.
+    through `Kit.poke`; the follow camera locks behind the body while RT
+    is held, so no look row sees a backward gait from the side (4.91e's
+    finding 6, again in batch 4.92's sitting: its town_female_2 pictures
+    show her upright, not her stride's direction) until the kit writes
+    the camera. A small devkit lane, or the next sitting that needs one.
 29. **4.88a's moved joints on Europe:** no test dresses `mesh.joints` on
     Europe, and devkit's model verbs read USA only. Optional: a picture of
     the moved town girl in levels/town clear of its walls (the sitting's
@@ -1618,6 +1653,11 @@ memory peaks stay strict. The gate writes both kinds of row to
     `_player_weapons.Chest`, so a staff through the wearer's own arm
     passes; only the staff table caught it. A small devkit lane when a
     recipe needs it.
+31. **Batch 4.92's review notes** (no change owed): a backward slot's
+    reverse of W28's rate copy (`bw/r/<clip>`) or of a W22 quiet copy is
+    held by no test or golden (4.92a's review made both by hand); and
+    catalisk's stalk loses its `plants()` speed under the floor-feet rule,
+    which no timed slot reads.
 
 ## 11. This Mac and infrastructure
 
