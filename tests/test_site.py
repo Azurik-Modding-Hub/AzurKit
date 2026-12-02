@@ -3938,7 +3938,9 @@ def test_webkits_engine_worker_keeps_no_js_stack_for_its_errors(browser, site):
     Step 4.4ci47, again in run 43713171050). In WebKit each engine worker's stack trace limit is 0, so its errors, a
     trap's too, keep no stack, read as an empty one (Pyodide replaces an error whose stack isn't a string with its own
     "was thrown as an error!" message), and a stack set on one is kept; the page's limit stays its default. Chromium's
-    and Firefox's engines keep their default limit and their stacks."""
+    and Firefox's engines keep their default limit and their stacks. The errors it reads are JS's own (a trap's, a
+    plain Error's): Pyodide's PythonError raises the limit while it is made, so in WebKit too a Python exception that
+    reaches JS keeps its stack (no crash report names that path)."""
     served = Site(browser, site)
     try:
         page = served.open()
