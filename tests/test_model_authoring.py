@@ -30,6 +30,7 @@ Blender. A test that reads game data reads the verified USA image (the
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import math
@@ -1793,6 +1794,34 @@ def test_a_gltf_imported_with_any_topology_writes_its_new_vertices_triangles_gro
         edit(bad)
         with pytest.raises(ValueError, match=refusal):
             gltf_import.read(characters, BODY, _glb(bad, tmp_path / "bad.glb"))
+
+
+def test_a_model_import_whose_write_fails_removes_its_own_part_file_and_no_other(exported, usa_iso, tmp_path, capsys,
+                                                                                 monkeypatch):
+    """AZ-878 (4.15a2's nit, PENDING 10.9): ``model import --out`` writes
+    a part file beside ``--out`` and renames it into place.  A write that
+    fails there (the rename, as a full disk refuses it) is refused by name
+    and removes that part file, leaving no ``--out``; a part file another
+    left beside it under the old fixed name (``.out.xbr.part``) is kept as
+    it was, never written over or removed."""
+    path = _glb(_shaped(exported[1], 0.0), tmp_path / "same.glb")
+    folder = tmp_path / "out"
+    folder.mkdir()
+    (theirs := folder / ".out.xbr.part").write_bytes(b"another's")
+    real = os.replace
+
+    def full(src, dst, **kw):   # only the rename into --out's folder fails
+        if Path(dst).parent == folder:
+            raise OSError(errno.ENOSPC, os.strerror(errno.ENOSPC), str(dst))
+        return real(src, dst, **kw)
+
+    monkeypatch.setattr(os, "replace", full)
+    code, said, err = _run(capsys, "import", "town_female_2", str(path), "--out", str(folder / "out.xbr"), "--iso",
+                           str(usa_iso))
+    assert (code, said, err) == (1, "", f"model import: [Errno {errno.ENOSPC}] {os.strerror(errno.ENOSPC)}: "
+                                        f"'{folder / 'out.xbr'}'\n")
+    assert sorted(p.name for p in folder.iterdir()) == [theirs.name] and theirs.read_bytes() == b"another's"
+
 
 def _painted(gltf: Path) -> tuple[dict, np.ndarray]:
     """``gltf`` with nothing moved, its chest band repainted 0.6 on a new joint ``breast_l`` under spine_2 and 0.4

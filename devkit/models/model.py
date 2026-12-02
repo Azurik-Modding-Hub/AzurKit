@@ -412,8 +412,14 @@ def _import(args) -> int:
         after = body_codec.read_asset(written, body).lods[0].groups
         if out is not None:
             out.parent.mkdir(parents=True, exist_ok=True)
-            (part := out.with_name(f".{out.name}.part")).write_bytes(written)
-            os.replace(part, out)
+            # a part file of this run's own (AZ-878): a new name, made here, so a failed write removes only it
+            (part := out.with_name(f".{out.name}.{os.urandom(4).hex()}.part")).open("xb").close()
+            try:
+                part.write_bytes(written)
+                os.replace(part, out)
+            except BaseException:
+                part.unlink(missing_ok=True)
+                raise
     except (OSError, ValueError) as exc:
         return _refused("import", exc)
     print(f"{body}: {got.vertices} glTF vertices imported ({mode}{', y up' if got.swapped else ''})"
@@ -511,7 +517,7 @@ def _chains(args) -> int:
     return 0
 
 
-NO_SPRING ="has no jiggle bone with a real-time spring"
+NO_SPRING = "has no jiggle bone with a real-time spring"
 
 
 def _jiggle(args) -> int:
