@@ -1824,8 +1824,10 @@ def test_a_model_import_whose_write_fails_removes_its_own_part_file_and_no_other
     monkeypatch.setattr(os, "replace", full)
     code, said, err = _run(capsys, "import", "town_female_2", str(path), "--out", str(folder / "out.xbr"), "--iso",
                            str(usa_iso))
+    # the refusal is the OSError's own message, which quotes the path by its repr: a Windows path's backslashes
+    # doubled (AZ-883)
     assert (code, said, err) == (1, "", f"model import: [Errno {errno.ENOSPC}] {os.strerror(errno.ENOSPC)}: "
-                                        f"'{folder / 'out.xbr'}'\n")
+                                        f"{str(folder / 'out.xbr')!r}\n")
     assert sorted(p.name for p in folder.iterdir()) == [theirs.name] and theirs.read_bytes() == b"another's"
 
 
