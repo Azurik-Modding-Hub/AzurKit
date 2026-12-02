@@ -44,7 +44,7 @@ wheels = [
 
 [[package]]
 name = "azurkit"
-version = "1.5.4"
+version = "1.5.5"
 source = { editable = "." }
 default-groups = ["app", "dev", "devkit"]
 dependencies = [

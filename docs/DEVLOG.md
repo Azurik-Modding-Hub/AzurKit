@@ -10,6 +10,24 @@ Each change's entry is its own file in `devlog/`, never a line here:
 `devlog/<section>/<step>-<slug>.md`, its section `added`, `changed`, `removed` or `fixed`, its name in lower-case
 letters, digits, dots and hyphens, the file one Markdown bullet. A release joins them into a section below.
 
+## [1.5.5 (December 2, 2026)]
+
+### Changed
+- A dress's size is kept by what its dress reads (Step 4.93a): a Check after a colour, an imported PNG, a sound, a LOD
+  distance or a Scale edit takes the size its last Check worked out instead of dressing a scratch copy again (about a
+  quarter of a colour edit's Check), and the size of a built-in's own copy ships with that built-in's Check parts
+  (Step 4.93c's record), so the copy's first Check takes it too.
+- A first Check's shipped parts download ahead of its dress (Step 4.93b): a built-in's Check parts come together,
+  six at a time on the web page and four in the app, under a bar of their own ("Downloading its parts", their bytes
+  received of their total) in place of one request a part through the dress with no line; a source that gives no
+  answer is let be after its first wait, as before, and a part coming slowly is cut only after a minute with no byte;
+  every part is still held to its row's size and sha256, so nothing a build writes changes.
+- A built-in's shipped Check parts are recorded again under the new `parts.VERSION` (Step 4.93c): what a Check reads and
+  asks changed (Steps 4.93a and 4.93b), so `shipped.json`'s keys move, its own copies' sizes ship as two more files, two
+  of its other parts are new files, and the `together` rows (the parts a Check downloads ahead) are new; the content
+  entry that carries them takes a new version, which needs AzurKit 1.5.5: an older app keeps the version whose parts
+  match it.
+
 ## [1.5.4 (December 2, 2026)]
 
 ### Changed
