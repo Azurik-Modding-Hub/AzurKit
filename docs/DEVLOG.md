@@ -37,6 +37,8 @@ letters, digits, dots and hyphens, the file one Markdown bullet. A release joins
 - A dressed body with no backward walk or run of its own walks and runs backward on its forward walk or run played in reverse, where that clip's feet touch the floor: it played the forward clip forward there, so its feet slid forward about twice the ground (in the xemu sitting "overlord and golem"'s run backward and town_female_2's walk backward). 50 species under Garret's rule for missing moves and 52 under the body's own; a recipe's own backward slots, Garret's backward walk or run baked onto a townsperson or the golem, and a floating body keep theirs (AZ-881, Step 4.92b).
 - The developer kit's `model import --out` failed-write test passes on Windows: it expected the refused path in plain quotes, but the refusal is the OSError's own message, which quotes the path by its repr, so a Windows path's backslashes come out doubled; the test now expects that repr, as Python prints it on every platform (AZ-883, Step 4.92f).
   Test: `test_a_model_import_whose_write_fails_removes_its_own_part_file_and_no_other`.
+- The xemu harness's offline selftest no longer fails on a starved machine: its boots waited for a steady player tick for 0.2 s of wall clock, which on a busy CI Mac held one poll, so a boot whose fake guest ticks steadily at its third failed every try; the selftest now bounds those waits by polls (`STEADY_POLLS`, 12), whatever the box's speed, and a try with no steady tick still ends in `NoSteadyTick`, after its 12 polls (AZ-884, Step 4.92f).
+  Test: `test_the_harness_passes_its_offline_selftest_with_no_xemu_and_no_fixtures`.
 
 ## [1.5.3 (December 1, 2026)]
 

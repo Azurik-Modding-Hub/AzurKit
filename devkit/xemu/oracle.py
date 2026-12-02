@@ -355,6 +355,7 @@ CURSOR_PRESSES = 12
 QUIET_S = 0.5
 STEADY_S = 8.0      # guest seconds the player tick must run at every poll (a dialog can open late)
 STEADY_WAIT_S = 240.0   # how long `to_player_tick` polls for steady play before NoSteadyTick (wall clock)
+STEADY_POLLS: int | None = None   # (the selftest's) its polls before NoSteadyTick in place of the wall clock (AZ-884)
 NO_TICK_EIPS = 8    # the no-tick polls whose EIPs a NoSteadyTick keeps (AZ-628)
 ARENA_STEADY_S = 20.0   # `jump`'s: a new game's Training Arena runs the player tick through its intro with Y
                         # ignored, then opens the welcome dialog about 12 s in (Step X.24, v0.14-12)
@@ -6703,8 +6704,10 @@ def to_player_tick(g: RSP, fifo: Path, sc: dict[str, int], steady_s: float | Non
     at puts the player's HP back to the first one's (``hold_hp``): e7's
     enemies attack during the polls, and once killed the player (AZ-305).
     Returns the polls taken; ``NoSteadyTick`` after ``STEADY_WAIT_S`` (4
-    minutes), its ``diag`` the polls, the ticked ones, the entities seen,
-    the longest steady run and the last no-tick polls' EIPs (AZ-628), and
+    minutes; the selftest's ``STEADY_POLLS``: after that many polls, so
+    no box's speed decides it, AZ-884), its ``diag`` the polls, the
+    ticked ones, the entities seen, the longest steady run and the last
+    no-tick polls' EIPs (AZ-628), and
     at a halt in the kernel's halt loop (``HALT_LOOP``) the five dwords
     KeBugCheckEx stores (``BUGCHECK_DATA``: code and p1-p4; zeros, the
     double fault's halt; Step X.61). ``stop`` (a boot try's): asked each
@@ -6712,7 +6715,7 @@ def to_player_tick(g: RSP, fifo: Path, sc: dict[str, int], steady_s: float | Non
     steady = STEADY_S if steady_s is None else steady_s
     start, hp, n, end = None, None, 0, time.monotonic() + STEADY_WAIT_S
     ticks, best, ents, eips, halt = 0, 0.0, [], collections.deque(maxlen=NO_TICK_EIPS), None
-    while time.monotonic() < end:
+    while (n < STEADY_POLLS) if STEADY_POLLS is not None else (time.monotonic() < end):
         if stop is not None and (e := stop()) is not None:
             raise e
         n += 1
@@ -6745,7 +6748,8 @@ def to_player_tick(g: RSP, fifo: Path, sc: dict[str, int], steady_s: float | Non
         time.sleep(0.5)
     diag = {"polls": n, "ticked": ticks, "entities": len(ents), "best_s": round(best, 3),
             "no_tick_eips": [hex(e) for e in eips], **({"bugcheck_data": halt} if halt else {})}
-    raise NoSteadyTick(f"no steady player tick in {STEADY_WAIT_S / 60:g} minutes: a dialog or cutscene is still up "
+    within = f"{n} polls" if STEADY_POLLS is not None else f"{STEADY_WAIT_S / 60:g} minutes"
+    raise NoSteadyTick(f"no steady player tick in {within}: a dialog or cutscene is still up "
                        f"({ticks} of {n} polls ticked; no-tick EIPs {sorted(set(diag['no_tick_eips']))})", diag)
 
 
@@ -7121,7 +7125,8 @@ def selftest() -> int:
     import fcntl
 
     global SLOTS, SUITE_LOCKS, STEADY_S, STEADY_WAIT_S, READY_S, LOADED_S, QMP_S, QUIT_S, TERM_S, OWNER_DEMO, press, take_slot, \
-        xemu_pids, admission, hang_probe, idle_fraction, QMP_REFUSED_S, STALL_S, disk_wait, SHA_CACHE, FORK_REQUESTS
+        xemu_pids, admission, hang_probe, idle_fraction, QMP_REFUSED_S, STALL_S, disk_wait, SHA_CACHE, FORK_REQUESTS, \
+        STEADY_POLLS
     ok = True
 
     def check(name: str, cond, detail: str = "") -> None:
@@ -10513,8 +10518,11 @@ def selftest() -> int:
         sb.st.update(launches=1, events=[])
         (tmp / "build.iso").write_bytes(b"")
         sha12 = hashlib.sha256(b"").hexdigest()[:12]
-        sleep, time.sleep, steady, steady_wait = time.sleep, (lambda s: None), STEADY_S, STEADY_WAIT_S
-        STEADY_S, STEADY_WAIT_S = 0.05, 0.2   # 3 player ticks of the fake's event clock; the polls' 4 minutes
+        sleep, time.sleep, steady, steady_wait, steady_polls = time.sleep, (lambda s: None), STEADY_S, STEADY_WAIT_S, \
+            STEADY_POLLS
+        # 3 player ticks of the fake's event clock; the polls' 4 minutes are 12 polls, whatever the box's speed
+        # (AZ-884: on a starved runner 0.2 s of wall clock held one poll, so a steady boot never saw its 3 ticks)
+        STEADY_S, STEADY_WAIT_S, STEADY_POLLS = 0.05, 0.2, 12
         try:
             got = {}
             for flag in ("dead_pad", "no_continue", "hang"):
@@ -10649,7 +10657,7 @@ def selftest() -> int:
                   "entities, the longest steady run and the last 8 no-tick polls' EIPs in its incident",
                   [i["class"] for i in r["incidents"]] == ["no_steady_tick"] and r["tries"] == 2
                   and diag.get("ticked") == 2 and diag.get("entities") == 1 and diag.get("best_s") == 0.033
-                  and diag.get("polls", 0) >= 10 and len(diag.get("no_tick_eips", ())) == NO_TICK_EIPS
+                  and diag.get("polls") == STEADY_POLLS and len(diag.get("no_tick_eips", ())) == NO_TICK_EIPS
                   and set(diag["no_tick_eips"]) == {"0xaf17a", "0xaf190"}
                   and "polls ticked" in r["incidents"][0]["detail"], f"{r['incidents']}")
             # Step X.58: a boot whose xemu logged a strict-CPUID fault stops by name at once (a relaunch can't cure
@@ -10745,7 +10753,7 @@ def selftest() -> int:
                   and "host_profile" not in sb.boot_build(tmp / "build.iso", "vanilla-ig-w1", warm=False),
                   f"{r.get('host_profile')} {relaunched}")
         finally:
-            time.sleep, STEADY_S, STEADY_WAIT_S = sleep, steady, steady_wait
+            time.sleep, STEADY_S, STEADY_WAIT_S, STEADY_POLLS = sleep, steady, steady_wait, steady_polls
             for k in ("loadvm", "reset_into", "_quit", "savevm", "_xbe", "shim_data", "code_identity", "relaunch"):
                 vars(sb).pop(k, None)
         # Step X.64 (AZ-675; AZ-628's flake): a deterministic sandbox boots on guest frames: each press queued at its
