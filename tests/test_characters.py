@@ -46,7 +46,7 @@ from azurkit.tools.characters import _player_kit, _player_variants, content, par
 from azurkit.tools.characters import fx_edit, fx_templates, render, shipped, textures
 from azurkit.tools.characters import body_codec as bc
 from azurkit.tools.characters.index_xbr import IndexRecord, add_index_records, parse_index_xbr
-from scripts import record_goldens, record_shipped
+from scripts import parts_version, record_goldens, record_shipped
 from tests import _content, _hosts, _pyodide, _speed
 from tests.test_art import _apart
 
@@ -2780,32 +2780,107 @@ def _imported(module: str, package: Path) -> set[str]:
     return {name for name in seen if name.split(".")[0] == "azurkit"}
 
 
-def test_the_parts_version_moves_with_the_dress_sources():
-    """Step 4.37m1 (D1195): every part's key holds ``parts.VERSION``, the
-    digest of what a dress runs (``parts.SOURCES`` but ``NOT_SOURCES``, the
-    version's own line left out), as ``test_art`` holds ``ART_VERSION``, so a
-    change to any of it moves every key and ``scripts/record_shipped.py``
-    records again (the variant cases' pin is red until it has), as does
-    ``scripts/record_goldens.py characters`` (the built-in variants' shipped
-    pictures are keyed on it, Step 4.46a1); and every
-    module the swap imports is one of them or one ``parts.OTHERS`` says no
-    part reads, so a new one can't slip out of the version."""
-    from fnmatch import fnmatch
+def test_the_parts_version_moves_with_what_a_dress_runs_and_not_with_a_facts_row_no_dress_could_read(tmp_path):
+    """Step 4.37m1 (D1195), Step 4.92c (AZ-882): every part's key holds ``parts.VERSION``, the digest of what a dress
+    runs (``scripts/parts_version.py``: ``parts.SOURCES`` but ``NOT_SOURCES``, the version's own line left out, the
+    kernels' sources a dress calls, ``parts.KERNELS``, and each release's facts through the pin,
+    ``tests/parts_facts.json``), as ``test_art`` holds ``ART_VERSION``, so a change to any of it moves every key and
+    ``scripts/record_shipped.py`` records again (the variant cases' pin is red until it has), as does
+    ``scripts/record_goldens.py characters`` (the built-in variants' shipped pictures are keyed on it, Step 4.46a1).
+    On a copy: a facts row added (a pack's site or function, a Europe address or absence) or the fill kernel edited
+    gives the same VERSION, as no dress can have read the row (asking for one that isn't there raises); a pinned row
+    changed or removed, or a dress kernel edited, another, and the pin is then written whole again. Every
+    ``native/*.c`` is one of ``parts.KERNELS`` or ``NOT_KERNELS``, no module of the swap's reaches a kernel of the
+    latter, and every module the swap imports is one of the sources or one ``parts.OTHERS`` says no part reads, so
+    a new one can't slip out of the version."""
+    import ast
+    import shutil
 
-    package = Path(parts.__file__).resolve().parents[2]
+    root = parts_version.ROOT
+    package = root / "src" / "azurkit"
+    copy = tmp_path / "tree"
+    for p in [*parts_version.files(root), *(root / "native").glob("*.c"), *package.glob(parts.FACTS)]:
+        (copy / p.relative_to(root)).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(p, copy / p.relative_to(root))
+    (copy / parts_version.PIN).parent.mkdir()
+    base = parts_version.write(copy)
+    usa, europe = (copy / "src/azurkit/core" / f"facts.{name}.json" for name in ("usa", "europe"))
+    fill, dress = copy / "native/fill.c", copy / "native/dress.c"
+    saved = {p: p.read_bytes() for p in (usa, europe, fill, dress)}
+
+    def facts_edit(path, table, change):   # written in another layout: a reflow moves nothing
+        doc = json.loads(path.read_text(encoding="utf-8"))
+        change(doc[table])
+        path.write_text(json.dumps(doc, indent=3), encoding="utf-8")
+
+    def stale():   # what parts_version.stale names under the copy, the copy then put back
+        why = [w.removeprefix(f"{parts_version.PIN.as_posix()}: ") for w in parts_version.stale(copy)]
+        for p, data in saved.items():
+            p.write_bytes(data)
+        return why
+
+    added = {"0x00012345": {"sha256": "0" * 64, "size": 5}}
+    facts_edit(usa, "sites", lambda t: t.update(added))
+    facts_edit(usa, "functions", lambda t: t.update(a_packs_function=t["CreateEventA"]))
+    facts_edit(europe, "addresses", lambda t: t.update({"0x00012345": "0x00012345"}))
+    facts_edit(europe, "absent", lambda t: t.update({"0x00012346": "a pack's site Europe lacks"}))
+    fill.write_bytes(saved[fill] + b"\n/* the fill moved */\n")
+    assert parts_version.version(copy, parts_version.read_pin(copy)) == base and stale() == []
+    first = next(iter(json.loads(saved[usa])["sites"]))
+    facts_edit(usa, "sites", lambda t: t[first].update(size=t[first]["size"] + 1))
+    assert [w.rpartition(", not ")[0] for w in stale()] == [f"parts.VERSION {base!r}"]   # it names the new one
+    gone = next(iter(json.loads(saved[europe])["addresses"]))
+    facts_edit(europe, "addresses", lambda t: t.pop(gone))
+    assert [w.rpartition(", not ")[0] or w for w in stale()] == [f"europe's addresses {gone} gone",
+                                                                 f"parts.VERSION {base!r}"]
+    dress.write_bytes(saved[dress] + b"\n/* a dress kernel moved */\n")
+    facts_edit(usa, "functions", lambda t: t.update(a_packs_function=t["CreateEventA"]))
+    assert parts_version.stale(copy) == ["tests/parts_facts.json: a source changed since it was written", (
+        f"parts.VERSION {base!r}, not {parts_version.version(copy, parts_version.read_pin(copy))!r}")]
+    assert parts_version.write(copy) != base and parts_version.stale(copy) == []   # the pin whole again: the new row
+    assert "a_packs_function" in parts_version.read_pin(copy)["rows"]["usa"]["functions"]
+
+    kernels = sorted(p.name for p in (root / "native").glob("*.c"))
+    assert kernels == sorted([*parts.KERNELS, *parts.NOT_KERNELS]), (
+        "sort each native/*.c into parts.KERNELS (a dress calls it) or NOT_KERNELS (why none does): "
+        f"{sorted(set(kernels) ^ {*parts.KERNELS, *parts.NOT_KERNELS})}")
+    left_out = {s for n in parts.NOT_KERNELS for s in re.findall(
+        r"(?m)^API\s+[\w\s*]+?\b(az_\w+)\s*\(", (root / "native" / n).read_text(encoding="utf-8"))}
+    assert {"az_attempt", "az_reach", "az_abi"} <= left_out
+    wrappers = {n.name: n for n in ast.parse((package / "core/native.py").read_text(encoding="utf-8")).body
+                if isinstance(n, ast.FunctionDef)}
+
+    def reached(name: str, seen: set) -> set[str]:   # the kernel symbols a native.py name calls; the loader aside
+        if name in seen or name not in wrappers or name in ("library", "_load"):   # it types every kernel's symbol
+            return set()
+        seen.add(name)
+        node = wrappers[name]
+        return set(re.findall(r"\baz_\w+", ast.unparse(node))).union(
+            *(reached(n.id, seen) for n in ast.walk(node) if isinstance(n, ast.Name)))
+    calls = {}
+    for p in parts_version.files(root):
+        if p.suffix != ".py" or p == package / "core/native.py":
+            continue
+        text = p.read_text(encoding="utf-8")
+        tree = ast.parse(text)
+        bound = {a.asname or a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module ==
+                 "azurkit.core" for a in n.names if a.name == "native"}
+        used = {n.attr for n in ast.walk(tree) if isinstance(n, ast.Attribute) and isinstance(n.value, ast.Name)
+                and n.value.id in bound} | {a.name for n in ast.walk(tree) if isinstance(n, ast.ImportFrom)
+                                             and n.module == "azurkit.core.native" for a in n.names}
+        if bad := sorted((set(re.findall(r"\baz_\w+", text)) | set().union(*(reached(u, set()) for u in used)))
+                         & left_out):
+            calls[p.relative_to(package).as_posix()] = bad
+    assert calls == {}, "a dress calls a kernel parts.NOT_KERNELS leaves out: move its file to parts.KERNELS"
+
     found = {p for glob in parts.SOURCES for p in package.glob(glob) if p.is_file() and "__pycache__" not in p.parts}
-    files = sorted(p for p in found if not any(fnmatch(p.relative_to(package).as_posix(), n) for n in parts.NOT_SOURCES))
-    lines = "".join(f"{p.relative_to(package).as_posix()} " + hashlib.sha256(
-        re.sub(rb'(?m)^VERSION = "[^"\n]*"$', b'VERSION = ""', p.read_bytes()) if p.name == "parts.py" and
-        p.parent.name == "characters" else p.read_bytes()).hexdigest() + "\n" for p in files)
-    want = f"2-{hashlib.sha256(lines.encode()).hexdigest()[:12]}"
-    assert parts.VERSION == want, (f"parts.VERSION = {want!r}: write it, then scripts/record_shipped.py and "
-                                  "scripts/record_goldens.py characters")
     named = {p.relative_to(package).with_suffix("").as_posix().removesuffix("/__init__").replace("/", ".")
              for p in found}
     assert sorted(m for m in _imported("azurkit.tools.characters._player_character", package)
                   if m.removeprefix("azurkit.") not in named and m not in parts.OTHERS) == []
     assert all(any(p.relative_to(package).match(n) for p in found) for n in parts.NOT_SOURCES)
+    assert parts_version.stale() == [], ("run scripts/parts_version.py, then scripts/record_shipped.py --content "
+                                         "CLONE and scripts/record_goldens.py characters")
 
 
 def test_record_shipped_check_names_a_part_whose_file_is_gone_missing_and_one_whose_bytes_changed_by_its_bytes(

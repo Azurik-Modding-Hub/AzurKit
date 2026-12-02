@@ -82,9 +82,11 @@ def test_the_sdk_api_is_its_snapshot():
     assert sdk_api.SNAPSHOT.read_text(encoding="utf-8") == sdk_api.text(), "run scripts/sdk_api.py"
 
 
-RECORDERS = ("gen_facts", "record_goldens", "record_shipped", "sdk_api", "slider_tiers", "spot_needs", "web_tables")
+RECORDERS = ("gen_facts", "parts_version", "record_goldens", "record_shipped", "sdk_api", "slider_tiers", "spot_needs",
+             "web_tables")
 """The scripts that write this checkout's files from its engine (the facts, the goldens and shipped pictures, the
-shipped answers, the sdk's snapshot, the slider tiers, the spot tips, the site's table pages)."""
+shipped answers, parts.VERSION and its facts pin, the sdk's snapshot, the slider tiers, the spot tips, the site's table
+pages)."""
 OWN_VENV = ("ci_resources", "download_check", "freeze", "perf", "web_tools")
 """The scripts that import the engine and run in the worktree's own environment (CI's, the frozen app's build and its
 download check, the perf gate's ``uv run`` there, the wheel's), never a recorder of its files."""

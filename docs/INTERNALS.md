@@ -1219,8 +1219,8 @@ are the Characters section's.
     shadow cuts and their writes; each sound's ADPCM, `wave_entry`, by its
     samples, and each WAV's read, `read_wav`, by its bytes) are kept
     in the process under a key of its stage's inputs alone (Step 4.37m1,
-    D1195): `parts.VERSION` (the digest of `parts.SOURCES`, what a dress
-    runs, held to it as `ART_VERSION` is), the recipe fields by `repr`
+    D1195): `parts.VERSION` (the digest of what a dress runs, below, held
+    to it as `ART_VERSION` is), the recipe fields by `repr`
     (a jiggle's real-time springs only as there: their numbers reach X41's
     table alone), each file read in its folder by its bytes, a vanilla or
     a pack's file by its sha256, the keys of the earlier stages it reads
@@ -1265,6 +1265,32 @@ are the Characters section's.
     into the codec's only for the store, and every taker unpickles one
     through `parts.load`, which refuses any other value by its type's
     name first (Step 4.37c).
+    - **What `parts.VERSION` digests** (Step 4.92c, AZ-882): `2-` and 12
+      hex digits of the sha256 of the code (`parts.SOURCES` but
+      `NOT_SOURCES`, the version's own line blanked), the compiled
+      kernels' sources a dress calls (`parts.KERNELS`, nine of
+      `native/*.c`, in place of the six libraries, which
+      `tests/test_native.py` holds to them and each kernel to its twin; the
+      fill's and the reach's left out by name, `NOT_KERNELS`, and a new
+      file sorted into one of the two by hand) and each release's facts
+      through the pin, `tests/parts_facts.json`: `release`, `xbe`,
+      `sections`, `kernel`, `swap` and `placed` whole, and of `sites`,
+      `functions`, `addresses` and `absent` (`parts.ROWS`) only the rows
+      the pin names, those there when `VERSION` was last written, as
+      canonical JSON. A dress reads the facts by asking for a row, and
+      asking for one that isn't there raises (`Facts.va` through
+      `ports.Region.va`, `Facts.site`, a shim's unresolved name in
+      `coff.layout`; every catch between them and a dress's end names and
+      raises again) or only adds a check (`ports._vanilla_at`: the same
+      bytes or a raise); the one lookup that answers `None` for a missing
+      row, `model_inspect`'s `LOADER`, names a row both releases hold. So
+      a row a pack adds later (its site, function or Europe address) can't
+      have been read and moves nothing, while a pinned row changed or
+      removed, or any source changed, makes `VERSION` stale, and
+      `scripts/parts_version.py` (its only writer; `--check` writes
+      nothing) writes it and the pin whole again, every row there then, so
+      a source that asks for a new row pins it. The version test holds the
+      three and the pin's rule.
     - **Shipped parts** (Step 4.6p, the Check design's L3): every part a
       Check of each built-in variant and of its own copy (New from this)
       works out at the page's defaults, on each release, ships: a `part`

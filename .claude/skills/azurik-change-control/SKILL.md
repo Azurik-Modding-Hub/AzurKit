@@ -122,6 +122,7 @@ suspect first; never widen an allow-list or re-record a golden to go green.
 | `tests/sdk_api.txt` | only `scripts/sdk_api.py` |
 | `tests/perf_ceilings.toml` | only `scripts/perf.py --update-ceilings`, lowering a ceiling you earned, in your own commit |
 | `web/tables.json`, `tests/ci_durations.json`, the shipped answers | `scripts/web_tables.py`, `scripts/ci_shards.py`, `scripts/record_shipped.py` |
+| `parts.VERSION` and its facts pin `tests/parts_facts.json` | only `scripts/parts_version.py` (`--check` writes nothing); then `scripts/record_shipped.py --content CLONE` and `scripts/record_goldens.py characters` |
 | `devkit/re/data/ghidra_snapshot.json` | only `python -m devkit re ghidra-snapshot`, from a fresh serve (`azurik-ghidra-mcp`) |
 | `devkit/sim/data/sim_blind_spots.toml` | by hand, never to get a test green |
 | The release manifests `src/azurkit/core/manifests/` | never: each is its release's files (`tests/test_gate.py`) |

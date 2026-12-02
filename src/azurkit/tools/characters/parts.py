@@ -65,13 +65,31 @@ from pathlib import Path
 
 VERSION = "2-d95c31873b38"
 """The parts' scheme and code, in every key (:func:`key`) and the store's (:func:`_stored`): ``2-`` and the first 12
-hex digits of the sha256 of :data:`SOURCES` (``tests/test_characters.py`` holds it to them, as ``test_art`` holds
-``ART_VERSION``), so a change to what a dress runs moves every key and ``scripts/record_shipped.py`` records again."""
-SOURCES = ("core/coff.py", "core/facts.py", "core/facts.*.json", "core/fdlibm.py", "core/inflate.py",
-           "core/jsondepth.py", "core/native.py", "core/xbe.py", "core/_native/*", "core/xbr/*", "edits/layer.py",
-           "tools/characters/**/*")
+hex digits of the sha256 of what a dress runs: :data:`SOURCES`, :data:`KERNELS` and :data:`FACTS` through the pin
+(``scripts/parts_version.py`` writes it and the pin; ``tests/test_characters.py`` holds it to them, as ``test_art``
+holds ``ART_VERSION``), so a change to what a dress runs moves every key and ``scripts/record_shipped.py`` records
+again."""
+SOURCES = ("core/coff.py", "core/facts.py", "core/fdlibm.py", "core/inflate.py", "core/jsondepth.py",
+           "core/native.py", "core/xbe.py", "core/xbr/*", "edits/layer.py", "tools/characters/**/*")
 """The files a dress's parts and glue come from (globs under the ``azurkit`` package), but :data:`NOT_SOURCES`: what
-:data:`VERSION` is the digest of (with its own line here left out)."""
+:data:`VERSION` is the digest of (with its own line here left out), beside :data:`KERNELS` and :data:`FACTS`."""
+KERNELS = ("body.c", "decimate.c", "dress.c", "mesh.c", "paint.c", "positions.c", "rig.c", "spring.c", "subdivide.c")
+"""The compiled kernels' sources (``native/`` beside the package) whose kernels a dress calls, in place of the
+libraries ``python -m nativekit`` builds from every one of them (``tests/test_native.py`` holds each library to them,
+and each kernel to its twin in ``core/native.py`` bit for bit)."""
+NOT_KERNELS = {
+    "fill.c": "the randomizer's fill (planner/fill.py), which no dress calls",
+    "reach.c": "the reach kernel and the library's ABI word, which no dress calls",
+}
+"""The other ``native/*.c`` files, each with why no part reads it (a new one is sorted into one of the two by hand)."""
+FACTS = "core/facts.*.json"
+"""Each release's facts, read through the pin (``tests/parts_facts.json``): :data:`ROWS` but the rows the pin names
+(those there when :data:`VERSION` was written), the rest whole but ``_about``. A dress reads the facts by asking for a
+row, and asking for one that isn't there raises (``Facts.va``, ``Facts.site``, ``coff.layout``'s names) or adds a
+check (``ports._vanilla_at``), so a row added since (a pack's new site, function or Europe address) can't have been
+read and moves nothing, while a pinned row changed or removed moves :data:`VERSION`."""
+ROWS = ("sites", "functions", "addresses", "absent")
+"""The facts' tables :data:`VERSION` reads only the pinned rows of."""
 NOT_SOURCES = {
     "tools/characters/shipped.json": "the rows recorded under VERSION",
     "tools/characters/*_grades.json": "grades, which no part reads",
