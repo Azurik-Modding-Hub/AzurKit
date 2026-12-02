@@ -10,6 +10,64 @@ Each change's entry is its own file in `devlog/`, never a line here:
 `devlog/<section>/<step>-<slug>.md`, its section `added`, `changed`, `removed` or `fixed`, its name in lower-case
 letters, digits, dots and hyphens, the file one Markdown bullet. A release joins them into a section below.
 
+## [1.5.3 (December 1, 2026)]
+
+### Added
+- A variant's recipe can play a clip backward: a `reverse` clip (`{"generator": "reverse", "clip": ...}`) is another of its clips, or one of the body's own, run back with its markers, so a backward walk or run needs no Blender file, and a backward slot whose feet don't keep its forward twin's pace is refused with a message saying how to reverse the twin's clip or bake another body's. A reverse plays in slots and idles, never in an attack column, and is never of another reverse (AZ-870, D1375, Step 4.90c).
+  Test: `test_a_recipes_reversed_clip_plays_its_source_backward_markers_and_all_and_makes_a_backward_twin`.
+
+### Changed
+- A dressed body with no run of its own runs, and runs backward, with Garret's run and run backwards, fitted to its legs, where its rig takes his moves (the town women and men, the golem and kingkong): in its own moves timed by its planted feet so they keep pace with the ground, in Garret's exact moves at his own pace, instead of its walk played fast (the town women's at about 6.7 cycles, 13 steps, a second); the farmers, town_female_4 and the children farmers, who ran on it already, now keep pace with the ground too. A body whose rig can't take his moves (the sleeths, the earth guardian, spideyzar, the noreht), a build with anims own and a recipe that names its run keep theirs (AZ-869, D1377, Step 4.90f).
+  Test: `test_a_body_with_no_run_of_its_own_runs_on_garrets_baked_run_timed_by_its_planted_feet`.
+- Booblord's shipped Check parts are recorded again under the new `parts.VERSION` (Steps 4.90h, 4.90i, 4.90k): the
+  walk and run timing by planted feet (Steps 4.90b, 4.90i, 4.90k), Garret's run for a body with none (Step 4.90f), the
+  reverse clip (Step 4.90c), the mesh note (Step 4.90d) and the Check's count (Steps 4.90a, 4.90e, 4.90g) changed what
+  a dress runs, so `shipped.json`'s keys move and two of her 84 parts are new files, and her content entry goes to
+  version 16, which carries them. Version 16 needs AzurKit 1.5.3: an older app keeps version 15, whose parts match it.
+
+### Fixed
+- The developer kit's xemu floor cast (`sweep_down`, and `floor_tick` per tick) runs only inside a capture's tick and refuses anywhere else by name, before it writes the guest: called after its capture had returned and lifted the tick's breakpoint, the cast's return ran the player tick on the cast's own stack and bugchecked the guest; the gdbstub client now keeps the breakpoints it armed (AZ-865, AZ-871, Step 4.89b).
+  Test: `test_the_kit_refuses_a_floor_cast_outside_a_capture_by_name`.
+- The Variants editor's Check with game data counts a recoloured body only the player wears as its build does
+  (AZ-863): where the game brings in no creature wearing the body (the build's rule, as AZ-872 words it), it
+  loads the player's recoloured copy alone, so the Check's size leaves out what only the body's own entry reaches
+  and matches the build's (a recolour of town_child_1: 2,560,000 B, not 2,789,376). What a recolour leaves in the
+  image under that entry costs disk only (AZ-864, no build change).
+- A dressed body's feet no longer slide where its walk or run was too short or too long for the old rule: a slot that plays a stand-in (a body with no run clip runs on its walk) or a clip whose stride is under half or over twice Garret's is now timed by the planted feet of the clip it plays, so they keep pace with the ground (the townsfolk's run, the children's walk, catalisk's run, the sleeths', the skrits', the flickens' and the water elemental's, golem's and kingkong's run, spideyzar and the noreht by their leg tips, the earth guardian, and a body whose legs a recipe lengthens). A body whose feet never touch the floor keeps its own rate, and the build's note says which clip timed each such slot or why its rate stayed (AZ-869, D1372, D1379, Step 4.90b).
+  Test: `test_a_gait_w7_cant_calibrate_is_timed_by_its_own_planted_feet_and_a_floating_bodys_keeps_its_cell`.
+- A variant whose `mesh.gltf` is imported (`"import": "topology"` or `"weights"`) gets a build note that counts
+  and names what the import did: "N of <body>'s vertices moved by <file>'s topology import (C changed, R removed,
+  A added)", or "N of <body>'s vertices re-weighted by <file>'s weights import, none moved", then the vertices any
+  mesh ops moved on the imported body. Before, the note left the import out: it counted only the ops' moves and
+  named only the ops and a positions edit, so with no mesh ops it read "0 of <body>'s V vertices moved by , up to
+  0.000 model units". A mesh with no op and no glTF (its `joints` or `drop` alone) read so too, and now says
+  "none of <body>'s V vertices moved". The note is the build's manifest text alone: no built byte changes
+  (AZ-866, Step 4.90d).
+  Test: `test_the_mesh_build_note_counts_and_names_what_moved_the_bodys_vertices`.
+- An NPC of a body the game brings in by a mutation or by name keeps its own look when the player wears that body:
+  evil_noreht (good_noreht's mutation), gargoyle and golem_ol (the overlord's two pairs), the three water tentacles
+  and the boulder (spawned by name from `default.xbe`). No level places them, so the build's rule
+  (`copy_alone`) and model inspect's (`served_alone`) called them the player's alone: a picked prop or a
+  re-meshed body dropped P2's vanilla records for their NPCs, which would have worn the player's prop or mesh,
+  and a recolour's budget left their entry out. The game brings in a creature wearing the body where a level
+  places one, a placed species' mutation makes one or `default.xbe` loads one by name:
+  `model_inspect.placed_species` now adds the species `default.xbe` hands `species_get_by_name` by a name of its
+  own (the facts' address, each release's) and what `critters_mutate` turns a placed species into, on both
+  releases; key_fire2 and key_fire3 stay out (f3's locks show only their fx's own model, never the body)
+  (AZ-872, Step 4.90e).
+  Test: `test_a_body_the_game_brings_in_by_mutation_or_by_name_is_never_served_alone`.
+- The Variants Check of a recolour no longer waits on reading every level (AZ-874): the species each release's
+  game brings in (its levels' critters, the ones `default.xbe` loads by name and what their mutations make) are
+  now in that release's facts, recorded from each image by `scripts/gen_facts.py` and held to it by a vanilla
+  test, so a build and a Check of the player's image read them there instead of scanning every level file
+  (0.4-1.5 s natively and about 5 s on the site, where a Check's dress was kept or shipped). No built byte moves.
+- A walk or run a dressed body's planted feet time reads those feet over more of their stance (within 0.01 of the body's height of their lowest point, not 0.005), not an ankle held above them or a hoof's last slow moment as it lifts, so the sleeths' run (+41 %) and the noreht's walk and run (good_noreht, 24hr, +29 %) keep pace with the ground instead of outrunning it, as the batch's xemu sitting measured; the other bodies so timed move 0.1-15 % (the water elemental's walk -15 %, guard_earth -11 %, golem and kingkong's run -9 % under anims own, spideyzar -5.5 %, the skrits' walk -5 %, the town folk 1-6 %): 68 cells in 59 species under anims garret4, 59 in 48 under anims own (AZ-869, Step 4.90i).
+  Test: `test_a_gaits_planted_speed_reads_its_whole_stance_and_leaves_out_an_ankle_off_the_floor`.
+- The jiggle preview's test variant, booblord v3 (her recipe with no run of its own), runs on Garret's run baked onto her rig at the rate her build now plays it, read back from her build's own config.xbr, and the test's copy of her back sash has its top link and its lower two links stiffer (her shipped recipe is unchanged), so every preview target passes again: her shipped back sash's springs had left its hem 42 % apart between 30 and 60 Hz on that run, its top link 17 % (AZ-875, D1377, Step 4.90j).
+  Test: `test_model_jiggle_previews_a_variants_springs_over_its_clips`.
+- "overlord and golem"'s run is timed by the golem's six feet on the floor, 1.763, no longer by its rider's two as well, which never reach it: with them the wider band of Step 4.90i read 1.391 and the golem's feet would have outrun the ground by about a quarter. A foot that stays more than 0.1 of the body's height over the lowest foot is left out where it is an ankle or the last foot of its leg; one with a foot under it (the skrits', catalisk's) moves with that leg and still counts. No other species' cell moves (AZ-869, Step 4.90k).
+  Test: `test_a_riders_feet_that_never_reach_the_floor_are_left_out_of_a_gaits_planted_speed`.
+
 ## [1.5.2 (December 1, 2026)]
 
 ### Added
@@ -43,6 +101,10 @@ letters, digits, dots and hyphens, the file one Markdown bullet. A release joins
   build's X48 floor mask also takes as weightless, and its `--chain BONE=KIND` names a chain whose bones' names
   match none from its first bone, so the report needs no naming (a build's X48 floor mask still goes by the
   names; a kind that is none is refused by name).
+- The developer kit's offline xemu harness selftest no longer fails on a busy machine: its long-command check gave a bounded command's reply until 1.8 s, and on a loaded machine the right reply came at 1.84 s and 1.88 s; it now allows the one slice past the bound the kit can take and the machine's scheduling, until 2.5 s (Step 4.89a).
+  Test: `test_the_harness_passes_its_offline_selftest_with_no_xemu_and_no_fixtures`.
+- The developer kit's xemu sittings name and write a target only while it is still a live critter: `Sitting.is_critter` checks the critter class's vtable and its def, the checked HP hold skips and logs one that fails it, the model kit's arena and `find` drop it, `hp_up` skips it, and a driver's own write goes through the new `Kit.poke`, which refuses it. A sitting driver's stun write through a target whose block had been freed and handed to another entity had bugchecked the guest; nothing in the game or a build was at fault (AZ-868, AZ-867, Step 4.89a).
+  Test: `test_the_kit_never_names_or_writes_a_block_that_is_no_longer_a_critter`.
 
 ## [1.5.1 (November 27, 2026)]
 

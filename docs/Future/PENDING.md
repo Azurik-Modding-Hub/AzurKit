@@ -201,15 +201,31 @@ polish, after the next session's research (group 6, D1304).
     D1369-D1371: her Axion attacks jab forward and root her as Garret's
     do, her spin weapon still moves, all four booblords), 4.88a's joint
     moves (D1364, D1366), 4.88b's model-tool gaps (D1368) and 4.87c's
-    parts re-record (content v15, which needs 1.5.2). Cut by Step 4.87d;
+    parts re-record (content v15, which needs 1.5.2), and 4.89a's two
+    devkit fixes (the kit's live-critter target, the harness selftest on a
+    busy box), landed before its tag (e9a9e1d8). Cut by Step 4.87d;
     the orchestrator tags it once `main`'s CI is green, and moves the
     content hub's `main` to v15's needs commit (9a44e50) at its publish.
 13. **Round 3's release** (D1356; D1362 and D1365 move it past 1.5.2):
     round 3's derive batch (`DERIVE_VERSION` 9), the four-level witness
     gate and round 3's sitting (6.12, 6.15), its notes saying seeds
     changed. The 2026-11-30/12-01 session leaves round 3 alone (D1367) and
-    after 1.5.2 does D1373's small fixes and the walk-rate lane first
-    (D1372, D1374, D1375, D1377-D1379), the player-facing ones in 1.5.3.
+    after 1.5.2 did D1373's small fixes and the walk-rate lane first
+    (D1372, D1374, D1375, D1377-D1379), in **1.5.3** (cut by Step 4.90l):
+    a walk or run W7 can't calibrate timed by the played clip's feet on
+    the floor (4.90b, D1379; 4.90i fixed the sleeths' run and the noreht's
+    hooves after the batch's xemu sitting failed them, and 4.90k left the
+    rider's feet out of "overlord and golem"'s run, 9.57), Garret's run
+    for a body with none of its own (4.90f, D1377), the reverse clip
+    (4.90c, AZ-870), the glTF import's mesh note (4.90d, AZ-866), the
+    unplaced rule's other loads (4.90e, AZ-872), the Check's count of a
+    body the player's copy serves alone (4.90a, AZ-863; 4.90g, AZ-874), the
+    kit's floor-cast guard (4.89b; AZ-865, AZ-871), the jiggle preview
+    test on the new run (4.90j, AZ-875) and booblord's parts re-record
+    (content v16, booblord v16, which needs 1.5.3 at the publish). The
+    orchestrator tags it once `main`'s CI is green, and moves the content
+    hub's `main` to v16's needs commit (7d6dcdf) at its publish. The
+    batch's rows are 9.54-9.60 and 10.22-10.26.
 
 ## 3. Stack 3 and 4.31's outcome
 
@@ -1258,6 +1274,43 @@ memory peaks stay strict. The gate writes both kinds of row to
     status line's "recipe <sha>" can differ from the Check's and the Save
     as copy's. Cosmetic (no part reads it); its fix is the page sending the
     folder.
+54. **The water elemental's walk, timed by its feet** (4.90b, 4.90i):
+    its bones disagree in every build (its right toe is carried, its
+    foot_2 bones outrun the ground): at the sitting's band it slides 0.22
+    (vanilla's cell 0.66), but at the skeptic's relative band 0.1 (0.3 %
+    of its height, its feet lift 3-8 %) the foot_2 bones outrun the
+    ground by 0.41. Recorded, no lane unless the owner sees it.
+55. **The skrits' run has no in-game verdict** (4.90b's O3, 4.90i):
+    1-5 planted samples at 7 m/s in every build, its bones -0.39 to
+    +0.70; a sitting row with a longer run phase would settle it.
+56. **Species town_female_2's walk backwards plays her forward walk**
+    (the batch's sitting, finding 3; not changed by the batch): RT and the
+    stick back at walk tilt slide 1.77; a recipe's `reverse` clip fixes it
+    for a variant, the species' own build has no backward twin (D1378).
+57. **Garret's baked run_backwards on a run-less body is sat on a town
+    woman only** (4.90f's fix, row 8): 0.05-0.29 by band on town_female_2;
+    a town man's and golem's are not sat. "overlord and golem"'s run (its
+    walk there), which 4.90i's band moved 1.743 to 1.391 by its rider's
+    feet, is settled by 4.90k: the golem's own feet time it, 1.763, and its
+    sitting passed it by the whole contact against 1.5.2's 2.0 (slide
+    0.084, 0.063 and 0.103 at bands 0.02, rel 0.1 and rel 0.2 against
+    0.169, 0.168 and 0.211, net per contact +0.007 against +0.115); its
+    touchdown is 9.59.
+58. ~~A mesh spec with no ops and no glTF gets the note "0 of N vertices
+    moved by , up to 0.000 model units"~~: fixed by 4.90d's fix
+    (47dc6fbc): `mesh.joints` or `drop` alone reads "none of <body>'s V
+    vertices moved".
+59. **"overlord and golem"'s run slides at touchdown** (4.90k's sitting):
+    at band 0.01 of its height its feet read -0.156 against 1.5.2's -0.028,
+    outrunning the ground as they land (-0.387 against -0.166 early in each
+    contact), under the 0.37 bar. No cell plants this clip over its whole
+    stance (touchdown wants about 2.05, the whole stance 1.58-1.66), so
+    none beats 1.5.2's at every band. Recorded, no lane unless the owner
+    sees it.
+60. **Flicken's run's back toes** (4.90k's review): leaf feet 0.1113 of
+    its height up, just over `FOOT_LIFT`. Its run is timed by stride, so
+    no cell reads them; a change that routes that clip through `plants()`
+    would leave them out.
 
 ## 10. Dev tools, tests and port notes
 
@@ -1383,6 +1436,30 @@ memory peaks stay strict. The gate writes both kinds of row to
     of the builder's sources (the derive's router and `draft/flights.py`)
     in the key, as `router_key` holds `ROUTER_CODE`. A small lane before
     round 3's model rebuilds; no CPU until a rebuild.
+22. ~~The jiggle preview test after the walk-rate rule~~ (AZ-875): fixed
+    by 4.90j (12b51b0e): `test_model_verbs.py`'s booblord v3 preview reads
+    her run's rate from her build's own config.xbr (x1.59, garret4's baked
+    run) and the test's copy of her back sash has its top link and lower
+    two links stiffer, so every target passes; her shipped recipe is
+    unchanged. Left: booblord's own recipe (v15's, the same in v16) misses
+    `chain` and `rate` in the preview (a content-side tuning lane if
+    wanted).
+23. **4.90e's unplaced rule leaves out** critters_critter_data's drops
+    (none wears one of the 31 bodies left) and XBE names passed other than
+    in ECX before species_get_by_name; the build log's "no level places a
+    critter wearing this body" keeps its words (the game brings in none).
+24. **4.90g's leftovers:** devkit's `image.vanilla` still finds the
+    release's vanilla image where a built image could take its release's
+    `placed` from the facts, and the facts test keeps its "xbe_half" name
+    (devkit/re/test_for_va.py names it).
+25. **`devkit models model import`** prints kept, changed, removed and
+    added, not the glTF import's new `moved` count (4.90d, optional).
+26. **4.90k's wording nits** (its review and skeptic; no change owed):
+    its commit body's "152 species" counts the bodies with clips
+    (species.json has 178 rows, the 26 clipless move nothing); its
+    sitting's report gives the rider's feet as carried at 0.74-1.02 (the
+    run reads 0.726-0.946, 1.018 is the walk's) and band 0.01 as mostly
+    the touchdown pairs (weighted toward them: 43-46 % early pairs).
 
 ## 11. This Mac and infrastructure
 
