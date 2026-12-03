@@ -1127,7 +1127,7 @@ def main(argv: list[str] | None = None) -> int:
                       new)
         lst["untimed"] = (dict(mine["untimed"]) | block["untimed"]) if main_list is None else {   # the registry's
             k: v for k, v in mine["untimed"].items() if k not in _perf.OPS or _perf.OPS[k].untimed}   # not the run's
-        (wt / CEILINGS).write_text(render(lst), encoding="utf-8")
+        (wt / CEILINGS).write_text(render(lst), encoding="utf-8", newline="\n")
         block["list"] = check_list(lst, main_list, new, tiers)
         if cases:   # judged again against the list it wrote
             block["cases"] = verdicts([oc for oc in cases if oc[0] not in untimed], samples, lst, bars, browser_bars,
@@ -1160,7 +1160,7 @@ def main(argv: list[str] | None = None) -> int:
           + (f"\nperf debt: {len(block['debt'])} rows, failing nothing (D1170)" if block["debt"] else "")
           + "".join(f"\n  {debt_line(row)}" for row in block["debt"]))
     if args.json:
-        args.json.write_text(json.dumps(block, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        args.json.write_text(json.dumps(block, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return 0 if block["passed"] else 1
 
 

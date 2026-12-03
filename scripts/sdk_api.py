@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         print(f"{SNAPSHOT.relative_to(ROOT)} isn't the sdk's: run scripts/sdk_api.py", file=sys.stderr)
         return 1
-    SNAPSHOT.write_text(new, encoding="utf-8")
+    SNAPSHOT.write_text(new, encoding="utf-8", newline="\n")
     print(f"wrote {SNAPSHOT.relative_to(ROOT)}")
     return 0
 

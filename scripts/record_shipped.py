@@ -359,7 +359,7 @@ def main(argv: list[str] | None = None) -> int:
             out.write_bytes(blob)
             print(f"wrote: {row['blob']['path']} ({len(blob):,} bytes, {row['blob']['sha256'][:12]})")
         if text(made) != (shipped.TABLE.read_text(encoding="utf-8") if shipped.TABLE.is_file() else None):
-            shipped.TABLE.write_text(text(made), encoding="utf-8")
+            shipped.TABLE.write_text(text(made), encoding="utf-8", newline="\n")
             print(f"wrote: {shipped.TABLE.name} ({len(made['plan'])} plans, {len(made['size'])} sizes, "
                   f"{len(made['places'])} places, {len(made['part'])} parts, {len(made['together'])} together)")
     for line in drift:

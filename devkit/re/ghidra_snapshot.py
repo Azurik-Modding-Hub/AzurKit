@@ -187,7 +187,7 @@ def write_snapshot(path: str | Path, client: GhidraClient, *,
         before_write()
     Path(path).expanduser().write_text(
         json.dumps(snapshot, indent=indent),
-        encoding="utf-8")
+        encoding="utf-8", newline="\n")
     return stats
 
 

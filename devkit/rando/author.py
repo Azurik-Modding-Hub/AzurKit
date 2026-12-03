@@ -41,6 +41,6 @@ def main(argv: list[str]) -> int:
         return 0
     for p in stale:
         Path(p).parent.mkdir(exist_ok=True)
-        Path(p).write_text(files[p], encoding="utf-8")
+        Path(p).write_text(files[p], encoding="utf-8", newline="\n")
     print(f"{len(stale)} of {len(files)} level files written")
     return 0

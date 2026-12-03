@@ -114,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{'differs' if args.check else 'changed'}: {key}")
     if args.check:
         return 1 if differs or text(table) != OUT.read_text(encoding="utf-8") else 0
-    OUT.write_text(text(table), encoding="utf-8")
+    OUT.write_text(text(table), encoding="utf-8", newline="\n")
     print(f"wrote: {OUT.relative_to(ROOT)} ({len(table['sliders'])} sliders)")
     return 0
 

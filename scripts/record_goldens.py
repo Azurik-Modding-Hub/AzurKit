@@ -945,7 +945,7 @@ def write(path: Path, data: str) -> None:
     the goldens meanwhile never reads half of one (Modkit's Step X.81e)."""
     part = path.with_name(f".{path.name}.{os.getpid()}.part")
     try:
-        part.write_text(data, encoding="utf-8")
+        part.write_text(data, encoding="utf-8", newline="\n")
         os.replace(part, path)
     finally:
         part.unlink(missing_ok=True)

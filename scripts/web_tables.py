@@ -43,7 +43,7 @@ def main(argv: list[str]) -> int:
     text = json.dumps(made, sort_keys=True) + "\n"
     if "--check" in argv:
         return 0 if OUT.is_file() and OUT.read_text(encoding="utf-8") == text else 1
-    OUT.write_text(text, encoding="utf-8")
+    OUT.write_text(text, encoding="utf-8", newline="\n")
     print(f"{OUT.name}: {', '.join(f'{key} {len(listed)} pages' for key, listed in made.items())}")
     return 0
 

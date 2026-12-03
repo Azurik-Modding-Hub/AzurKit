@@ -703,7 +703,7 @@ def apply(dirs: list[Path], out: Path = CONTACT) -> dict:
                 f["evidence"][fld] = (f"l3:{where}:{slider}@{rec['snapshot_meta_sha12']}"
                                       + "".join(f"/{side}:{s_}" for side, s_ in last.items() if s_))
     doc = {"format": FORMATS["contact"], "flights": [flights[k] for k in sorted(flights)], "free": {}}
-    out.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    out.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
     return doc
 
 

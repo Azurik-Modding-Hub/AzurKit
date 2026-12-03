@@ -2174,7 +2174,7 @@ def apply(d: Path, sitting: str) -> list[str]:
             text += (f'\n[[probed]]\nfrom = "{t["start"]}"\nto = "{t["goal"][0]}"\nkit = "{need}"\n'
                      f'proven = {{ by = "l3", ref = "{ref}" }}\nnote = "{note}"\n')
         records[ref] = rec
-        path.write_text(text, encoding="utf-8")
+        path.write_text(text, encoding="utf-8", newline="\n")
         done.append(key)
     pr.write_proofs(PROOFS, records)
     return done
@@ -2288,7 +2288,7 @@ def recheck(levels=(), write: bool = False) -> list[dict]:
                 text = text.replace(f'from = "{old_from}"\nto = "{old_to}"\nkit = ', f'from = "{c["from"]}"\nto = "{c["to"]}"\nkit = ')
             c["zoning"] = stamp
             rec["outcome"].update(zones=oc["zones"])
-            path.write_text(text, encoding="utf-8")
+            path.write_text(text, encoding="utf-8", newline="\n")
             row["rewritten"] = True
         out.append(row)
         print(json.dumps(row), flush=True)

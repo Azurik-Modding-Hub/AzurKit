@@ -43,7 +43,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"{'differs' if args.check else 'changed'}: {k}")
     if args.check:
         return 1 if differs or not OUT.is_file() or text(made) != OUT.read_text(encoding="utf-8") else 0
-    OUT.write_text(text(made), encoding="utf-8")
+    OUT.write_text(text(made), encoding="utf-8", newline="\n")
     print(f"wrote: {OUT.relative_to(ROOT)} ({len(made)} spots)")
     return 0
 

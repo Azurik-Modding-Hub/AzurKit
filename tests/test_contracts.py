@@ -954,6 +954,60 @@ def test_every_text_read_and_write_names_its_encoding():
             for line in text_io_without_encoding(p.read_text(encoding="utf-8"))] == []
 
 
+# The text writes that may end their lines as the host does: none of them writes a file git tracks (its functions, and
+# what they write)
+OWN_LINE_ENDS = {
+    "scripts/ci_matrix.py": ({"main"}, "the job's output file"),
+    "scripts/ci_resources.py": ({"room_main"}, "the job's environment file"),
+    "scripts/freeze.py": ({"freeze"}, "the app's commit stamp, in the build's scratch folder"),
+    "scripts/fullsuite.py": ({"flake_stage", "hand_over", "ledger", "perf_busy", "perf_now", "perf_stage", "run", "runner",
+                              "save", "took"}, "receipts, ledgers, locks and logs, in the git folder"),
+    "scripts/land.py": ({"land"}, "the landings' log, in the git folder"),
+    "scripts/perf.py": ({"drive"}, "a run's samples, in its scratch folder"),
+    "scripts/record_goldens.py": ({"_job", "character"}, "a case's recipe, in a scratch folder"),
+    "scripts/web_tools.py": ({"kept"}, "a lock"),
+    "devkit/reach/l3_certify.py": ({"_write"}, "a run's results, in its evidence folder"),
+    "devkit/reach/l3_contact.py": ({"_write"}, "a run's results, in its evidence folder"),
+}
+DEVKIT_RECORDERS = ("models/weapon_fit.py", "rando/author.py", "re/ghidra_snapshot.py", "re/new_shim.py",   # devkit's
+                    "re/node_types.py", "reach/l3_certify.py", "reach/l3_contact.py")   # that write a tracked text file
+
+
+def text_writes_with_the_hosts_line_ends(tree: ast.AST, inside: str = "<module>") -> list[tuple[int, str]]:
+    """The line and the function of each text write in ``tree`` (``write_text``, or an open in a writing text mode)
+    whose ``newline`` isn't given as ``"\\n"`` (or ``""``), so on Windows it ends its lines with ``"\\r\\n"``."""
+    found = []
+    for node in ast.iter_child_nodes(tree):
+        if isinstance(node, ast.Call) and not any(
+                k.arg == "newline" and isinstance(k.value, ast.Constant) and k.value.value in ("", "\n")
+                for k in node.keywords):
+            name = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+            given = [*node.args[:2], *(k.value for k in node.keywords if k.arg == "mode")]
+            modes = [a.value for a in given if isinstance(a, ast.Constant) and re.fullmatch("[rwxabt+]+", str(a.value))]
+            if name == "write_text" or (name in ("open", "fdopen", "NamedTemporaryFile", "TemporaryFile") and any(
+                    "b" not in mode and set(mode) & set("wxa+") for mode in modes)):
+                found.append((node.lineno, inside))
+        named = isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        found += text_writes_with_the_hosts_line_ends(node, node.name if named else inside)
+    return found
+
+
+def test_every_text_write_in_the_scripts_and_devkits_recorders_ends_its_lines_the_same_on_every_host():
+    """AZ-885: on Windows a text write ends its lines ``"\\r\\n"`` unless it says ``newline="\\n"``, so a script that
+    writes a file git tracks writes other bytes there (``scripts/parts_version.py`` did, and read back another digest
+    than it had written). Each text write in ``scripts/`` and in devkit's recorders says it, but the scratch, log, lock
+    and receipt writes ``OWN_LINE_ENDS`` lists by function; a listed function with no such write fails too."""
+    found: dict[tuple[str, str], list[int]] = {}
+    for path in [*sorted((ROOT / "scripts").rglob("*.py")), *(ROOT / "devkit" / rel for rel in DEVKIT_RECORDERS)]:
+        for line, inside in text_writes_with_the_hosts_line_ends(ast.parse(path.read_text(encoding="utf-8"))):
+            found.setdefault((path.relative_to(ROOT).as_posix(), inside), []).append(line)
+    listed = {(rel, name) for rel, (names, _) in OWN_LINE_ENDS.items() for name in names}
+    bad = [f"{rel}:{line} (in {name}) gives no newline" for (rel, name), lines in sorted(found.items())
+           if (rel, name) not in listed for line in lines]
+    assert not bad, "\n".join(bad)
+    assert sorted(listed - found.keys()) == []
+
+
 # --- Step 4.28f: Modkit's unpinned lint, ported -----------------------------------------------------------------
 
 

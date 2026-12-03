@@ -176,7 +176,7 @@ def write(rows: list[dict], path: Path) -> None:
     body = ",\n".join(f"  {json.dumps(k)}: {json.dumps(v, separators=(', ', ': '))}" for k, v in sorted(fits.items()))
     new = head + (',\n "fits": {\n' + body + "\n }\n}\n" if fits else "\n}\n")
     load_weapons(new)   # it reads back, or nothing is written
-    path.write_text(new, encoding="utf-8")
+    path.write_text(new, encoding="utf-8", newline="\n")
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -232,7 +232,8 @@ def main(argv: list[str] | None = None) -> int:
         print("ci_shards: no vanilla job in those logs ended", file=sys.stderr)
         return 1
     table = json.loads(args.table.read_text(encoding="utf-8")) if args.table.exists() else {}
-    args.table.write_text(json.dumps(dict(sorted((table | new).items())), indent=1) + "\n", encoding="utf-8")
+    args.table.write_text(json.dumps(dict(sorted((table | new).items())), indent=1) + "\n", encoding="utf-8",
+                          newline="\n")
     print(f"wrote {args.table.name}: {', '.join(sorted(table | new))}")
     return 0
 

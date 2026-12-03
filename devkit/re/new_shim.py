@@ -559,7 +559,7 @@ def write_scaffold(plan: ScaffoldPlan) -> None:
             raise ValueError(f"{path} already exists; scaffold refused")
     for path, body in ((plan.pack_path, plan.pack_body), (plan.shim_c_path, plan.shim_c_body)):
         path.parent.mkdir(parents=True, exist_ok=True)
-        with path.open("x", encoding="utf-8") as f:
+        with path.open("x", encoding="utf-8", newline="\n") as f:
             f.write(body)
 
 

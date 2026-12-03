@@ -119,7 +119,7 @@ def main(argv: list[str]) -> int:
         return 0
     if args.update:
         for p in stale:
-            p.write_text(text, encoding="utf-8")
+            p.write_text(text, encoding="utf-8", newline="\n")
         print(f"node_types.json written ({sha}): {', '.join(str(p.parent.name) for p in stale)}")
         return 0
     print(f"node_types.json differs from capstone's read (want {sha}) in "
