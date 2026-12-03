@@ -146,10 +146,12 @@ def stale(root: Path = ROOT) -> list[str]:
 def write(root: Path = ROOT) -> str:
     """Write the pin whole (every row there now) and ``VERSION`` through it under ``root``; the new ``VERSION``."""
     pin = pin_of(root)
-    (root / PIN).write_text(json.dumps({"_about": ABOUT, **pin}, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+    (root / PIN).write_text(json.dumps({"_about": ABOUT, **pin}, indent=1, sort_keys=True) + "\n", encoding="utf-8",
+                            newline="\n")   # "\n" on every host: the digest reads parts.py's bytes back
     new = version(root, pin)
     path = root / "src/azurkit/tools/characters/parts.py"
-    path.write_text(_VERSION.sub(f'VERSION = "{new}"', path.read_text(encoding="utf-8"), count=1), encoding="utf-8")
+    path.write_text(_VERSION.sub(f'VERSION = "{new}"', path.read_text(encoding="utf-8"), count=1), encoding="utf-8",
+                    newline="\n")
     return new
 
 
