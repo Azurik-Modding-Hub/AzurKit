@@ -41,8 +41,11 @@ against `main` 6237e9dc (1.5.3) with that batch's first stack (4.91a-d)
 and its gait sitting (4.91e). Step 4.92e cut 1.5.4 (2.14) against `main`
 ca2fc2b6 with batch 4.92 (4.92a-d) and brought its rows up to date. Step
 4.93d cut 1.5.5 (2.15) against `main` cdc19ecc with batch 4.93 (4.93a-c,
-4.93e, 4.93f) and brought its rows up to date. Round 3 (6.15) waits for a
-research session.
+4.93e, 4.93f) and brought its rows up to date. Step 4.95a brought it up to
+date at that session's wrap-up (D1381), against `main` 7fb64668: 1.5.4 and
+1.5.5 were out, and batch 4.94 had landed for the next release (2.16). The
+next work is what players notice: visible bugs and rough edges first
+(D1382). Round 3 (6.15) waits for a research session.
 
 ## 1. The Variants editor's first Check (D1181, D1192)
 
@@ -265,7 +268,8 @@ polish, after the next session's research (group 6, D1304).
     AZ-875) and booblord's parts re-record (content v16). Content `main`
     moved to 7d6dcdf (v16, needing 1.5.3) at its publish. The batch's
     rows are 9.54-9.60 and 10.22-10.26.
-14. **1.5.4** (cut by Step 4.92e; D1374, D1380): a walk or run timed by
+14. ~~1.5.4~~: out on 2026-12-02 (tag `v1.5.4`, c15b635f, which holds
+    4.92h's line-end fix, AZ-885, on cdc19ecc; D1374, D1380): a walk or run timed by
     the feet that reach the floor, any foot over 0.1 of the height left
     out (4.92a, AZ-880: the skrits' run 3.575 to 4.726, their walk 0.900
     to 1.079, catalisk's run 1.362 to 1.418), and a backward walk or run
@@ -280,12 +284,12 @@ polish, after the next session's research (group 6, D1304).
     publish). With batch 4.91 (4.91a-d): plain runs install the content
     CI pins (AZ-876), the Ghidra apply test on a busy box (AZ-877),
     `model import`'s part file and moved count (AZ-878) and an edited
-    community-only character's sha (AZ-879). The orchestrator tags it
-    once `main`'s CI is green, and moves the content hub's `main` to v17's
-    needs commit (a72b4c9) at its publish. The batch's rows are 9.55-9.57,
+    community-only character's sha (AZ-879). Content `main`
+    moved to v17's needs commit (a72b4c9) at its publish. The batch's rows are 9.55-9.57,
     9.62, 9.67, 10.18, 10.27, 10.28 and 10.31. It landed as cdc19ecc, with
     4.92f's and 4.92g's test fixes on top of its version commit.
-15. **1.5.5** (cut by Step 4.93d; D1374, D1380): a dress's size kept by
+15. ~~1.5.5~~: out on 2026-12-02 (tag `v1.5.5`, 6c1d4c8b; cut by Step
+    4.93d; D1374, D1380): a dress's size kept by
     what its dress reads, so a colour, PNG, sound, LOD distance or Scale
     edit's Check takes it (4.93a, 1.4), a Check's shipped parts downloaded
     first under their own bar (4.93b, 1.5) and booblord's parts re-record
@@ -294,10 +298,15 @@ polish, after the next session's research (group 6, D1304).
     v18, booblord v18, which needs 1.5.5 at the publish). Tests only: a
     backward slot's copy (4.93e, 10.31) and every player-model shim's data
     span (4.93f, 10.8). No golden and no built byte moves, so no xemu
-    sitting. The orchestrator tags it once `main`'s CI is green, and moves
-    the content hub's `main` to v18's needs commit (d0daefb) at its
+    sitting. Content `main` moved to v18's needs commit (d0daefb) at its
     publish. The batch's rows are 1.4, 1.5, 1.10-1.12, 8.42, 9.68, 10.8
     and 10.31-10.34.
+16. **Batch 4.94, unreleased** (7fb64668; D1384): it ships with the next
+    release that has something players notice, with no release of its own.
+    4.94a: an edited community character read after a sibling's Check
+    (9.66). 4.94b: line ends (AZ-885), Europe's vtables (10.27), `oracle
+    down` (10.28) and the tests of 10.32 and 10.34. Its change notes wait
+    in `docs/devlog/`.
 
 ## 3. Stack 3 and 4.31's outcome
 
@@ -1107,7 +1116,22 @@ memory peaks stay strict. The gate writes both kinds of row to
 47. **The quick preview test's 3 s bound** (4.90a's lane run, -n 2):
     `test_variant_editor.py::test_the_quick_preview_puts_each_drawn_vertex_where_a_dress_at_those_values_does`
     took 4.94 s with its workers at about 6 % CPU beside ModMG and passed
-    its rerun; a lane run, so `flakes.jsonl` doesn't hold it.
+    its rerun; a lane run, so `flakes.jsonl` doesn't hold it. Again in
+    4.94a's lane run (4.24 s, passed its rerun).
+48. **The long seed test `[chromium]` and `[webkit]`**
+    (`test_hosts.py::test_a_seed_past_256_characters_leaves_the_rest_of_the_setup_remembered`):
+    failed both tries in 4.94a's lane run at load 66-78, a closed app
+    server still answering `/api/randomizer` and `/api/setup` after the
+    test's 30 s. Alone at the same head it passed (3 passed, 34 s), and
+    7fb64668's full gate passed it. Not run on the base under that load, so
+    blaming the load isn't shown.
+49. **The reload after Clear `[webkit]` on Windows**
+    (`test_service_worker.py::test_a_reload_after_clear_runs_the_release_deployed_since_never_a_503`):
+    no answer in 120 s to the page's reload on `main`'s CI at cdc19ecc (run
+    46917460875), and it passed its rerun. Cause unread.
+50. **S72 in WebKit froze 251 ms** in the head start before its first build
+    (6c1d4c8b's perf stage, a debt row; the browser ran 5.7 s of CPU in its
+    3.0 s). 7fb64668's perf stage passed with no debt row.
 
 ## 9. Product follow-ups and known flaws
 
@@ -1485,7 +1509,8 @@ memory peaks stay strict. The gate writes both kinds of row to
     in its wind-up and the shaft along her bust (4.8 cm in, the line
     5 cm); sweep1 holds her hand over her head 18 of 31 ticks (his 8) and
     back2 a staff end behind her head 4 of 8. Content-side and only if the
-    owner asks (attack_9's own rows are the next lever).
+    owner asks (attack_9's own rows are the next lever). Asked on 12-02,
+    the owner kept it as it is ("It's fine", D1383): no lane.
 65. **24hr's and town_male_6B's grades are their twins'** (4.90b): their
     own-body sitting texts left `mode_grades.json`, so `MODE_SHARES` gives
     them good_noreht's and town_male_6's green; their own texts back would
@@ -1727,6 +1752,26 @@ memory peaks stay strict. The gate writes both kinds of row to
     stay together; each lists the shims it must land (`SHIM_DATA`: all 20
     by name between them). 25 s and 39 s alone on a free core, from 63 s:
     her dress is over half of the work, so the pole is 61 % of what it was.
+35. **Batch 4.94's leftovers** (its two reviews, both READY; none blocks):
+    - An entry's file altered on disk while a character of another name
+      than the entry's is edited: the refusal says the entry "holds no
+      character of that name", not that its file isn't the installed one
+      (`sdk.py`, `_opened_from`). The fix: raise the refusal on the row
+      named for the entry's id.
+    - The Attacks tab's kept weapons list is keyed by the recipe, not its
+      folder or `opened` (`web/variants/attacks.mjs`, older than 4.94a):
+      wrong only for two equal recipes whose files differ.
+    - `variant_read` ignores `opened` when no folder is sent; the page
+      always sends both.
+    - `write_proofs` (`planner/proofs.py`) and `assets/icon/render.py`
+      write a tracked file with no `newline`, and the line-end lint's list
+      leaves out `devkit/rando/db_extract.py`, whose write names it.
+    - `Sandbox.down` takes its hold's record only after xemu quits, so a
+      hold that runs out meanwhile could still lose a kept sandbox (read,
+      not triggered): take it first.
+    - Not traced: in 4.94a's lane run of `test_hosts.py`, `/api/preview`
+      logged `KeyError: 'preview'` (`sdk.preview`, off `_dress`). No test
+      failed for it, and whether a player could meet it isn't known.
 
 ## 11. This Mac and infrastructure
 
