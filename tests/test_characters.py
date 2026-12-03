@@ -547,45 +547,36 @@ def test_the_speed_toggle_flips_a_worn_bodys_walk_and_roll_to_the_bodys_own(usa_
     assert abs(r * r - 1.0988) < 1e-4 and struct.pack("<I2f", 1, 14 * r, 7 * r) in xbe
 
 
-def test_the_shim_data_a_build_declares_is_each_shims_landed_data_and_the_marker_x3_writes_each_tick(
-        usa_iso, monkeypatch, booblords):
-    """AZ-300 (Modkit's test, Step 4.24c): X3 rewrites its damage marker in
-    SHIMS every tick, and the xemu harness's boot-build compared every SHIMS
-    byte with the build's, so it refused every flicken build. The build's
-    shim data, as the harness reads it (``devkit/xemu/shim_ranges.py``'s
-    ``player_model``: ``_player_character.shim_data``, the player-model
-    shims' landed ``.data`` and ``.bss``, found from each hook's CALL and
-    its shim's relocations, never a fixed address), holds the 0x34-byte marker
-    X3 points critter+0x218 at and every SHIMS byte a tick of X3 writes, in
-    the attack window and out of it, the marker's centre and window among
-    them; the vanilla XBE has none. Every player-model shim's spans are
-    pinned so (Step 4.93f, D10: 4.24c's port pinned X3's alone): in each
-    build here each landed hook declares its committed object's writable
-    sections size for size, each ending ``CODE_GAP`` before the end of a
-    room the swap carved writable, one span a room, and the builds land
-    every object that has one, so a span that grows or moves fails by its
-    hook's name. X12's attack hook and X44 share 0x7E3F0: a farmer's
-    default build (X12) and keylord's with the Axion staff (X44) each
-    declare the key buffer of the one it landed there, and the other's
-    object at that hook raises nothing (AZ-688)."""
-    from unicorn import UC_HOOK_MEM_WRITE
+# Each player-model shim with writable data, under the builds that must land it
+SHIM_DATA = {
+    "flicken, a farmer, keylord, beamlord and splinter": {
+        "attack_rotation", "attack_sets", "borrow", "borrow_first", "damage_marker", "drain", "eye", "eye_sweep",
+        "fade_floor", "fx_ring", "hang_ease", "hang_hold", "jiggle", "light_hit", "stance_term", "target_search",
+        "water_push", "wings"},
+    "booblord": {
+        "attack_sets", "damage_marker", "eye", "fade_floor", "hang_ease", "hang_hold", "idle_pick", "jiggle",
+        "stance_term", "target_search", "throw", "wings"},
+}
 
+
+@pytest.fixture
+def shim_spans(usa_iso, monkeypatch):
+    """A check of one build's shim data (Step 4.93f, D10: 4.24c's port pinned X3's alone), and the objects the builds
+    checked so far landed: in ``recipe``'s build each landed hook declares its committed object's writable sections
+    size for size, each ending ``CODE_GAP`` before the end of a room the swap carved writable, one span a room, so a
+    span that grows or moves fails by its hook's name. It gives the built XBE and the landed hooks' names.
+    :data:`SHIM_DATA` names every object that has such a section."""
     from azurkit.core import xbe
-    from azurkit.tools.characters import _player_borrow as borrow
     from azurkit.tools.characters import _player_character as swap
-    from azurkit.tools.characters._player_damage_marker import DAMAGE_MARKER
-    from devkit.sim.l2 import Sim
     from devkit.xemu import shim_ranges
 
     monkeypatch.setenv(gate.USA.env, str(usa_iso))
-    for where in ("CLIPS", "SOUNDS"):   # the content folder booblords installed into (read at import: the default)
-        monkeypatch.setattr(_player_variants, where, content.ROOT / where.lower())
     sizes = {o.stem: sorted(len(s.data) for s in coff.parse(o.read_bytes()).sections if s.writable and s.landed)
              for o in Path(ports.__file__).with_name("player_model").glob("*.o")}   # each object's .data and .bss
+    assert sorted(set().union(*SHIM_DATA.values())) == sorted(stem for stem, sized in sizes.items() if sized)
     landed: set[str] = set()
 
     def spans(recipe: dict) -> tuple[bytes, set[str]]:
-        """``recipe``'s built XBE, each landed hook's spans checked, and those hooks' names."""
         _, base, layers, _, _ = sdk._plan({"iso": str(usa_iso), "character": recipe})
         built = bytes(compose(base, layers)[0][characters.XBE])
         shims = next(s for s in xbe.sections(built) if s.name == xbe.SHIMS)
@@ -609,6 +600,35 @@ def test_the_shim_data_a_build_declares_is_each_shims_landed_data_and_the_marker
         assert shim_ranges.player_model(built) == sorted(declared) and len(rooms) == len(declared), recipe["species"]
         return built, hooks
 
+    return spans, landed
+
+
+def test_the_shim_data_a_build_declares_is_each_shims_landed_data_and_the_marker_x3_writes_each_tick(
+        usa_iso, shim_spans):
+    """AZ-300 (Modkit's test, Step 4.24c): X3 rewrites its damage marker in
+    SHIMS every tick, and the xemu harness's boot-build compared every SHIMS
+    byte with the build's, so it refused every flicken build. The build's
+    shim data, as the harness reads it (``devkit/xemu/shim_ranges.py``'s
+    ``player_model``: ``_player_character.shim_data``, the player-model
+    shims' landed ``.data`` and ``.bss``, found from each hook's CALL and
+    its shim's relocations, never a fixed address), holds the 0x34-byte marker
+    X3 points critter+0x218 at and every SHIMS byte a tick of X3 writes, in
+    the attack window and out of it, the marker's centre and window among
+    them; the vanilla XBE has none. Every player-model shim's spans are
+    pinned so (:func:`shim_spans`), by this test's builds and the next's
+    (:data:`SHIM_DATA`). X12's attack hook and X44 share 0x7E3F0: a
+    farmer's default build (X12) and keylord's with the Axion staff (X44)
+    each declare the key buffer of the one it landed there, and the other's
+    object at that hook raises nothing (AZ-688)."""
+    from unicorn import UC_HOOK_MEM_WRITE
+
+    from azurkit.core import xbe
+    from azurkit.tools.characters import _player_borrow as borrow
+    from azurkit.tools.characters._player_damage_marker import DAMAGE_MARKER
+    from devkit.sim.l2 import Sim
+    from devkit.xemu import shim_ranges
+
+    spans, landed = shim_spans
     built, _ = spans({"species": "flicken"})
     shims = next(s for s in xbe.sections(built) if s.name == xbe.SHIMS)
     data = shim_ranges.player_model(built)
@@ -636,9 +656,19 @@ def test_the_shim_data_a_build_declares_is_each_shims_landed_data_and_the_marker
                                  borrow.ATTACK)):
         _, hooks = spans(recipe)
         assert hook.name in hooks and other.name not in hooks, recipe["species"]
-    for recipe in ({"species": "beamlord"}, {"species": "splinter"}, {"species": "booblord", "weapon": "bare_hands"}):
-        spans(recipe)   # what the builds above land none of: X21, X28, X37, X38, X41 and X48; X10; X42 and X45
-    assert sorted(stem for stem, sized in sizes.items() if sized and stem not in landed) == []
+    for recipe in ({"species": "beamlord"}, {"species": "splinter"}):
+        spans(recipe)   # what the builds above land none of: X21, X28, X37, X38, X41 and X48; X10
+    assert sorted(SHIM_DATA["flicken, a farmer, keylord, beamlord and splinter"] - landed) == []
+
+
+def test_the_shim_data_booblords_build_declares_is_each_shims_landed_data(shim_spans, booblords, monkeypatch):
+    """The test above on booblord's build with bare hands, which alone lands X42 and X45: a test of its own (Step
+    4.94b), as her dress, worked out here, costs more than its five builds together."""
+    for where in ("CLIPS", "SOUNDS"):   # the content folder booblords installed into (read at import: the default)
+        monkeypatch.setattr(_player_variants, where, content.ROOT / where.lower())
+    spans, landed = shim_spans
+    spans({"species": "booblord", "weapon": "bare_hands"})
+    assert sorted(SHIM_DATA["booblord"] - landed) == []
 
 
 @pytest.mark.parametrize("release", RELEASES)

@@ -1727,10 +1727,11 @@ memory peaks stay strict. The gate writes both kinds of row to
     took 9,175 and 8,545 s on a busy box (4.92d's record: 4,108 s). Two
     window tickets ran out after 100 minutes with the job still running
     (72 s and 10 s outside one, with nobody waiting). Recorded, no lane.
-34. **The shim data test is now `test_characters.py`'s slowest** (4.93f):
-    268 s alone, 528 s at -n 4 under load, from 100-130 s, for its two
-    fresh dresses. If it becomes the gate's long pole, split its builds
-    into two tests, each listing the shims it must land.
+34. ~~The shim data test is now `test_characters.py`'s slowest~~: split by
+    Step 4.94b. Booblord's build is a test of its own and the other five
+    stay together; each lists the shims it must land (`SHIM_DATA`: all 20
+    by name between them). 25 s and 39 s alone on a free core, from 63 s:
+    her dress is over half of the work, so the pole is 61 % of what it was.
 
 ## 11. This Mac and infrastructure
 
