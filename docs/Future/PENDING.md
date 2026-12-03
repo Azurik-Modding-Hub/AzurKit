@@ -1678,13 +1678,10 @@ memory peaks stay strict. The gate writes both kinds of row to
     sitting's report gives the rider's feet as carried at 0.74-1.02 (the
     run reads 0.726-0.946, 1.018 is the walk's) and band 0.01 as mostly
     the touchdown pairs (weighted toward them: 43-46 % early pairs).
-27. **Europe's address map lacks the critter vtable** (4.89a, AZ-868):
-    the kit's live-critter check (`devkit/xemu/sitting.py`'s
-    `CRITTER_VT`, USA 0x19FC08) refuses a Europe row by name. Europe's is
-    0x1A1E18 (its only writers are 0x403B6 and 0x40FAE, as USA's), and
-    the platform vtable 0x19C810 is unmapped too. Since 4.92c's pin
-    (10.18) a new address-map row no longer moves `parts.VERSION`, so the
-    entries can land in any small lane. No Europe row runs the kit today.
+27. ~~Europe's address map lacks the critter vtable~~: done by Step 4.94b.
+    The map holds the critter vtable (USA 0x19FC08, Europe 0x1A1E18) and the
+    platform's (0x19C810, 0x19EA38), each read from its two writers in both
+    XBEs, so the kit's live-critter check passes a Europe critter.
 28. **The xemu kit's small gaps** (4.88a's sitting, 4.89a, 4.89b):
     `oracle slots` still lists a sandbox as held after `oracle down`
     removed it; the free camera stops about 5 cm short of its height

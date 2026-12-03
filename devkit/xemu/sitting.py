@@ -480,8 +480,8 @@ class Sitting:
         its def (+0x178) not 0. A destroyed critter (the base's vtable, its fields intact), a freed block handed out
         again (another class's), an unreadable one and the player (its own subclass's vtable, written after the critter
         constructor at 0x1246F and 0x1449D) fail it; the kit names or writes a target only once it passes (AZ-867:
-        a driver's write through a target gone stale bugchecked the guest). Europe's address map has no critter
-        vtable: there it raises ``UnmappedAddressError``, naming it."""
+        a driver's write through a target gone stale bugchecked the guest). Each release's vtable is its own (the
+        facts' address map)."""
         sb = self.sb if sb is None else sb
         vt = self._va(CRITTER_VT)
         try:

@@ -14,13 +14,14 @@ import hashlib
 import json
 import math
 import os
+import re
 import struct
 import threading
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from azurkit.core import gate, iso
+from azurkit.core import facts, gate, iso, xbe
 from azurkit.edits.layer import compose
 from azurkit.tools import mods
 from azurkit.tools.characters import ports
@@ -332,7 +333,8 @@ def test_the_kit_never_names_or_writes_a_block_that_is_no_longer_a_critter():
     each read a species, HP 124 and a finite place, a live critter (the critter class's vtable), a destroyed one
     (the base destructor's, its fields intact) and a freed block handed out again (another class's, a pointer where
     the flags were). The arena names the live one alone, and hp_up, a checked hold made over all three and a
-    driver's poke write it alone; on Europe, whose address map has no critter vtable, the check refuses by name."""
+    driver's poke write it alone; on Europe the live one is the one whose vtable is Europe's, and an address the map
+    lacks is refused by name."""
     from devkit.xemu import sitting as xs   # macOS's own calls: imported here, as the harness
     from devkit.xemu.sittings import model_kit as mk
 
@@ -398,8 +400,32 @@ def test_the_kit_never_names_or_writes_a_block_that_is_no_longer_a_critter():
     assert stun == {live: True, dead: False, reused: False} and sb.writes == [live + 0x168]
     assert sb.read_u32(reused + 0x168) == 0x015C6970
     sb.st["release"] = "europe"
-    with pytest.raises(ports.UnmappedAddressError, match="0x0019FC08"):
-        sit.is_critter(live)
+    assert not sit.is_critter(live)   # USA's vtable
+    sb.write(live, struct.pack("<I", 0x1A1E18))
+    assert [t for t in vtables if sit.is_critter(t)] == [live]
+    with pytest.raises(ports.UnmappedAddressError, match="0x00012345"):
+        sit._va(0x12345)
+
+
+@pytest.mark.xemu
+@pytest.mark.parametrize("release, writers", [
+    pytest.param(gate.USA, ((0x403B6, 2), (0x40FAE, 2), (0x790BA, 2), (0x7921D, 3)), marks=pytest.mark.vanilla, id="usa"),
+    pytest.param(gate.EUROPE, ((0x403B6, 2), (0x40FAE, 2), (0x7906A, 2), (0x791CD, 3)),
+                 marks=[pytest.mark.vanilla, pytest.mark.europe], id="europe")])
+def test_the_vtables_the_kit_tells_a_critter_and_a_platform_by_are_the_ones_each_releases_code_writes(
+        release, writers, request):
+    """PENDING's 10.27: the critter class's vtable and the moving platform's, at each release's address
+    (``facts.europe.json``'s map), are what that release's constructor and destructor write (each writer's VA and its
+    immediate's offset), and no other dword of its XBE holds either."""
+    from devkit.xemu import sitting as xs   # macOS's own calls: imported here, as the harness
+    from devkit.xemu.sittings import model_kit as mk
+
+    with iso.Reader(request.getfixturevalue(f"{release.name}_iso")) as r:
+        data = r.read(engine.XBE)
+    critter, platform = (facts.of(release).va(va) for va in (xs.CRITTER_VT, mk.PLATFORM_VT))
+    at = [xbe.resolve_va_to_file(data, va + offset) for va, offset in writers]
+    found = {vt: [m.start() for m in re.finditer(re.escape(struct.pack("<I", vt)), data)] for vt in (critter, platform)}
+    assert found == {critter: at[:2], platform: at[2:]}
 
 
 @pytest.mark.xemu
