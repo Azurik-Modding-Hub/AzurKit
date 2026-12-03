@@ -1587,7 +1587,8 @@ def test_an_installed_community_only_character_lists_opens_checks_and_reads_its_
     Community in the Variants view, opens there as its entry holds it ("community" in its status line), and its
     Check with game data dresses it on the image by name, as a build wears it: checked, it builds. An edit of it
     (its arms) reads in the forms it opened in (its scale 2.0, which the page's JS writes as 2), the sha its Check
-    and Save as give (Step 4.91d). No CSP violation."""
+    and Save as give (Step 4.91d), before any Check too, though its entry lists first another of its values in the
+    page's forms: the page names the character opened (Step 4.94a). No CSP violation."""
     from azurkit.tools.characters import content
 
     repo, path = tmp_path / "repo", "variants/mine_lord/variant.json"
@@ -1596,7 +1597,7 @@ def test_an_installed_community_only_character_lists_opens_checks_and_reads_its_
            for k, scale in (("opened", 2.0), ("paged", 2))}
     assert sha["opened"] != sha["paged"]
     (repo / path).parent.mkdir(parents=True)
-    (repo / path).write_text(json.dumps({"mine_lord": mine}), encoding="utf-8")
+    (repo / path).write_text(json.dumps({"mine_twin": mine | {"scale": 2}, "mine_lord": mine}), encoding="utf-8")
     (repo / "manifest.json").write_text(json.dumps(content.filled({
         "format": content.FORMAT, "schema_version": 1, "entries": [
             {"author": "a player", "licence": "MIT", "version": 1, "requires": [], "id": "mine_lord",
@@ -1616,10 +1617,14 @@ def test_an_installed_community_only_character_lists_opens_checks_and_reads_its_
         _page.until(page, f"() => {entry} .model[data-model=\"mine_lord\"]')", 120)
         _page.pick(page, "#iso", usa_iso)
         _page.click(page, "char-view-variants")
-        _page.until(page, "() => azurkit.variants.state.list?.community?.length === 1", 120)
+        _page.until(page, "() => azurkit.variants.state.list?.community?.length === 2", 120)
         page.evaluate(VARIANTS_ROW, "mine_lord")
         shown = _variants_shown(page, status=" · community · ", name="mine_lord")
         assert (shown["kind"], ["community", "mine_lord"] in shown["rows"]) == ("community", True)
+        page.evaluate(VARIANTS_TYPE, ["var-arms", "10"])   # no Check yet: no worker keeps one to go by
+        assert _variants_shown(page, name="mine_lord (edited)")["status"].startswith(f"recipe {sha['opened']} · ")
+        _page.click(page, "var-undo")
+        _variants_shown(page, status=" · community · ", name="mine_lord")
         _page.until(page, "() => !document.getElementById('var-check').disabled", 300)
         _page.click(page, "var-check")
         _page.until(page, f"() => {{ const s = ({VARIANTS_SHOWN})(); return s && /checked: it builds|the check refused "

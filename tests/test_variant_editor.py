@@ -625,6 +625,36 @@ def test_an_edited_community_only_characters_read_check_and_save_as_give_one_sha
         {"name": sdk.UNSAVED, "recipe": edit["recipe"]})["sha"]
 
 
+def test_an_edited_community_only_character_keeps_its_own_forms_after_a_check_of_another_of_its_entry(
+        usa_iso, tmp_path, monkeypatch):
+    """Step 4.94a: an entry holds two characters of equal values in other forms; after a Check of one (mine_twin), an
+    edit of the other (mine_lord) that the page sends with the name it was ``opened`` as reads and checks in
+    mine_lord's forms, its Save as copy's sha, whatever character the kept Check took; sent with no name (an older
+    page's) it takes the kept Check's character's, as before. A name the folder's entry holds no character of, one for
+    a folder that is no entry's and one that is no name are each refused by name, read or checked (D992)."""
+    twin = json.loads(json.dumps(FORMED)) | {"title": "Twin"}
+    twin["mesh"]["ops"][0]["offset"][0] = 0.0
+    _entry(tmp_path, monkeypatch, {"mine_twin": twin, "mine_lord": FORMED})
+    monkeypatch.setattr(parts, "STORE", None)
+    sdk._CHECKED.clear()
+    opened = sdk.variant_open({"name": "mine_lord"})
+    older = {"name": sdk.UNSAVED, "recipe": _paged(opened["recipe"] | HUED), "folder": opened["folder"]}
+    edit = older | {"opened": "mine_lord"}
+    assert sdk.variant_check({"iso": str(usa_iso), "name": "mine_twin"})["refusal"] is None
+    read, read_older = sdk.variant_read(edit)["sha"], sdk.variant_read(older)["sha"]
+    check = sdk.variant_check({"iso": str(usa_iso), **edit})
+    sdk.variant_save(edit | {"as": "mine_copy", "from": "mine_lord"})
+    assert check["refusal"] is None and read == check["sha"] == library.find("mine_copy").sha != read_older
+    for given, why in (({"opened": "mine_none"}, "opened 'mine_none': community entry 'mine_lord' holds no character of "
+                                                 "that name"),
+                       ({"folder": str(tmp_path)}, "opened 'mine_lord': its folder is no installed community entry's"),
+                       ({"opened": ["mine_lord"]}, "opened names no community character")):
+        why = f"variant {sdk.UNSAVED!r}: {why}"
+        assert sdk.variant_read(edit | given) == {"refusal": why}
+        with pytest.raises(ValueError, match=f"^{re.escape(why)}$"):
+            sdk.variant_check({"iso": str(usa_iso), **edit} | given)
+
+
 def test_a_shaped_copys_check_takes_its_plain_bodys_places_from_its_parts_and_prepares_its_mesh_once(usa_iso, tmp_path,
                                                                                                        monkeypatch):
     """Step 4.37e1: a copy with a shape moved places its springs where its build at its shapes' 1.0 does

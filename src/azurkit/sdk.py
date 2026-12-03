@@ -875,8 +875,9 @@ def _editing(given: object, what: str, *, image: bool = True) -> tuple[str, obje
     else its ``recipe`` read as ``folder``'s
     ``recipe.json`` would hold it (its files beside it), checked as the
     loader checks a recipe file: an unknown field or value, a number not
-    finite, a built-in's name, each refused by name (D23, D35). Its name,
-    the ``Variant`` and the recipe (``None``: a built-in's)."""
+    finite, a built-in's name, each refused by name (D23, D35), in the forms
+    it was opened in (``opened``, :func:`_as_opened`'s). Its name, the
+    ``Variant`` and the recipe (``None``: a built-in's)."""
     return _edited(given, what, image=image)[:3]
 
 
@@ -905,7 +906,7 @@ def _edited(given: object, what: str, *, image: bool = True) -> tuple[str, objec
         raise ValueError(f"variant {name!r}: its recipe is not an object of recipe fields")
     if not isinstance(given.get("folder"), str) or not given["folder"]:
         raise ValueError(f"variant {name!r}: folder names no folder for its files (its library folder)")
-    recipe, opened = _as_opened(recipe, Path(given["folder"]), name)   # its parts' keys: the forms it opened in
+    recipe, opened = _as_opened(recipe, Path(given["folder"]), name, given.get("opened"))   # its parts' keys' forms
     try:
         found = variants.load_variants(json.dumps({name: recipe}), str(Path(given["folder"]) / VARIANT_RECIPE),
                                        tuple(variants.builtins()))
@@ -947,42 +948,57 @@ def _as_held(recipe: Mapping, file: Path, name: str) -> dict:
     return _like(recipe, _held(file, name))
 
 
-def _as_opened(recipe: Mapping, folder: Path, name: str) -> tuple[dict, tuple | None]:
+def _as_opened(recipe: Mapping, folder: Path, name: str, opened: object = None) -> tuple[dict, tuple | None]:
     """An edit's ``recipe`` (its files in ``folder``) in the forms it was
-    opened in where they are equal (:func:`_forms`): yours as its
-    ``recipe.json`` holds ``name`` (:func:`_as_held`), else an installed
-    entry's own character, sent :data:`UNSAVED` from its entry's folder, as
-    it opens (:func:`_opened_from`), else as given (Step 4.70a); and that
-    character (``(folder, name)``; ``None``: none)."""
-    if (held := _held(folder / VARIANT_RECIPE, name)) is not None:
+    opened in where they are equal (:func:`_forms`): the installed entry's
+    own character ``opened`` (its name, as the page opened it, its entry's
+    ``folder``) as it opens; with none named, yours as its ``recipe.json``
+    holds ``name`` (:func:`_as_held`), else an entry's own character, sent
+    :data:`UNSAVED` from its entry's folder (:func:`_opened_from`), else as
+    given (Step 4.70a); and that character (``(folder, name)``; ``None``:
+    none). An ``opened`` that folder's entry doesn't hold is refused by
+    name (Step 4.94a)."""
+    if opened is not None and (not isinstance(opened, str) or not opened):
+        raise ValueError(f"variant {name!r}: opened names no community character")
+    if opened is None and (held := _held(folder / VARIANT_RECIPE, name)) is not None:
         return _like(recipe, held), None
-    took, opened = _opened_from(recipe, folder) or (None, None)
-    return _like(recipe, opened), took and (str(folder), took)
+    took, was = _opened_from(recipe, folder, name, opened) or (None, None)
+    return _like(recipe, was), took and (str(folder), took)
 
 
-def _opened_from(recipe: Mapping, folder: Path) -> tuple[str, dict] | None:
+def _opened_from(recipe: Mapping, folder: Path, name: str, opened: str | None) -> tuple[str, dict] | None:
     """The community-only character an edit in ``folder`` was opened as
     and its recipe (:func:`_community`, :func:`variant_open`'s: ``folder``
-    its installed entry's): the one the kept Check took while the entry
-    holds it, so one edit's calls ask one Check's keys, else of that
-    entry's characters the one whose fields the edit keeps most of (an
-    edit moves a field or a few), the first on a tie; ``None``: ``folder``
-    is no installed entry's."""
+    its installed entry's): ``opened`` where the page names it (refused by
+    name where that entry holds none it could open as), so no kept Check
+    or other process decides; with no name (an older page's) the one the
+    kept Check took while the entry holds it, so one edit's calls ask one
+    Check's keys, else of that entry's characters the one whose fields the
+    edit keeps most of (an edit moves a field or a few), the first on a
+    tie; ``None``: ``folder`` is no installed entry's."""
     from azurkit.tools.characters import content as kit
 
-    if (entry := kit.entry_of(str(folder / Path(kit.RECIPES).name))) is None:
-        return None
-    rows = [row for row in kit.community() if row.entry == entry[0] and row.refusal is None]
-    kept = _CHECKED.get("last")
-    rows = [row for row in rows if kept is not None and kept["opened"] == (str(folder), row.name)] or rows
-    opened = []
+    entry = kit.entry_of(str(folder / Path(kit.RECIPES).name))
+    rows = [row for row in kit.community() if row.entry == entry[0]] if entry is not None else []
+    if opened is not None:
+        if (row := next((row for row in rows if row.name == opened), None)) is None:
+            raise ValueError(f"variant {name!r}: opened {opened!r}: " + (
+                "its folder is no installed community entry's" if entry is None else
+                f"community entry {entry[0]!r} holds no character of that name"))
+        if row.refusal is not None:   # as a Check by its name is refused
+            raise ValueError(row.refusal)
+        rows = [row]
+    else:
+        rows, kept = [row for row in rows if row.refusal is None], _CHECKED.get("last")
+        rows = [row for row in rows if kept is not None and kept["opened"] == (str(folder), row.name)] or rows
+    found = []
     for row in rows:
         try:
-            opened.append((row.name, _community(row.name, row.variant)))
+            found.append((row.name, _community(row.name, row.variant)))
         except (OSError, ValueError, KeyError):   # its file gone or altered since: the loader says why
             continue
     try:
-        return max(opened, key=lambda was: sum(k in recipe and recipe[k] == v for k, v in was[1].items()),
+        return max(found, key=lambda was: sum(k in recipe and recipe[k] == v for k, v in was[1].items()),
                    default=None)
     except RecursionError:   # nested past the stack: the loader refuses it by name
         return None
@@ -1110,7 +1126,8 @@ def variant_check(given: Mapping, *, progress: Callable[[dict], object] | None =
     ``variant_library.check``; a bar op, D980, D999): the variant ``given``
     holds (``{"iso", "name", "recipe", "folder", "packs"}``: a built-in's
     by ``name`` alone, an edit by its recipe and the folder its files are
-    in) dressed on the image as a build of it dresses it (``preview``'s
+    in, an edit of a community-only character with the name it was
+    ``opened`` as too) dressed on the image as a build of it dresses it (``preview``'s
     path; seconds, a detailed one minutes). ``{"refusal": why, "sha",
     "bones"}`` when it can't dress (its base's own bones, where its Jiggle
     tab's springs rows go), else its dress's ``log`` lines, its ``sha``
@@ -1686,7 +1703,8 @@ def _community(name: str, held) -> dict:
 def variant_read(given: Mapping) -> dict:
     """The recipe the Variants view has open (``{"name", "recipe",
     "folder"}``: its working name, yours or :data:`UNSAVED`, and the folder
-    its files are in, as a Check sends it) as the library would hold it
+    its files are in, as a Check sends it, a community-only character's
+    with the name it was ``opened`` as) as the library would hold it
     (``library.checked``, a species' name refused too), in the forms its
     Check reads it in (:func:`_as_opened`: an edited community-only
     character's, the forms it opened in, as its Check and Save as give;
@@ -1718,9 +1736,9 @@ def variant_read(given: Mapping) -> dict:
     folder = given.get("folder")
     if folder is not None and (not isinstance(folder, str) or not folder):
         return {"refusal": f"variant {name!r}: folder names no folder for its files (its library folder)"}
-    recipe = (_as_opened(recipe, Path(folder), name)[0] if folder   # the sha its Check, Save as and Build give
-              else _as_held(recipe, library.root() / name / library.RECIPE, name))
     try:
+        recipe = (_as_opened(recipe, Path(folder), name, given.get("opened"))[0] if folder   # its Check's and Build's sha
+                  else _as_held(recipe, library.root() / name / library.RECIPE, name))
         v = library.checked(library.text_of(name, dict(recipe)), name, library.root() / name / library.RECIPE)
         if name in library.species():
             raise ValueError(f"variant {name!r}: a species has that name, so a character can't name the variant")

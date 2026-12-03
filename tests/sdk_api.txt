@@ -735,7 +735,8 @@ The Variants editor's Check with game data (Modkit's
 ``variant_library.check``; a bar op, D980, D999): the variant ``given``
 holds (``{"iso", "name", "recipe", "folder", "packs"}``: a built-in's
 by ``name`` alone, an edit by its recipe and the folder its files are
-in) dressed on the image as a build of it dresses it (``preview``'s
+in, an edit of a community-only character with the name it was
+``opened`` as too) dressed on the image as a build of it dresses it (``preview``'s
 path; seconds, a detailed one minutes). ``{"refusal": why, "sha",
 "bones"}`` when it can't dress (its base's own bones, where its Jiggle
 tab's springs rows go), else its dress's ``log`` lines, its ``sha``
@@ -951,7 +952,8 @@ def variant_read(given: 'Mapping') -> 'dict':
 
 The recipe the Variants view has open (``{"name", "recipe",
 "folder"}``: its working name, yours or :data:`UNSAVED`, and the folder
-its files are in, as a Check sends it) as the library would hold it
+its files are in, as a Check sends it, a community-only character's
+with the name it was ``opened`` as) as the library would hold it
 (``library.checked``, a species' name refused too), in the forms its
 Check reads it in (:func:`_as_opened`: an edited community-only
 character's, the forms it opened in, as its Check and Save as give;

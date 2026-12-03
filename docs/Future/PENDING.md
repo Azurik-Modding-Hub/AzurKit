@@ -1394,7 +1394,8 @@ memory peaks stay strict. The gate writes both kinds of row to
     forms'~~ (4.70a): fixed by Step 4.91d (9e371d7d, AZ-879). The page's
     re-read and its JSON tab's Apply send the entry's folder, and
     `variant_read` reads the edit as the Check does, so the status line,
-    the Check and the Save as copy give one sha. Its edge left: 66.
+    the Check and the Save as copy give one sha. Its edge, 66, went with
+    Step 4.94a.
 54. **The water elemental's walk, timed by its feet** (4.90b, 4.90i):
     its bones disagree in every build (its right toe is carried, its
     foot_2 bones outrun the ground): at the sitting's band it slides 0.22
@@ -1489,18 +1490,12 @@ memory peaks stay strict. The gate writes both kinds of row to
     own-body sitting texts left `mode_grades.json`, so `MODE_SHARES` gives
     them good_noreht's and town_male_6's green; their own texts back would
     need another rule in AZ-492's test. Cosmetic.
-66. **An edited community character read after a Check of its sibling**
-    (4.91d's review and build; since 4.70a, edge only): `_opened_from`
-    prefers the character the kept Check took, so after a Check of another
-    character in the same entry the read and the Check take that sibling's
-    forms and Save as its own (the review's repro: 4e8aebd92e7f against
-    a55b9e456107). In the app or on the site a read may also run in
-    another process or worker than the Check, so two characters of equal
-    values in different forms could read apart. No shipped entry reaches
-    it (c8664d8's characters all take built-ins' names). INTERNALS'
-    Characters sentence and 4.91d's devlog bullet state the one sha
-    without this condition. A later fix: the page sends the opened
-    character's name with the folder, and `_opened_from` takes that one.
+66. ~~An edited community character read after a Check of its sibling~~
+    (4.91d's review and build; since 4.70a): fixed by Step 4.94a. The page
+    sends the opened character's name with its entry's folder, and
+    `_opened_from` takes that one, so the read, the Check and Save as give
+    one sha in any process or worker (the review's repro, 4e8aebd92e7f
+    against a55b9e456107, now gives a55b9e456107 for all three).
 67. **The skrits' run's thin margins** (batch 4.92's sitting and its
     skeptic; accepted): at 4.726 its run backward (`bw/run`) reads +0.364
     at rel 0.2 against the 0.37 bar, +0.379 on its four fixed-start passes
