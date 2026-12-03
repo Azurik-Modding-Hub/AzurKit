@@ -541,9 +541,9 @@ def test_an_edit_of_your_saved_copy_takes_the_parts_its_check_kept_though_the_pa
         usa_iso, tmp_path, monkeypatch):
     """Step 4.60b: a page hands a recipe back through JS, whose numbers write 1.0 as 1 and -0.0 as 0, and a part's key
     reads its specs by ``repr``; the sdk gives your variant's edit the forms its ``recipe.json`` holds where the
-    numbers are equal, so the first Check after an edit of yours (a colour) misses no stage (Step 4.93a: its size
-    too is kept by what its dress reads), as a Python caller's does, the sha the editor reads is its Build's, and a
-    Save keeps the file's forms, as Save as and New from this of it do."""
+    numbers are equal, so the first Check after an edit of yours (a colour) misses no stage, its size heard as taken
+    (Step 4.93a: kept by what its dress reads), as a Python caller's does, the sha the editor reads is its Build's, and
+    a Save keeps the file's forms, as Save as and New from this of it do."""
     mine, edit, paged = FORMED, FORMED | HUED, _paged
     assert paged(edit) == edit and json.dumps(paged(edit)) != json.dumps(edit)
     monkeypatch.setattr(library, "ROOT", tmp_path)
@@ -558,6 +558,7 @@ def test_an_edit_of_your_saved_copy_takes_the_parts_its_check_kept_though_the_pa
         answer = sdk.variant_check(_given(usa_iso, tmp_path, paged(recipe)))
         missed[label] = {stage for stage, counts in parts.HEARD.items() if counts["miss"]}
     assert answer["refusal"] is None and missed["as saved"] and missed["edited"] == set()
+    assert parts.HEARD["size"] == {"hit": 1, "miss": 0}
     assert sdk.variant_read({"name": "mine", "recipe": paged(mine)})["sha"] == library.find("mine").sha
     sdk.variant_save({"name": "mine", "recipe": paged(edit)})
     assert (tmp_path / "mine" / library.RECIPE).read_text(encoding="utf-8") == library.text_of("mine", edit)
@@ -570,8 +571,8 @@ def test_an_edit_of_a_community_only_character_takes_the_parts_its_check_kept_th
     """Step 4.70a: an installed entry's own character, edited, is sent unsaved from its entry's folder in the page's
     JS number forms; the sdk gives it the forms it opened in (``sdk._community``) wherever the numbers are equal, of
     its entry's characters the one whose fields the edit keeps most of (here not the first its file holds, a twin in
-    the page's forms with its arms moved), so the first Check after an edit of it (a colour) misses no stage, as
-    4.60b's of yours does (Step 4.93a)."""
+    the page's forms with its arms moved), so the first Check after an edit of it (a colour) misses no stage, its
+    size heard as taken, as 4.60b's of yours does (Step 4.93a)."""
     _entry(tmp_path, monkeypatch, {"mine_twin": _paged(FORMED) | {"arms": {"out_deg": 12.0}}, "mine_lord": FORMED})
     monkeypatch.setattr(parts, "STORE", None)
     monkeypatch.setattr(parts, "HEARD", {})
@@ -585,6 +586,7 @@ def test_an_edit_of_a_community_only_character_takes_the_parts_its_check_kept_th
         answer = sdk.variant_check({"iso": str(usa_iso), **given})
         missed[label] = {stage for stage, counts in parts.HEARD.items() if counts["miss"]}
     assert answer["refusal"] is None and len(missed["opened"]) > 1 and missed["edited"] == set()
+    assert parts.HEARD["size"] == {"hit": 1, "miss": 0}
 
 
 def test_an_edit_of_a_community_only_character_keeps_the_character_its_check_took_so_its_shape_and_colours_answer(

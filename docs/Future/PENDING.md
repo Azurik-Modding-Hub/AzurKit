@@ -1718,10 +1718,10 @@ memory peaks stay strict. The gate writes both kinds of row to
       size that isn't its dress's. The fix: add both to the key, or say why
       not in its docstring. It moves `parts.VERSION`, so it rides the next
       re-record.
-    - The 4.60b and 4.70a tests now expect an edit to miss no stage; they
-      could also expect `size` to be heard as taken.
-    - The Pyodide shipped-parts test still lets any `size:` key pass, though
-      the copies' size rows ship since 4.93c: drop that exception.
+    - ~~The 4.60b and 4.70a tests could also expect `size` to be heard as
+      taken~~: they do since Step 4.94b.
+    - ~~The Pyodide shipped-parts test still lets any `size:` key pass~~: its
+      exception is gone (Step 4.94b).
 33. **The parts re-record takes longer** (4.93b, 4.93c): the recorder asks
     each Check once more to list its parts, and the record and its `--check`
     took 9,175 and 8,545 s on a busy box (4.92d's record: 4,108 s). Two

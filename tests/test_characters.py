@@ -3093,7 +3093,7 @@ def test_a_fresh_dress_under_pyodide_asks_every_key_its_shipped_parts_are_kept_u
                   packages=(_pyodide.numpy(),))
     assert got["refusal"] is None and got["seen"], got
     rows = {row["part"] for row in shipped.table()["part"]}
-    assert sorted(key for key in got["seen"] if not key.startswith("size:") and key not in rows) == []
+    assert sorted(key for key in got["seen"] if key not in rows) == []
     with iso.Reader(usa_iso) as r:
         vanilla = r.read(CHARACTERS)
     assert record_goldens.apart(CHARACTERS, {CHARACTERS: out.read_bytes()}, _golden(G3["usa"])[case][CHARACTERS],
