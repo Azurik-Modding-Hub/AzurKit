@@ -3364,11 +3364,12 @@ class Sandbox:
     def down(self, keep: bool | None = None) -> dict:
         """Quit xemu over QMP (SIGTERM, then SIGKILL, to our own process
         only if it lingers), write ``baseline_after.txt`` and compare it
-        with ``baseline_before.txt``, free the slot, and delete W unless
-        ``keep``, a source changed (an incident: ``sources_equal`` is
-        False, and the CLI exits 1) or W holds a hung advance's sample
-        (``st["hang_probes"]``, AZ-451). An xemu that died before it keeps
-        its run log's tail (``_ended``)."""
+        with ``baseline_before.txt``, free the slot (and take a hold's
+        record, ``hold_for_sitting``), and delete W unless ``keep``, a
+        source changed (an incident: ``sources_equal`` is False, and the CLI
+        exits 1) or W holds a hung advance's sample (``st["hang_probes"]``,
+        AZ-451). An xemu that died before it keeps its run log's tail
+        (``_ended``)."""
         keep = (self.keep if keep is None else keep) or bool(self.st.get("hang_probes"))
         w = self.w
         if self.st.get("pid") and not self.alive():   # it stopped before the down: a death keeps its run log's tail
@@ -3387,6 +3388,7 @@ class Sandbox:
         res.update(self._baselines(), events=self.st.get("events", []))
         res.pop("kept")
         _drop_slot(w)
+        _take_held(held_dir() / f"{w.name}.json")   # a hold's record, with its slot: its reaper finds none
         self.st["down"] = now()
         if self.st.get("parked") and not keep:   # the parked starts' copies outside W (persist_parked)
             shutil.rmtree(l3.store() / "parked" / w.name, ignore_errors=True)

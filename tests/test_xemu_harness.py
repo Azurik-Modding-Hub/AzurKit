@@ -15,6 +15,7 @@ import json
 import math
 import os
 import re
+import shutil
 import struct
 import threading
 from concurrent.futures import ThreadPoolExecutor
@@ -325,6 +326,45 @@ def test_the_sitting_kit_and_its_model_rows_pass_their_offline_selftests_with_no
     module = {"sitting": sitting, "sittings.model_kit": model_kit}[kit]
     assert module.selftest() == 0, "\n".join(line for line in capsys.readouterr().out.splitlines()
                                              if line.startswith("FAIL"))
+
+
+@pytest.mark.xemu
+def test_a_held_sandbox_downed_by_hand_is_listed_held_no_more_and_one_kept_outlives_its_holds_reaper(
+        tmp_path, monkeypatch, capsys):
+    """PENDING's 10.28: ``oracle down`` on a sandbox held for its sitting's next run (``hold_for_sitting``) took its
+    slot and W but left its hold's record, so ``oracle slots`` still listed it as held until the hold's reaper ran, and
+    with ``--keep`` that reaper deleted the W it had kept. A down takes the record too. No xemu, no reaper started."""
+    from types import SimpleNamespace
+
+    from devkit.xemu import oracle   # macOS's own calls: imported here, as the harness
+
+    monkeypatch.setattr(oracle, "SLOTS", tmp_path / "slots")
+    monkeypatch.setattr(oracle, "idle_fraction", lambda: None)
+    monkeypatch.setattr(oracle, "delete_sandbox", shutil.rmtree)
+    monkeypatch.setattr(oracle.Sandbox, "_quit", lambda self, relaunch=False: {"quit": "qmp"})
+    monkeypatch.setattr(oracle.Sandbox, "_baselines", lambda self: {"sources_equal": True, "kept": False})
+
+    def held() -> list[str]:
+        capsys.readouterr()
+        assert oracle.main(["slots"]) == 0
+        return json.loads(capsys.readouterr().out)["held"]
+
+    gone, kept = (tmp_path / f"azx-held.{name}" for name in ("gone", "kept"))
+    for w in (gone, kept):
+        w.mkdir()
+        (w / "xemu.toml").write_text(oracle.scratch_toml(oracle._SAMPLE_TOML.format(fx=tmp_path), str(w), None),
+                                     encoding="utf-8")
+        (w / "sandbox.json").write_text(json.dumps(
+            {"W": str(w), "group": "held", "app": str(oracle.KEPT_APP), "disc": None, "out": None, "hdd": None,
+             "fixtures": str(tmp_path), "launches": 1, "pid": 4321, "events": []}), encoding="utf-8")
+        oracle._write_slot(w, {"pid": 4321})
+        with monkeypatch.context() as no_reaper:
+            no_reaper.setattr(oracle.subprocess, "Popen", lambda *a, **k: SimpleNamespace(pid=0))
+            assert oracle.Sandbox.attach(w).hold_for_sitting("ev", {}, hold_s=5.0)["held"]
+    assert held() == [gone.name, kept.name]
+    assert oracle.main(["down", str(gone)]) == 0 and oracle.main(["down", str(kept), "--keep"]) == 0
+    assert held() == [] and not gone.exists()
+    assert oracle.unhold(kept, 0) == 0 and kept.exists()   # its reaper's time come
 
 
 @pytest.mark.xemu

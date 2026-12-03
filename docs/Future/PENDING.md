@@ -1683,8 +1683,9 @@ memory peaks stay strict. The gate writes both kinds of row to
     platform's (0x19C810, 0x19EA38), each read from its two writers in both
     XBEs, so the kit's live-critter check passes a Europe critter.
 28. **The xemu kit's small gaps** (4.88a's sitting, 4.89a, 4.89b):
-    `oracle slots` still lists a sandbox as held after `oracle down`
-    removed it; the free camera stops about 5 cm short of its height
+    ~~`oracle slots` still lists a sandbox as held after `oracle down`
+    removed it~~ (fixed by Step 4.94b: a down takes the hold's record with
+    its slot); the free camera stops about 5 cm short of its height
     target under trigger input; `model_kit._phases` needs the capture's
     `xz` field; the floor cast's armed set is a set, not a multiset
     (over-strict only), and its in-capture path has run only on a
