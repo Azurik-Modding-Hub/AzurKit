@@ -1006,7 +1006,7 @@ def test_l3_runs_an_input_string_with_the_poll_camera_teleport_and_resets(tmp_pa
     assert sim.k == 0 and sim.run([Pad((0.0, 1.0), y)]) == rows[:1]
 
 
-@pytest.mark.parametrize("fast", [False, True], ids=["l3", "fastl3"])
+@pytest.mark.parametrize("fast", [None, "python", "c"], ids=["l3", "fastl3", "fastl3-c"])
 def test_a_whole_step_holds_an_early_pad_from_the_frames_start_where_a_popup_that_stops_the_update_reads_it(
         tmp_path, monkeypatch, fast):
     """Step 4.85b: the hint popup stops the player's update (``no player update``), so a pad written at the update's
@@ -1014,12 +1014,15 @@ def test_a_whole_step_holds_an_early_pad_from_the_frames_start_where_a_popup_tha
     ``step(early=)`` writes that pad's floats there, after the poll's latch pass (A's latch, its float 0 the frame
     before, is freed first) in place of its neutral write: the scene tick sees A, the popup closes and the next
     step's update runs.  Unset, the popup stays up as before; a player tick or a step inside the snapshot's own
-    frame refuses one.  FastL3 passes it to L3's whole step."""
-    from devkit.reach.l3_fast import FastL3
+    frame refuses one, and a bad one is refused before the poll writes.  FastL3 passes it to L3's whole step, and
+    with its C step on (``FASTL3_STEP=c``: a player tick without ``deep``) still refuses one rather than drop it in
+    C (Step 4.97c, 4.85b's review)."""
+    from devkit.reach.l3_fast import FastL3, step_lib
     from devkit.sim import l3
     from devkit.sim.l3 import L3, L3Error, Pad, read_snapshot
 
-    monkeypatch.setenv("FASTL3_STEP", "python")
+    assert fast != "c" or step_lib() is not None, "the C step needs the ziglang wheel (uv sync)"
+    monkeypatch.setenv("FASTL3_STEP", fast or "python")
     ent, upd, pv, up = 0x100000, 0x8C230, l3.CONTROLLER_STATE, 0x1000B0
 
     def u32(op: bytes, va: int) -> bytes:
@@ -1045,6 +1048,9 @@ def test_a_whole_step_holds_an_early_pad_from_the_frames_start_where_a_popup_tha
         sim.step(a)                                            # the row's own A, at an entry that never comes
     assert sim.u32(ent + 0xA0) == 0 and sim.u32(up) == 1
     sim.write(pv + 0x48, b"\x01")                               # A latched; its float read 0 the frame before
+    with pytest.raises(ValueError, match="unknown buttons"):
+        sim.step(early=Pad(buttons=frozenset({"jump"})))       # refused before the latch pass frees A's latch
+    assert sim.read(pv + 0x48, 1) == b"\x01"
     with pytest.raises(L3Error, match="update didn't run"):
         sim.step(early=a)
     assert (sim.u32(ent + 0xA0), sim.u32(up), sim.read(pv + 0x48, 1), sim.u32(pv + 0x18)) == (
@@ -1058,7 +1064,9 @@ def test_a_whole_step_holds_an_early_pad_from_the_frames_start_where_a_popup_tha
             sim.step(a)
     assert sim.u32(up) == 1 and sim.u32(ent + 0xA0) == 0
     ticks = make(scene=False)
+    ticks.deep = False                                         # FastL3 steps such a tick in C, with C on
     ticks.step()
+    assert not fast or (ticks.walk != {"mode": 0}) == (fast == "c")   # FASTL3_STEP=c loads the C step
     with pytest.raises(ValueError, match="early pad needs a whole step"):
         ticks.step(early=a)
 

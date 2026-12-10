@@ -1014,6 +1014,7 @@ class L3:
             raise ValueError("the snapshot names no player entity (its meta 'entity')")
         pv = self.pad_va()
         entry = ((pv, pad_floats(pad)), *((va, bytes(d)) for va, d in writes))
+        polled = bytes(0x48) if early is None else pad_floats(early)   # a bad early pad refused before any write
         if early is not None and not (self.scene and not self._polled and self.k > self._first):
             raise ValueError("an early pad needs a whole step at a frame's start (scene=True, past the snapshot's "
                              "own frame): nothing else reads the pad before the player update's entry")
@@ -1022,7 +1023,7 @@ class L3:
             floats = struct.unpack("<12f", self.read(pv + 0x18, 0x30))
             latch = self.read(pv + 0x48, 12)
             self.write(pv + 0x48, bytes(0 if f == 0.0 else b for f, b in zip(floats, latch)))
-            self.write(pv, bytes(0x48) if early is None else pad_floats(early))
+            self.write(pv, polled)
             if self._stream_pending():   # the main loop's stream poll: the reads done since go to their owners
                 self._run(STREAM_POLL, (), {}, POLL_US)
         self._polled = False
