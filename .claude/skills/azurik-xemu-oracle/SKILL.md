@@ -136,7 +136,7 @@ volume it silently copies whole): `AZURIK_XEMU_SANDBOXES`, else `/tmp` where
 it shares the fixtures' volume, else `xemu-sandboxes` beside their real folder.
 A build you boot by hand (`boot-build`, `s.boot`) goes on that volume too, in
 `sandbox_dir("<name>-builds.")` or under `$TMPDIR` (the owner's is on it,
-D1387), so `stage` clones it; from a bare `/tmp` it copies the whole disc.
+D1387), so `stage` clones it; from `/tmp` on another volume it copies the whole disc.
 Waiting sittings start first come, first served (Step X.8): each takes a
 ticket in `/tmp/azx-xemu-slots/queue/` and only the earliest live one
 may start when the rule allows. Every new

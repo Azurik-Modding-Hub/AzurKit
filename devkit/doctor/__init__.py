@@ -58,7 +58,8 @@ def run(root: Path = ROOT) -> int:
     for name, check in checks:
         try:
             print(f"ok    {name}: {check()}")
-        except Exception as exc:  # a doctor reports every failure; it never stops at the first
+        except (Exception, SystemExit) as exc:  # a doctor reports every failure; it never stops at the first (a
+            # refusal by name, such as a relative AZURIK_XEMU_SANDBOXES, exits SystemExit)
             failed += 1
             print(f"FAIL  {name}: {exc}")
     print(_disk_line())
