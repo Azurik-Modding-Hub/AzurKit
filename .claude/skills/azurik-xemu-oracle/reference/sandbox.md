@@ -79,7 +79,7 @@ their `SHA256SUMS.txt` (§7); the HDD's line changes whenever the owner
 adds a state.
 
 ```bash
-W=$(mktemp -d /tmp/azx-oracle.XXXXXX); echo "$W"
+W=$(uv run --locked python -c 'from devkit.xemu.oracle import sandbox_dir; print(sandbox_dir("azx-oracle."))'); echo "$W"   # the sandbox root, on the fixtures' volume: real clones
 FX="${AZURIK_XEMU_FIXTURES:-$HOME/Library/Application Support/AzurKit/xemu-fixtures}"   # D98
 ISO=$(uv run --locked python -c 'from devkit.xemu.oracle import vanilla_iso; print(vanilla_iso())') && echo "$ISO"   # or a build, or "$FX/vanilla.iso" (the same disc)
 ORIG=("$FX/xbox_hdd.qcow2" "$FX/xemu.toml" "$FX/eeprom.bin" "$FX/mcpx_1.0.bin" "$FX/Complex_4627v1.03.bin" "$ISO")

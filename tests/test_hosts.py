@@ -4691,12 +4691,12 @@ def test_play_finds_xemu_tells_the_fork_from_upstream_and_launches_it_private_wi
     v016 = _fake_xemu(tmp_path, "v", FORK_BODY.replace(b"0.15.1-51-g68b69fc3ca", b"0.16"))
     assert xemu.describe(v016).label == "xemu 0.16 (fork)"    # an x.y release
     assert [(x.path, x.pid) for x in found] == [(fork, 77), (upstream, None)]   # the running one's bundle
-    sandbox = "/private/tmp/azx-grp.a1b2/xemu.app/Contents/MacOS/xemu"     # an agent's xemu sandbox
+    sandbox = "/work/xemu-sandboxes/azx-grp.a1b2/xemu.app/Contents/MacOS/xemu"   # an agent's xemu sandbox
     ps = {"comm": f"  77 501 /A/xemu.app/Contents/MacOS/xemu\n  78 501 /B/xemu.app/Contents/MacOS/xemu\n"
                   f"  79 501 /bin/zsh\n  80 501 {sandbox}\n  81 502 /C/xemu.app/Contents/MacOS/xemu\n",
           "args": "  77 501 /A/xemu.app/Contents/MacOS/xemu\n"
                   "  78 501 /B/xemu.app/Contents/MacOS/xemu -name xemu-fork-auto\n"
-                  f"  80 501 {sandbox} -config_path /private/tmp/azx-grp.a1b2/xemu.toml\n"
+                  f"  80 501 {sandbox} -config_path /work/xemu-sandboxes/azx-grp.a1b2/xemu.toml\n"
                   "  81 502 /C/xemu.app/Contents/MacOS/xemu\n"}            # 81: another account's
     fake_ps = lambda argv, **_k: types.SimpleNamespace(stdout=ps[argv[-1].split(",")[-1].rstrip("=")])   # noqa: E731
     assert xemu.running_xemus("darwin", run=fake_ps, uid=501) == [(Path("/A/xemu.app/Contents/MacOS/xemu"), 77)]

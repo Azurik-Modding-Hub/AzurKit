@@ -132,6 +132,35 @@ _COMMON_GIT = _git_common_dir()
 # would go if portable mode failed, is only listed before and after.
 FIXTURES = Path(os.environ.get("AZURIK_XEMU_FIXTURES")
                 or user_data_path("AzurKit", appauthor=False) / "xemu-fixtures").expanduser()
+# Where sandboxes go (Step 4.97a): on the fixtures' volume, as an APFS clone can't cross volumes (``cp -c`` from
+# another volume exits 0 having copied the whole file: 6.5 GB of fixtures a sandbox, measured 12-09). A sandbox's W,
+# its sitting's private folder and builds scratch, each of which takes clones or gives them (the L3 store's warm drives
+# and parked starts), go in ``sandbox_root``; the slots folder (SLOTS), which takes no clone, stays in /tmp, one for
+# every checkout.
+SANDBOXES_ENV, SANDBOX_DIR, TMP = "AZURIK_XEMU_SANDBOXES", "xemu-sandboxes", Path("/tmp")
+
+
+def sandbox_root(fixtures: Path | None = None) -> Path:
+    """Where a sandbox on ``fixtures`` (default ``FIXTURES``) goes: the folder ``AZURIK_XEMU_SANDBOXES`` names, else
+    ``TMP`` when it is on the fixtures' real folder's volume (or no fixtures stand there: nothing to clone), else
+    ``SANDBOX_DIR`` beside that real folder, on its volume."""
+    if env := os.environ.get(SANDBOXES_ENV):
+        return Path(env).expanduser()
+    try:
+        real = Path(fixtures or FIXTURES).resolve(strict=True)
+        if real.stat().st_dev == TMP.stat().st_dev:
+            return TMP
+    except OSError:
+        return TMP
+    return real.parent / SANDBOX_DIR
+
+
+def sandbox_dir(prefix: str, fixtures: Path | None = None) -> Path:
+    """A new folder (mode 700) named ``prefix`` and a random tail in ``sandbox_root(fixtures)``, made (mode 700) when
+    missing."""
+    root = sandbox_root(fixtures)
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=root))
 # The fork build every sandbox runs by default (D184; Steps X.14, X.22, X.26, X.30, X.32, X.40, X.43, X.61, X.66,
 # X.71, X.72, X.94): the owner's local build three commits past the fork's v0.16.4 (0.16.4-3-g95e7ffc7ec, a PGO arm64
 # build; D894), with headless and deterministic (-icount) modes, QMP status, display, checkpoint, advance and dump
@@ -1058,8 +1087,12 @@ def finish_held(p: Path) -> bool:
     if not _take_held(p):
         return False
     _drop_slot(w)
-    if w.is_dir():
-        delete_sandbox(w)
+    try:
+        if w.is_dir():
+            delete_sandbox(w)
+    except RuntimeError as e:   # a W outside the sandbox root (a hold an older checkout made in /tmp): kept
+        log(f"held sandbox {w.name} downed, its W kept: {e}")
+        return True
     log(f"held sandbox {w.name} downed: no run claimed it")
     return True
 
@@ -1096,16 +1129,25 @@ def unhold(w: Path, after: float) -> int:
 
 def delete_sandbox(w: Path) -> None:
     """Delete a sandbox folder W directly (D147: delete, don't trash). Only a
-    harness folder qualifies: a ``azx-*`` directory under /tmp that is not the
-    slots folder; anything else is refused by name."""
+    harness folder qualifies: an ``azx-*`` directory under the sandbox root
+    (``sandbox_root``; both resolved, so a link to a folder outside it is
+    refused) that is not the slots folder; anything else is refused by name."""
     p = Path(w).resolve()
-    tmp = Path("/tmp").resolve()
-    if not (p.name.startswith("azx-") and tmp in p.parents and p != SLOTS.resolve() and p.is_dir()):
-        raise RuntimeError(f"refusing to delete {w}: not a harness sandbox folder under /tmp")
+    root = sandbox_root().resolve()
+    if not (p.name.startswith("azx-") and root in p.parents and p != SLOTS.resolve() and p.is_dir()):
+        raise RuntimeError(f"refusing to delete {w}: not a harness sandbox folder under {root}")
     shutil.rmtree(p)
 
 
-_SANDBOX_APP = re.compile(r"(?:/private)?/tmp/azx-[^/\s]+/xemu\.app/Contents/MacOS/xemu(?:\s|$)")
+def _sandbox_app() -> re.Pattern:
+    """A sandbox's xemu command: its app in an ``azx-*`` folder of the sandbox root (``sandbox_root``, spelled as
+    given or resolved), or of /tmp (or /private/tmp), where a checkout from before Step 4.97a makes them."""
+    roots = {str(p).rstrip("/") for r in (sandbox_root(), TMP) for p in (r, r.resolve())}
+    alt = "|".join(re.escape(r) for r in sorted(roots, key=len, reverse=True))
+    return re.compile(rf"(?:{alt})/azx-[^/\s]+/xemu\.app/Contents/MacOS/xemu(?:\s|$)")
+
+
+_SANDBOX_APP = _sandbox_app()
 
 
 _FORK_AUTO = re.compile(r"\s-name\s+xemu-fork-auto(?:\s|$)")
@@ -1124,7 +1166,7 @@ def fork_auto_xemus(procs: dict[int, str] | None = None) -> list[int]:
 
 def foreign_xemus(procs: dict[int, str] | None = None) -> list[int]:
     """The running xemu processes (``{pid: command}``) that aren't an
-    oracle sandbox (an app in a ``/tmp/azx-*`` folder) or the fork's automation (``fork_auto_xemus``): the
+    oracle sandbox (an app in an ``azx-*`` folder: ``_SANDBOX_APP``) or the fork's automation (``fork_auto_xemus``): the
     owner's own, or someone's ad-hoc copy."""
     if procs is None:
         procs = {p: pid_command(p) for p in xemu_pids()}
@@ -1133,8 +1175,9 @@ def foreign_xemus(procs: dict[int, str] | None = None) -> list[int]:
 
 
 def sandbox_pids(procs: dict[int, str] | None = None, held: list[dict] | None = None) -> set[int]:
-    """The running sandboxes: every xemu whose app is in a ``/tmp/azx-*``
-    folder, and every registered slot's process that still runs its W's app."""
+    """The running sandboxes: every xemu whose app is in an ``azx-*``
+    folder of the sandbox root or /tmp (``_SANDBOX_APP``), and every
+    registered slot's process that still runs its W's app."""
     if procs is None:
         procs = {p: pid_command(p) for p in xemu_pids()}
     pids = {p for p, c in procs.items() if _SANDBOX_APP.match(c)}
@@ -3015,7 +3058,7 @@ class Sandbox:
         self._refuse_niced()
         disc = boot_disc(self.disc, self.fixtures)
         sources = fixture_files(self.fixtures, self.hdd)
-        self.w = w = Path(tempfile.mkdtemp(prefix=f"azx-{self.group}.", dir="/tmp"))
+        self.w = w = sandbox_dir(f"azx-{self.group}.", self.fixtures)   # on the fixtures' volume: real clones
         lock, asked, t_ask = None, now(), time.monotonic()
         try:
             lock = take_slot(w, self.wait_s, demo=self.owner_pad is not None, window=self.headless == "0")
@@ -4941,8 +4984,8 @@ class Sandbox:
         return d
 
     def persist_parked(self) -> Path:
-        """Keep the parked starts past a reboot, which clears /tmp and W
-        with it: W's HDD clone (its ``savevm`` tags inside) and each parked
+        """Keep the parked starts past a reboot, which ends W's xemu (and
+        clears W where W is in /tmp): W's HDD clone (its ``savevm`` tags inside) and each parked
         disc, APFS-cloned into ``parked_dir()``, and ``parked.json`` (the
         tags and their discs). The guest is halted (the VM stopped, its
         drive flushed). ``Sandbox(hdd=<dir>/xbox_hdd.qcow2)`` and
@@ -7150,7 +7193,7 @@ def selftest() -> int:
             return e
         return None
 
-    tmp = Path(tempfile.mkdtemp(prefix="azx-selftest.", dir="/tmp"))
+    tmp = sandbox_dir("azx-selftest.")   # in the sandbox root, as a W: down deletes only an azx folder there
     real_slots, real_suite, real_press, real_take_slot = SLOTS, SUITE_LOCKS, press, take_slot
     real_xemu_pids, real_admission, real_waits, real_demo = xemu_pids, admission, (READY_S, LOADED_S), OWNER_DEMO
     real_idle, real_disk_wait, real_sha_cache, real_requests = idle_fraction, disk_wait, SHA_CACHE, FORK_REQUESTS
@@ -7917,16 +7960,18 @@ def selftest() -> int:
         check("slots: both register; a deleted W's slot is dropped",
               both == [str(w), str(w2)] and [x["W"] for x in slots()] == [str(w)]
               and not (SLOTS / f"{w2.name}.json").exists())
-        procs = {101: "/tmp/azx-grp.a1b2/xemu.app/Contents/MacOS/xemu -config_path /tmp/azx-grp.a1b2/xemu.toml",
-                 102: "/private/tmp/azx-s6-old.c3d4/xemu.app/Contents/MacOS/xemu -gdb tcp:127.0.0.1:5",
+        gw = sandbox_root() / "azx-grp.a1b2"   # a W where up makes them
+        procs = {101: f"{gw}/xemu.app/Contents/MacOS/xemu -config_path {gw}/xemu.toml",
+                 102: "/private/tmp/azx-s6-old.c3d4/xemu.app/Contents/MacOS/xemu -gdb tcp:127.0.0.1:5",   # pre-4.97a's
                  202: "/Applications/xemu.app/Contents/MacOS/xemu",
                  203: "/tmp/play.e5f6/xemu.app/Contents/MacOS/xemu -config_path /tmp/azx-x.1/xemu.toml",
+                 204: "/elsewhere/azx-mine.1/xemu.app/Contents/MacOS/xemu",   # an azx folder outside the roots
                  301: "/tmp/xt/r3/base.app/Contents/MacOS/xemu -name xemu-fork-auto -config_path /tmp/xbd.1/xemu.toml",
                  302: "/tmp/xt/int/p1.app/Contents/MacOS/xemu -config_path /tmp/xbd.2/xemu.toml -name xemu-fork-auto -S",
                  303: "/tmp/xt/a.app/Contents/MacOS/xemu -name xemu-fork-autox"}
-        check("slots: an xemu outside a /tmp/azx-* sandbox is foreign, one inside counts as running, and one "
-              "named xemu-fork-auto is the fork's load, not the owner's (D248)",
-              foreign_xemus(procs) == [202, 203, 303] and fork_auto_xemus(procs) == [301, 302]
+        check("slots: an xemu outside an azx-* sandbox of the sandbox root (or /tmp's) is foreign, one inside counts "
+              "as running, and one named xemu-fork-auto is the fork's load, not the owner's (D248)",
+              foreign_xemus(procs) == [202, 203, 204, 303] and fork_auto_xemus(procs) == [301, 302]
               and sandbox_pids(procs) == {101, 102})
         a = _try_lock()
         b = _try_lock()
@@ -8216,10 +8261,10 @@ def selftest() -> int:
               and old_reads[1:] == (b"\xab" * 0x20, [b"\xab" * 4])
               and armed_sent == ["?", *(f"Z0,{va:x},1" for va in five)] and rewrites == {False: five}
               and sg.sent == ["c"], f"{new_got} {old_got} {rewrites}")
-        argv = xemu_argv(Path("/tmp/azx-grp.a1b2"), 40001)
+        argv = xemu_argv(gw, 40001)
         boxes = [Sandbox("h"), Sandbox("h", headless="0", owner_pad=1)]
         for b in boxes:
-            b.w, b.st = Path("/tmp/azx-grp.a1b2"), {"owner_pad": b.owner_pad}
+            b.w, b.st = gw, {"owner_pad": b.owner_pad}
         plain, demo_argv = (b.argv(40001) for b in boxes)
         check("launch: xemu under nice -n 10, an owner demo's at normal priority (Step X.34), and either's exec'd "
               "command reads as a sandbox",
@@ -8263,7 +8308,7 @@ def selftest() -> int:
               "hmp_command reads its reply, and a hung advance's probe asks it 'info status' after the sample, ps and "
               "lsof",
               leaked == [] and {"XEMU_PFIFO_LOCK_BATCH", "XEMU_VBLANK_KQUEUE", "XEMU_PFIFO_FUSE"} <= set(NOT_INHERITED)
-              and ["-monitor", f"unix:/tmp/azx-grp.a1b2/{HMP_SOCK},server,nowait"] == argv[-2:]
+              and ["-monitor", f"unix:{gw}/{HMP_SOCK},server,nowait"] == argv[-2:]
               and status == "VM status: paused (debug)" and heard == [b"info status\n"] * 2
               and probed.index("$ lsof") < probed.index("$ hmp info status\nVM status: paused (debug)"),
               f"{leaked} {argv[-2:]} {status!r} {heard}")
@@ -8525,7 +8570,7 @@ def selftest() -> int:
         # port by xemu-input-bind once xemu is ready (nothing plugged: the pad follows its port across loads, no
         # replug), its scratch config binding nothing of the owner's; every sandbox on a build with it loads with
         # XEMU_LOADVM_ADD_PADS, so a demo's state plugs the pads it holds in a replay sandbox
-        live_argv = xemu_argv(Path("/tmp/azx-grp.a1b2"), 40001, live_pads=True)
+        live_argv = xemu_argv(gw, 40001, live_pads=True)
         live_env = xemu_env(w, live_pads=True, add_pads=True)
         bad_live = [_err(Sandbox, "h", live_pads=True, **kw) for kw in (
             {"headless": "1", "deterministic": True}, {"headless": "0", "owner_pad": 1}, {"headless": "null"})]
@@ -8550,7 +8595,8 @@ def selftest() -> int:
         (w / "sandbox.json").write_text(json.dumps(
             {"W": str(w), "group": "st", "app": str(KEPT_APP), "disc": str(fx / "vanilla.iso"),
              "out": None, "hdd": None, "fixtures": str(fx)}), encoding="utf-8")
-        typed = w.resolve()   # /private/tmp/..., as `pwd -P` prints it
+        typed = tmp / "typed-w"   # W through a link, as another spelling (/private/tmp for /tmp) reaches it
+        typed.symlink_to(w)
         check("attach: W is the path up launched xemu by, whatever form the caller typed",
               str(typed) != str(w) and Sandbox.attach(typed).w == w, f"{typed}")
         # held sandboxes (Step X.81d): a sitting's run that ends holds its sandbox (its xemu quit, the sources checked,
@@ -10984,7 +11030,7 @@ def main(argv: list[str] | None = None) -> int:
     j.add_argument("--ticks", type=int, default=30, help="player ticks to record (default 30)")
     u = sub.add_parser("up", help="start a sandbox (the fork build, null and deterministic: its guest waits for the "
                        "first loadvm), leave it running and print its W")
-    u.add_argument("group", help="a short name for W (/tmp/azx-<group>.*)")
+    u.add_argument("group", help="a short name for W (<the sandbox root>/azx-<group>.*: oracle slots' root)")
     u.add_argument("--out", type=Path, help="where labelled captures and the baselines go (default W)")
     add_owner_pad_arg(u)
     d = sub.add_parser("down", help="quit, compare the baselines, free the slot, delete W")
@@ -11074,7 +11120,8 @@ def main(argv: list[str] | None = None) -> int:
                else (demo and demo_admission(demo, procs)) or admission(sandboxes(procs), idle, n, free))
         if queue:
             why = f"{len(queue)} sitting(s) wait first (first come, first served)" + (f"; and {why}" if why else "")
-        log(json.dumps({"slots": slots(), "held": sorted(q.stem for q in held_dir().glob("azx-*.json")),
+        log(json.dumps({"root": str(sandbox_root()), "slots": slots(),
+                        "held": sorted(q.stem for q in held_dir().glob("azx-*.json")),
                         "running_sandbox_pids": running, "foreign_xemus": foreign,
                         "fork_auto_xemus": auto, "owner_demo": demo,
                         **({"demo_budget": xemu_queue.demo_budget(), "background_pids": background} if demo else {}),

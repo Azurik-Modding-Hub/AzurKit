@@ -3182,6 +3182,12 @@ are the Characters section's.
   observation; the pad). It keeps Modkit's folders (`/tmp/azx-xemu-slots`,
   the owner-demo lease, the store) and its admission watches both repos'
   suite locks, so both harnesses share one D108 budget while Modkit lives.
+  A sandbox's W, its sitting's private folder and builds scratch go on the
+  fixtures' volume (`oracle.sandbox_root`, Step 4.97a: `AZURIK_XEMU_SANDBOXES`,
+  else `/tmp` when it shares the fixtures' volume, else `xemu-sandboxes`
+  beside their real folder), since an APFS clone can't cross volumes and
+  `cp -c` silently copies whole there; `down` deletes only an `azx-*`
+  folder under that root, resolved, and the slots folder stays in `/tmp`.
   A sitting runs on its kit (Step 4.14a3): `python -m devkit xemu sitting`
   (a spec's cases, or a serve its drivers run in), the model-swap rows
   (`devkit/xemu/sittings/model_kit.py`: the frame's cost warned, never

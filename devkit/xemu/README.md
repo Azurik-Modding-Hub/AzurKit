@@ -69,6 +69,17 @@ clones or launches from the owner's own xemu files (`OWNER_XEMU`,
 xemu's pref dir, which it only lists) or from the xemu fork's own
 fixtures (set up for a modded disc);
 never point `AZURIK_XEMU_FIXTURES` at either (D98).
+
+**The sandbox root (Step 4.97a).** An APFS clone can't cross volumes:
+`cp -c` from another volume exits 0 having copied the whole file (6.5 GB
+of fixtures a sandbox). So a sandbox's W, its sitting's private folder and
+builds scratch, which take clones or give them (the L3 store's warm drives
+and parked starts), go on the fixtures' volume, in `sandbox_root()`: the
+folder `AZURIK_XEMU_SANDBOXES` names, else `/tmp` when `/tmp` is on the
+volume of the fixtures' real folder (or no fixtures stand there), else
+`xemu-sandboxes` beside that real folder (made mode 700). `slots` prints
+it as `root`. The slots folder, `/tmp/azx-xemu-slots`, takes no clone and
+stays in `/tmp`, one for every checkout.
 `AZURIK_XEMU_HDD=<qcow2>` clones that HDD instead: an agent's private
 drive of `vanilla-rzp-*` states (Q250), never one of the owner's own
 xemu files. Every sandbox (`up`, `jump`, the kit) clones the fork build
@@ -182,8 +193,9 @@ uv run --locked python -m devkit xemu oracle tags                      # the ora
   waiter renews its ticket at every check, and a ticket whose process
   is gone or that went unrenewed for 2 minutes is removed;
 - no other sandbox is launching (`/tmp/azx-xemu-slots/launch.lock`);
-- no xemu runs but sandboxes: an xemu whose app isn't in a `/tmp/azx-*`
-  folder is the owner's or someone's own copy, unless its command holds
+- no xemu runs but sandboxes: an xemu whose app isn't in an `azx-*`
+  folder of the sandbox root (or of `/tmp`, where checkouts before
+  Step 4.97a make them) is the owner's or someone's own copy, unless its command holds
   `-name xemu-fork-auto`: that is the fork's automation (D248), which
   counts only through the cores it uses, and `slots` lists it as
   `fork_auto_xemus`;
@@ -257,8 +269,8 @@ uv run --locked python -m devkit xemu oracle tags                      # the ora
   - at least 8 GiB of RAM is free (`vm_stat`'s free and speculative
     pages).
 
-A running sandbox is an xemu whose app is in a `/tmp/azx-*` folder
-or a registered slot whose process still runs; a
+A running sandbox is an xemu whose app is in an `azx-*` folder of the
+sandbox root (or of `/tmp`) or a registered slot whose process still runs; a
 slot held with no xemu running (launching, or kept, below) counts as one
 too.
 
@@ -314,7 +326,8 @@ A sandbox (`up`, and `jump` inside):
 2. records sha256, mtime and size of the HDD, EEPROM, boot ROM, BIOS,
    the fixtures' `xemu.toml`, the app's `xemu` binary and the disc,
    plus the mtime and size of every entry of xemu's pref dir, in
-   `$W/baseline_before.txt` (`$W` = a new `/tmp/azx-<group>.*`), and
+   `$W/baseline_before.txt` (`$W` = a new `azx-<group>.*` in the
+   sandbox root), and
    notes any fixtures `SHA256SUMS.txt` line those hashes don't match
    (since Step X.95 each sha256 is `file_sha256`'s: a source standing
    as it was last hashed, by its content key, its path with its device,
@@ -1149,7 +1162,7 @@ with xs.Sitting("roll", step="X.9") as s:      # queued for a slot; a private fo
 
 `Sitting(name, step=, ev=, wait_s=, lease_s=, keep=)` takes a slot through the
 harness's queue (`Sandbox.up`, default wait 4 h), makes a private folder
-(`/tmp/<name>-sit.*`, mode 700) and uses the evidence folder `ev` (default
+(`<name>-sit.*` in the sandbox root, mode 700) and uses the evidence folder `ev` (default
 `xemu-oracle-<date>-<name>/` in `$EV`: `results/runs.jsonl`, `captures/`,
 `logs/session.log`, `REPORT.txt`). Its teardown always runs, after an
 exception, SIGTERM or SIGHUP too: `down` (the baseline check), the

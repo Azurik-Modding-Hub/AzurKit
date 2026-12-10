@@ -19,12 +19,12 @@ live here, on the harness (``devkit/xemu/oracle.py``) and the RAM recipes
     uv run --locked python -m devkit xemu sitting queue <file> <name>... --ev DIR       # drivers on N serves at once
     uv run --locked python -m devkit xemu sitting selftest                             # offline checks
 
-A sitting's public results go to its evidence folder (``xemu-oracle-<date>-<name>/`` in ``$EV``: ``results/runs.jsonl``,
-``captures/``, ``logs/session.log``, ``REPORT.txt``); positions stay in memory and in the private folder
-(``/tmp/<name>-sit.*``, mode 700, deleted at teardown): a capture's public copy has every position relative to its
-first row. Dev only (devkit, Step 4.14a3), never a player's verb; pytest runs only its offline ``selftest``
-(``tests/test_xemu_harness.py``, marked ``xemu``), which launches no xemu (D11); the sandbox rules are the
-``azurik-xemu-oracle`` skill's.
+A sitting's public results go to its evidence folder (``xemu-oracle-<date>-<name>/`` in ``$EV``:
+``results/runs.jsonl``, ``captures/``, ``logs/session.log``, ``REPORT.txt``); positions stay in memory and in the
+private folder (``<name>-sit.*`` in the sandbox root, ``xo.sandbox_root``, mode 700, deleted at teardown): a capture's
+public copy has every position relative to its first row. Dev only (devkit, Step 4.14a3), never a player's verb; pytest
+runs only its offline ``selftest`` (``tests/test_xemu_harness.py``, marked ``xemu``), which launches no xemu (D11); the
+sandbox rules are the ``azurik-xemu-oracle`` skill's.
 Nothing here prints game bytes: a string read from the guest is a known name or its sha256[:12] (``guest_str``). A
 model-swap sitting's rows are ``devkit/xemu/sittings/model_kit.py``'s (Step X.45).
 """
@@ -46,7 +46,6 @@ import socket
 import struct
 import subprocess
 import sys
-import tempfile
 import time
 import traceback
 from pathlib import Path
@@ -231,7 +230,7 @@ class Sitting:
     def open(self) -> "Sitting":
         for sub in ("results", "captures", "logs"):
             (self.ev / sub).mkdir(parents=True, exist_ok=True)
-        self.private = Path(tempfile.mkdtemp(prefix=f"{self.name}-sit.", dir="/tmp"))
+        self.private = xo.sandbox_dir(f"{self.name}-sit.")   # beside W, on the fixtures' volume: clones stay clones
         self.private.chmod(0o700)
         for sig in (signal.SIGTERM, signal.SIGHUP):
             self._signals[sig] = signal.signal(sig, self._signalled)
@@ -1392,7 +1391,7 @@ def run_spec(path: Path | str, *, dry_run: bool = False, redo: bool = False) -> 
         xo.log("dry run: the spec resolves (builds' packs, tags, buttons, measures, files); nothing built or started")
         return 0
     iso = xo.vanilla_iso()
-    scratch = Path(tempfile.mkdtemp(prefix=f"{slug(cfg['name'])}-builds.", dir="/tmp"))
+    scratch = xo.sandbox_dir(f"{slug(cfg['name'])}-builds.")   # on W's volume: stage clones each build into W
     try:
         builds = {"vanilla": {"path": iso, "what": "the vanilla ISO"}} | make_builds(spec["build"], scratch, iso)
         routers = {}
@@ -1610,7 +1609,7 @@ def selftest() -> int:
         detail = (detail.splitlines() or [""])[0][:160]
         xo.log(f"{'ok  ' if cond else 'FAIL'} {name}{f' ({detail})' if detail else ''}")
 
-    tmp = Path(tempfile.mkdtemp(prefix="azx-sitting-selftest.", dir="/tmp"))
+    tmp = xo.sandbox_dir("azx-sitting-selftest.")
     real_sandbox = xo.Sandbox
     try:
         # scrub: positions relative to row 0 (or a named origin); no absolute position left; stack floats dropped
@@ -1710,7 +1709,7 @@ def selftest() -> int:
             refused = True
         check("sitting: not admitted, it says so in the report and leaves no private folder",
               refused and "NOT ADMITTED: STOP" in (tmp / "ev2/REPORT.txt").read_text(encoding="utf-8")
-              and not list(Path("/tmp").glob("nope-sit.*")) and FakeSandbox.downs == ["azx-st.1"])
+              and not list(xo.sandbox_root().glob("nope-sit.*")) and FakeSandbox.downs == ["azx-st.1"])
         FakeSandbox.holds, FakeSandbox.warm, real_slots0, xo.SLOTS = [], [], xo.SLOTS, tmp / "slots0"   # no ticket
         try:
             with Sitting("sh", ev=tmp / "ev-sh"):

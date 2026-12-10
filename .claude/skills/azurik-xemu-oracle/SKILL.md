@@ -128,7 +128,12 @@ are the CPU count times the idle share over 1 s (mach `host_statistics`,
 one core for the new xemu (each uses about one) and three to spare
 (`MIN_FREE_CORES`). Where that call fails (not macOS) D174's old load
 test decides and the verdict says so. A running sandbox is an xemu whose app is in
-a `/tmp/azx-*` folder, or a registered slot whose process still runs.
+an `azx-*` folder of the sandbox root (or of `/tmp`, a checkout's from before
+Step 4.97a), or a registered slot whose process still runs. The sandbox root
+(`slots` prints it as `root`) holds W, a sitting's private folder and its
+builds scratch on the fixtures' volume, so `cp -c` makes clones (from another
+volume it silently copies whole): `AZURIK_XEMU_SANDBOXES`, else `/tmp` where
+it shares the fixtures' volume, else `xemu-sandboxes` beside their real folder.
 Waiting sittings start first come, first served (Step X.8): each takes a
 ticket in `/tmp/azx-xemu-slots/queue/` and only the earliest live one
 may start when the rule allows. Every new
@@ -328,5 +333,5 @@ Absolute paths (agent cwd resets); harness commands from the repo root.
 - Fixtures unchanged, the small files: `cd "$FX" && grep -v -e ' xbox_hdd.qcow2$' -e ' vanilla.iso$' SHA256SUMS.txt | shasum -a 256 -c` (expect a line `OK` each: the four small files and each kept fork build's binary); the whole set: `shasum -a 256 -c SHA256SUMS.txt` there.
 - The sources `jump` clones, dry: `uv run --locked python -c "from devkit.xemu.oracle import fixture_files; print(fixture_files())"` (4 paths, all in the fixtures folder).
 - The harness, offline: `uv run --locked python -m devkit xemu oracle selftest` (`selftest: PASS`), `... sitting selftest` and `python -m devkit.xemu.sittings.model_kit selftest` (all three: `uv run --locked pytest -q -m xemu tests/test_xemu_harness.py`); `... slots` (registered sandboxes, running pids, non-sandbox xemus, the admission verdict); `... tags` (the D98 README's 32 tags).
-- Snapshots, on a clone: `W=$(mktemp -d /tmp/azx-snap.XXXXXX); cp -c "$FX/xbox_hdd.qcow2" "$W/"; /opt/homebrew/bin/python3.14 -I "$XEMU_FORK/scripts/list_snapshots.py" "$W/xbox_hdd.qcow2"; rm -rf "$W"` (expect the README's 32 `vanilla-*` tags).
+- Snapshots, on a clone: `W=$(uv run --locked python -c 'from devkit.xemu.oracle import sandbox_dir; print(sandbox_dir("azx-snap."))'); cp -c "$FX/xbox_hdd.qcow2" "$W/"; /opt/homebrew/bin/python3.14 -I "$XEMU_FORK/scripts/list_snapshots.py" "$W/xbox_hdd.qcow2"; rm -rf "$W"` (expect the README's 32 `vanilla-*` tags).
 - Vanilla XBE: `uv run --locked python -c 'import sys,hashlib; from azurkit.core import iso; print(hashlib.sha256(iso.Reader(sys.argv[1]).read("default.xbe")).hexdigest())' "$AZURKIT_ISO"` (expect `7d1fb519…3f23fdd5`).

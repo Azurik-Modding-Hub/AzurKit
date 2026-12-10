@@ -19,6 +19,7 @@ import shutil
 import struct
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 
@@ -365,6 +366,40 @@ def test_a_held_sandbox_downed_by_hand_is_listed_held_no_more_and_one_kept_outli
     assert oracle.main(["down", str(gone)]) == 0 and oracle.main(["down", str(kept), "--keep"]) == 0
     assert held() == [] and not gone.exists()
     assert oracle.unhold(kept, 0) == 0 and kept.exists()   # its reaper's time come
+
+
+@pytest.mark.xemu
+def test_a_sandbox_sits_on_its_fixtures_volume_so_its_clones_are_clones_and_down_deletes_only_inside_that_root(
+        tmp_path, monkeypatch):
+    """Step 4.97a: an APFS clone can't cross volumes (``cp -c`` from another volume silently copies whole: 6.5 GB of
+    fixtures a sandbox once they moved off /tmp's volume), so a sandbox's W, its sitting's private folder and builds
+    scratch go in ``sandbox_root``: /tmp where /tmp is on the fixtures' volume, else beside their real folder (here
+    /dev stands in for a /tmp on another volume), and the folder AZURIK_XEMU_SANDBOXES names over both. down deletes
+    only an azx folder under that root, refusing one outside it, a link to one outside it included."""
+    from devkit.xemu import oracle   # macOS's own calls: imported here, as the harness
+
+    fx, tmp = tmp_path / "fixtures", tmp_path / "tmp"
+    fx.mkdir()
+    tmp.mkdir()
+    (tmp_path / "fx-link").symlink_to(fx)
+    monkeypatch.delenv(oracle.SANDBOXES_ENV, raising=False)
+    monkeypatch.setattr(oracle, "FIXTURES", tmp_path / "fx-link")   # found through a link: its real folder decides
+    monkeypatch.setattr(oracle, "TMP", tmp)   # a /tmp on the fixtures' volume
+    made = [oracle.sandbox_dir("azx-st.")]
+    monkeypatch.setattr(oracle, "TMP", Path("/dev"))   # a /tmp on another volume
+    made.append(w := oracle.sandbox_dir("azx-st."))
+    assert [d.parent for d in made] == [tmp, tmp_path / "xemu-sandboxes"]
+    assert [os.stat(d).st_dev for d in made] == [os.stat(fx).st_dev] * 2
+    outside = tmp_path / "azx-outside"
+    outside.mkdir()
+    (w.parent / "azx-link").symlink_to(outside)
+    for bad in (outside, w.parent / "azx-link", w.parent):
+        with pytest.raises(RuntimeError, match="refusing to delete"):
+            oracle.delete_sandbox(bad)
+    oracle.delete_sandbox(w)
+    assert not w.exists() and outside.exists()
+    monkeypatch.setenv(oracle.SANDBOXES_ENV, str(tmp_path / "mine"))
+    assert oracle.sandbox_dir("azx-env.").parent == tmp_path / "mine"
 
 
 @pytest.mark.xemu

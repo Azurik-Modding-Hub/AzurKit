@@ -3234,7 +3234,6 @@ def selftest() -> int:
     """One fake row on a stand-in sitting: the row's fresh process, boot and steps, an error kept as its step's
     result, a lost tick (``Sitting.Hold``) ending it with its runs so far, one tagged results row; and the zipline's
     and the camera's judges on a made-up ride."""
-    import tempfile
     import types
 
     from devkit.xemu import sitting as xs
@@ -3245,7 +3244,7 @@ def selftest() -> int:
         ok &= bool(cond)
         xo.log(f"{'ok  ' if cond else 'FAIL'} {name}{f' ({detail})' if detail else ''}")
 
-    tmp = Path(tempfile.mkdtemp(prefix="azx-model-kit-selftest.", dir="/tmp"))
+    tmp = xo.sandbox_dir("azx-model-kit-selftest.")
     try:
         s = xs.Sitting("mk", step="X.45", ev=tmp / "ev")
         for sub in ("results", "captures", "logs"):

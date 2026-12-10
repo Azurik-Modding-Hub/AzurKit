@@ -19,7 +19,7 @@ D261). The probes are injected so the app and the tests pass fakes; the real
 ones (:func:`running_xemus`, :func:`spotlight`) run ``ps`` (``tasklist`` on
 Windows) and ``mdfind`` and never touch the player's xemu config. Only the
 player's own processes are listed, never another account's, an automated xemu
-(``-name xemu-fork-auto``, D248) or an agent sandbox (an app in a ``/tmp/azx-*``
+(``-name xemu-fork-auto``, D248) or an agent sandbox (an app in an ``azx-*``
 folder), so Play's offer to attach to a running xemu (D274) is the player's own.
 
 The macOS admin attach (D257): :func:`start_helper` asks for the admin password
@@ -57,7 +57,7 @@ _VERSION_V = re.compile(rb"\x00(v" + _V + rb")\x00")    # else QMP's package str
 _SCAN_CAP = 256 << 20                    # a universal binary, read once for its version and the marker
 SHM_PREFIX = "azurik-play-"              # a per-launch name (<= 31 chars on macOS: 11 + 8 hex)
 BUNDLE_ID = "app.xemu.xemu"
-_SANDBOX = re.compile(r"(?:/private)?/tmp/azx-[^/]+/")   # an agent's xemu sandbox (the harness's app)
+_SANDBOX = re.compile(r"/azx-[^/]+/xemu\.app/")   # an agent's xemu sandbox: the harness's app, wherever its root
 
 
 @dataclass(frozen=True)
@@ -192,7 +192,7 @@ def running_xemus(platform: str = sys.platform, run=None, uid: int | None = None
     """Each running xemu the player started as ``(executable path, pid)``: from
     ``ps`` (macOS, Linux) only real user ``uid``'s (this process's), never another
     account's, an automated one (``-name xemu-fork-auto`` on its command line,
-    D248) or an agent's sandbox (an app in a ``/tmp/azx-*`` folder); on Windows
+    D248) or an agent's sandbox (an app in an ``azx-*`` folder); on Windows
     this user's ``xemu.exe`` from ``tasklist``, a bare name with no path."""
     run = run or subprocess.run
     if platform == "win32":
@@ -200,7 +200,7 @@ def running_xemus(platform: str = sys.platform, run=None, uid: int | None = None
     uid = os.getuid() if uid is None else uid
     comm, args = _ps("comm", run, uid), _ps("args", run, uid)
     return [(Path(c), pid) for pid, c in comm.items()
-            if _is_xemu_exe(c) and not _SANDBOX.match(c) and f"-name {AUTOMATED}" not in args.get(pid, "")]
+            if _is_xemu_exe(c) and not _SANDBOX.search(c) and f"-name {AUTOMATED}" not in args.get(pid, "")]
 
 
 def _is_xemu_exe(comm: str) -> bool:

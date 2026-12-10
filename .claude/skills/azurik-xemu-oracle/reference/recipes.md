@@ -214,7 +214,7 @@ and what a sitting must not undo:
   (Step X.15): each `park` APFS-clones W's HDD (its tags inside), the
   parked discs and `parked.json` into the private L3 store's
   `parked/<W name>/`, which `down` deletes unless kept; after a reboot
-  (which clears `/tmp`), a sandbox started on that drive
+  (which ends W's xemu), a sandbox started on that drive
   (`Sandbox(hdd=<dir>/xbox_hdd.qcow2)`, or `AZURIK_XEMU_HDD`) takes them
   over with `adopt_parked(<dir>)` and `unpark`s them as before.
 - **Replays with `stops`:** a level load or a stall ends a replay early
