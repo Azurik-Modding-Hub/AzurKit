@@ -3,15 +3,18 @@ name: azurik-orchestration
 description: >-
   How the orchestrator runs agents in AzurKit (D281: each seat on the model
   that fits; D457: judges on Opus; D1207: a round's designer and hard
-  root-cause hunts on Fable; D148/D149 lean; D288 reviews; D1170: nothing
-  small blocks). Load BEFORE writing a Workflow script or spawning any
-  agent. Holds the five azurik-* roles, typing a seat, the first-use
-  check, the step shapes with their review and skeptic seats, the gate and
-  the lock seats share, prompts and returns, seat practice (batched reads,
-  polling, reach measure seats and benches) and the traps. Triggers:
-  "workflow", "spawn agents", agentType, "which model", sonnet, haiku,
-  scout, skeptic, judge, resumeFromRunId, "a seat died", "usage limit",
-  TaskStop, schema, "window take".
+  root-cause hunts on Fable; D1385: past Fable's limit, Fable on the API
+  credits; D148/D149 lean; D288 reviews; D1170: nothing small blocks).
+  Load BEFORE writing a Workflow script, spawning any agent or spending
+  the API credits. Holds the five azurik-* roles, typing a seat, the
+  first-use check, the step shapes with their review and skeptic seats,
+  the gate and the lock seats share, prompts and returns, seat practice
+  (batched reads, polling, reach measure seats and benches), the traps and
+  the API credits (claude-credits). Triggers: "workflow", "spawn agents",
+  agentType, "which model", sonnet, haiku, scout, skeptic, judge,
+  resumeFromRunId, "a seat died", "usage limit", "Fable limit",
+  claude-credits, credits_review, credits_bulk, "second opinion", TaskStop,
+  schema, "window take".
 ---
 
 # Orchestrating agents in AzurKit
@@ -45,10 +48,11 @@ and wins. A seat reads its role file and BRIEF, not this skill. Ported from Modk
   every judge seat (a skeptic, a review of logic that can silently go wrong, a hard RE or design
   call, a survey's rank) is an `azurik-reader` on Opus. **D1207 amends it for two seats only:** an
   optimization round's single designer and a hard root-cause hunt are an `azurik-judge` on Fable
-  5.2 (the reader's rules and deny list on another model); every other seat stays as it is. When
-  Fable's credits run out, the orchestrator relaunches that seat as an `azurik-reader` on Opus,
-  never a per-call model, and a seat never switches its own. A usage-limit error never changes a
-  seat's model.
+  5.2 (the reader's rules and deny list on another model); every other seat stays as it is.
+  **D1385 replaces D1207's relaunch on Opus:** when a Fable seat hits the subscription's Fable
+  limit, its text-only work runs as Fable on the plan's API credits (§8); a seat that must run
+  tools (build, gate, sitting) keeps its rule. Never a per-call model, and a seat never switches
+  its own. A usage-limit error never changes a seat's model.
 - Opus and Fable roles run xhigh, Sonnet and Haiku medium (each passed, or owes, the first-use check
   at it: §3).
 - The reader, the judge and the scout keep Write for their evidence dir: a seat told never to write
@@ -156,8 +160,8 @@ for j in "$P"/subagents/workflows/<run>/agent-*.jsonl; do printf '%s\t%s\n' "$(j
   unsure, and may overrule later.
 - **Owner's broad question:** independent reader sweeps in parallel, then one reader that ranks them
   and re-reads its top picks' cites; a census inside it is a mechanic's (or a scout's when the files
-  must be found first). **Design question:** one `azurik-judge` as designer (D1207; a reader when
-  Fable's credits are out); the orchestrator decides (D115). No verify, critic or panel seats
+  must be found first). **Design question:** one `azurik-judge` as designer (D1207; past Fable's
+  limit, Fable on the API credits: §8); the orchestrator decides (D115). No verify, critic or panel seats
   (D149). **Curiosity question:** inline. **One command:**
   the orchestrator's own Bash. **A command list:** one mechanic (it may run the list's commands in
   parallel: hand an order-dependent list as one `set -e` script). **Locate-and-cite:** one scout.
@@ -251,3 +255,34 @@ for j in "$P"/subagents/workflows/<run>/agent-*.jsonl; do printf '%s\t%s\n' "$(j
     devkit sim l3-hold --check PATH ...` exits 1 naming each held one (`reach-live/`, the compact
     conformance corpus's `conformance-live/`, a running command's `--snapshot LABEL`, a proof's
     start); grep running steps for bare snapshot labels too.
+
+## 8. The API credits (`claude-credits`, D1385)
+
+- Each of the owner's Ultra plans includes 200 USD a month of Claude Platform API credits, apart
+  from the subscription's limits; they expire monthly. Sessions spend them on their own judgment,
+  without asking (D1385).
+- `claude-credits` is a user-wide MCP server: `credits_review` (a second opinion from Fable 5.2 by
+  default, or Opus 5.5, on files, a git diff, images or text; `role_file=<agent .md>` runs that
+  role as a text-only seat with no tools; it writes a record naming its `served_model`),
+  `credits_bulk` (one instruction over many items, results to JSONL; batch mode is half price),
+  `credits_job` and `credits_status`. A Workflow seat runs the CLI: `claude-credits review -q ...
+  -f FILE --diff A..B --repo R --role-file .claude/agents/azurik-judge.md --record P`,
+  `claude-credits bulk ...`, `claude-credits job ID --wait 600`.
+- **Past Fable's limit (D1385, replacing D1207's relaunch on Opus):** a Fable seat's text-only work
+  (a round's design, a hard root-cause read, a second opinion on a D288 review, the skeptic pass
+  over a sitting's records) runs as Fable on the credits. The seat that drives it gathers the
+  material, runs the instruments itself (the suite, `devkit re xbe`, the Ghidra reads, the
+  sitting's numbers) and passes them as files: `--role-file` is the seat's role (`azurik-judge`
+  for a design or a hunt, `azurik-reader` for a review or a skeptic pass), the question says the
+  seat has no tools and names what it was given, and `--record` goes in the step's evidence dir in
+  place of its `REPORT.txt`. A record whose `served_model` isn't Fable says so in the report. Seats
+  that must run tools (build, gate, sitting) keep their rule.
+- **Bulk jobs** may carry decompiled or disassembled game code (owner-approved): naming and
+  summarizing the about 4,000 unnamed `default.xbe` functions, whose results land only through
+  `ghidra-apply` (`azurik-ghidra-mcp`); triaging `.git/azurkit-receipts` flakes and perf debt;
+  docs drift checks.
+- **Never sent:** the ISOs, the HDD qcow2, the BIOS, MCPX or EEPROM dumps, `AZL3SNAP` RAM
+  snapshots, raw game bytes or hexdumps (AGENTS.md's "never print game bytes" covers an API
+  payload), anything from the private game-data repo, or CI's secrets. The tool also refuses
+  binaries, ISOs, qcow2, BIOS, EEPROM and MCPX dumps and secret files, and redacts keys: a
+  backstop, not the check.

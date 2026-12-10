@@ -29,7 +29,7 @@ AZ ids, and true on `main`.
 | `azurik-change-control` (`.claude/skills/`) | how a change lands: the change classes and the evidence each owes, the gate and green (D1170's rerun and perf debt), landing, CI and the release's shape, the protected paths and their update commands, commits, the never-commit list |
 | `azurik-testing` (`.claude/skills/`) | running and writing tests: which to run for a change, the tiers and markers, the empty allow-list and flakes, fixtures, one behavior-named test a fix, determinism, goldens and facts, the simulator's levels, the perf gate's window, CI's tiers |
 | `azurik-dev-environment` (`.claude/skills/`) | uv and Python 3.14, the dependency groups, `bootstrap.py` and a lane's setup, where the images and the user data live, the environment variables, devkit's areas, the MCP servers, setup hazards, the owner's environment rules |
-| `azurik-orchestration` (`.claude/skills/`) | the orchestrator's: the five roles and typing a seat, the step shapes with their reviews and skeptics, the gate and the window seats share, prompts and returns, the traps, seat practice and the reach seats; load it before writing a workflow or spawning a seat |
+| `azurik-orchestration` (`.claude/skills/`) | the orchestrator's: the five roles and typing a seat, the step shapes with their reviews and skeptics, the gate and the window seats share, prompts and returns, the traps, seat practice, the reach seats and API credits (`claude-credits`, D1385); load it before writing a workflow or spawning a seat |
 | `azurik-game-reference` (`.claude/skills/`) | VAs, structs, ABIs, measured movement and armor numbers, patches whose bytes landed with no in-game effect |
 | `azurik-xemu-oracle` (`.claude/skills/`) | the sitting card: in-game ground truth from the owner's xemu fork in a sandbox, the kit, demos, hazards and save states; only a seat that sits loads it (its history: `docs/archive/xemu-oracle-history.md`) |
 | `azurik-ghidra-mcp` (`.claude/skills/`) | devkit's Ghidra side: `bootstrap.py --with re`, the ports, `ghidra-serve` copies, `ghidra-apply` (the one writer of the owner's project), `ghidra-sync`, the snapshot; read it before anything opens `Azurik Ghidra.gpr` |
@@ -37,8 +37,8 @@ AZ ids, and true on `main`.
 | `$EV`, the private evidence folder beside the main checkout | the brief (`$EV/tools/BRIEF.md`), the decisions, the ledger, plans, evidence and the tools the seats run (D951, D952); never copied into the repo |
 | Modkit's history (`Azurik-Testing/Azurik_Modkit`, private, archived, D1030) | its commits, closed issues and retired docs (D955), read-only; nothing here reads it |
 
-Tracked files name the private folder as `$EV`, never by a home path, and
-cite nothing in it but its tools (`$EV/tools/`): a comment, a data file's
+Tracked files hold no home path, name the private folder `$EV` and cite
+nothing in it but its tools (`$EV/tools/`): a comment, a data file's
 note or a doc names what a claim rests on (a sitting, a step, a
 measurement) in plain words (`tests/test_agent_files.py` lints both).
 
@@ -556,7 +556,6 @@ The how-to is [`docs/SHIMS.md`](docs/SHIMS.md).
   `.tools/` (every lane's), `__pycache__/`, `dist/` and `build/`. Never run
   `bootstrap.py` in a lane's worktree: setup is the main checkout's, once,
   and the pre-push hook it writes is every worktree's.
-- No home paths in tracked files.
 - **The owner's screen (D839):** this machine is the owner's, who works on
   its screen. Seats never launch the app on it: no `open AzurKit.app`, and
   neither the bundle's executable nor `python -m azurkit` with no arguments
