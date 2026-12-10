@@ -549,8 +549,9 @@ The how-to is [`docs/SHIMS.md`](docs/SHIMS.md).
 
 ## Environment
 
-- Scratch goes in `mktemp -d /tmp/azurkit-<what>.XXXXXX` (`/tmp` is shared).
-  Delete it by its exact path: never a glob over `/tmp`, and never anything
+- Scratch goes in `mktemp -d "${TMPDIR:-/tmp}/azurkit-<what>.XXXXXX"`, never a
+  bare `/tmp` path (D1387: the owner's `$TMPDIR` is on the work volume).
+  Delete it by its exact path: never a glob over the temp folder, and never anything
   you didn't make, the images, an xemu folder or the xemu oracle's fixtures
   (`AZURIK_XEMU_FIXTURES`). Never edit what a tool writes: `.venv/`,
   `.tools/` (every lane's), `__pycache__/`, `dist/` and `build/`. Never run

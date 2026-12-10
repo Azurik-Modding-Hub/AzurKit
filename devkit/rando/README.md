@@ -202,7 +202,7 @@ lands (proofs and walks change the ranking).
 ## `soak`: the seed soak
 
 ```bash
-uv run --locked python -m devkit rando soak --out "$(mktemp -d /tmp/soak.XXXXXX)"
+uv run --locked python -m devkit rando soak --out "$(mktemp -d "${TMPDIR:-/tmp}/soak.XXXXXX")"
 uv run --locked python -m devkit rando soak --out DIR --seeds 50 --builds 1 --hash-sample 5   # a quick look
 ```
 

@@ -175,8 +175,8 @@ for j in "$P"/subagents/workflows/<run>/agent-*.jsonl; do printf '%s\t%s\n' "$(j
   worktree add --no-track -b p2/<step>-<slug> <lanes>/<step> <base>` then `uv sync --locked` there
   with uv's managed Python (base `main`, or the unlanded stack branch the lane stacks on, whose
   commits it never edits; never `bootstrap.py` in a lane); the repo-local no-reply email; a
-  developer-log file per change; scratch `mktemp -d /tmp/<step>-<what>.XXXXXX`, deleted by exact
-  path; tests under an isolated `HOME` with an absolute `UV_CACHE_DIR` and `AZURKIT_ISO` and
+  developer-log file per change; scratch `mktemp -d "${TMPDIR:-/tmp}/<step>-<what>.XXXXXX"` (never
+  a bare `/tmp` path, D1387), deleted by exact path; tests under an isolated `HOME` with an absolute `UV_CACHE_DIR` and `AZURKIT_ISO` and
   `AZURKIT_ISO_EUROPE` exported; never a visible window; anything that may crash under `lldb
   --batch` (no crash dialogs on the owner's screen); never hold or fill memory or CPU; wait for
   every process it starts; the paths it must not touch (another lane, the main checkout's tree, the

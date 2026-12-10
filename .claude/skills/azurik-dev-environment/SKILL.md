@@ -107,7 +107,8 @@ the app shut (conftest sets it); `AZURIK_BLENDER`, `AZURIK_BLENDER_SLOTS` find a
 - **Minimal, reversible changes:** list each change outside the repo with its revert; system-wide
   installs only when a step needs one. Keep only the newest stable version of a tool, pinned; check
   what depends on an old one before removing it.
-- **`/tmp` is shared:** `mktemp -d /tmp/<step>-<what>.XXXXXX`; delete your own by exact path
+- **Scratch is shared:** `mktemp -d "${TMPDIR:-/tmp}/<step>-<what>.XXXXXX"`, never a bare `/tmp`
+  path (D1387: the owner's `$TMPDIR` is on the work volume); delete your own by exact path
   (D147), never a glob, never what you didn't make, the images, an xemu folder or its fixtures.
 - **The owner's screen (D839):** no window, no headed browser, no `open AzurKit.app`; the app runs
   only under `AZURKIT_NO_WINDOW` or as `serve`. Never hold or fill memory or CPU to mimic a smaller
