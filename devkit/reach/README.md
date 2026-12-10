@@ -294,8 +294,9 @@ nice -n 19 uv run --locked python -m devkit reach reach-engine rigs LEVEL --snap
   and no exit: a stop after a death (L3's no player update) or an exit
   is that try's refusal. A try whose start doesn't stand ends at the
   settle, and a first try refused for its start or an exit ends the
-  replay (no later wait held one: 0 of 174 cached answers). `--world-pairs` (a JSON list of
-  `[from, to]` zone pairs or `"from>to"` strings) limits it to the pairs
+  replay (no later wait held one: 0 of the 800 such cached answers
+  Step 4.85c re-ran). `--world-pairs` (a JSON list of `[from, to]`
+  zone pairs or `"from>to"` strings) limits it to the pairs
   an intake lists; every pair's costs a level tens of CPU-hours (about
   5 CPU-s a try). Answers are cached apart (`world/`, by the hold's key,
   the snapshot, the zones judged, the zoning and the world code, the

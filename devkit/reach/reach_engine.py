@@ -710,7 +710,9 @@ def _hold(g: Graph, recs, snap: dict, base: Path, workers: int | None, mode: str
                         ("refused", sum(x["held"] is False for x in ws)),
                         ("held past a popup cleared with A",
                          sum(bool(x["held"] and x["trace"] and x["trace"][-1].get("cleared")) for x in ws)),
-                        ("refused for a popup not cleared", sum(x.get("cause") == "stall" for x in ws)),
+                        ("refused for a popup not cleared",     # on any try, not only the first's cause
+                         sum(x["held"] is False and any(t.get("cause") == "stall" for t in x.get("trace") or ())
+                             for x in ws)),
                         ("kept past a first try's fault", sum(x.get("stop") == "fault" for x in ws)),
                         *((f"kept past a first try's fault at {s}", sum(x.get("site") == s for x in ws))
                           for s in sorted({x["site"] for x in ws if x.get("stop") == "fault"}))):

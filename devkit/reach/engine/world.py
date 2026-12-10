@@ -28,9 +28,9 @@ L3 fault on the first try (f2 a3191's ``unmapped@0x80023120`` two ticks after it
 keeps its frozen hold's answer and its record names the stop (``held`` None, ``stop`` ``fault``), so the world
 refuses no witness for a defect of its own.  A later try's fault is passed over.  A try whose start doesn't stand
 ends at the settle (its string never runs), and a first try refused for its ``start`` or an ``exit`` ends the
-replay: no later wait held one (0 of 174 cached answers, 22.8 % of the world's CPU).  A step stopped for time
-(``worker.TIME_SITES``: the host's load, never the game) is tried once more on a new simulator, then raised as
-``worker.StepTimeout``: no answer cached, so a re-run asks again.
+replay: no later wait held one (Step 4.85c: 0 of the 800 such cached answers it re-ran; the cache's 831 took 10.75
+of its 18.58 world CPU-hours).  A step stopped for time (``worker.TIME_SITES``: the host's load, never the game) is
+tried once more on a new simulator, then raised as ``worker.StepTimeout``: no answer cached, so a re-run asks again.
 
 Answers are cached apart (``world/``, :func:`key`: the hold's key, the snapshot's ``meta_sha12``, the zones judged,
 the zoning and :func:`code12`, the zone code with it), each holding the tries' verdicts, ticks and HP, no position.
@@ -97,16 +97,20 @@ def pairs(path) -> set[tuple[str, str]]:
 def _clear(step, a: tuple, k: dict, exc: L3Error) -> tuple:
     """A popup that stopped a step (``exc``): the same step again, an A from the frame's start every :data:`PRESS`-th
     (``early``), up to :data:`CLEAR` steps; the row the update returns and the steps it took, else ``exc`` again
-    (an early pad L3 refuses, inside the snapshot's own frame, leaves the popup up)."""
+    (an early pad L3 refuses, inside the snapshot's own frame, leaves the popup up) or the error another step
+    raised, either with the clearing steps it spent as ``clearing`` (a try counts them in its ``steps``)."""
     press = Pad(buttons=frozenset({"a"}))
     for n in range(1, CLEAR + 1):
         try:
             return step(*a, **k, **({"early": press} if n % PRESS == 0 else {})), n
-        except ValueError:
+        except ValueError:                # refused before it stepped
+            exc.clearing = n - 1
             raise exc from None
         except L3Error as again:
             if l3.fault_site(again) != POPUP:
+                again.clearing = n
                 raise
+    exc.clearing = CLEAR
     raise exc
 
 
@@ -124,7 +128,7 @@ def _try(sim, st: dict, heading: float, o: dict, pads: list, wait: int, to: str,
     from devkit.reach.engine import rigs
     sim.deep = True                       # the check's settled rule reads the observation (AZ-737)
     clock = rigs.Clock(sim)
-    rows, step, cleared = [], sim.step, []
+    rows, step, cleared, spent = [], sim.step, [], [0]   # spent: the steps of popups not cleared
 
     def traced(*a, **k):
         try:
@@ -132,7 +136,11 @@ def _try(sim, st: dict, heading: float, o: dict, pads: list, wait: int, to: str,
         except L3Error as exc:            # a popup, the body alive and no exit: cleared with A (the module docstring)
             if l3.fault_site(exc) != POPUP or any(x.exit is not None or not _alive(x) for x in rows):
                 raise
-            r, n = _clear(step, a, k, exc)
+            try:
+                r, n = _clear(step, a, k, exc)
+            except L3Error as stopped:
+                spent[0] += getattr(stopped, "clearing", 0)
+                raise
             cleared.append([len(rows) - wait, n])
         rows.append(r)
         return r
@@ -157,7 +165,7 @@ def _try(sim, st: dict, heading: float, o: dict, pads: list, wait: int, to: str,
     ex = next((k for k, r in enumerate(rows) if r.exit is not None), None)
     hit = next((k for k in range(wait, len(rows)) if rows[k].state == HIT), None)
     t = {"wait": wait, "ticks": max(len(rows) - wait, 0),
-         "steps": clock.steps + len(rows) - wait + sum(n for _, n in cleared),
+         "steps": clock.steps + len(rows) - wait + sum(n for _, n in cleared) + spent[0],
          "stands": s["stands"], "hp_min": j["hp_min"], "alive": j["alive"], "in_to_end": j["in_to_end"],
          "settled_in_to": j["held"], "hit_tick": None if hit is None else hit - wait,
          "exit_tick": None if ex is None else ex - wait}

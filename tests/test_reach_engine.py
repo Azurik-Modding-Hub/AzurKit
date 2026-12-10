@@ -733,7 +733,8 @@ def test_a_whole_step_try_clears_a_popup_with_a_refuses_one_it_cannot_and_ends_a
     cleared refuses each try (``stall``, as the check's STALL), where it was kept (world) or refused unnamed (trip).  A
     first try's L3 fault still keeps the frozen answer in the world hold and refuses each trip try (4.84a's skeptic: a
     stop refuses a trip).  A start that doesn't stand ends its try at the settle (its kit and string never run), and
-    a first try refused for its start or an exit ends the world replay (0 of 174 cached answers held later)."""
+    a first try refused for its start or an exit ends the world replay (Step 4.85c: 0 of 800 cached answers held
+    later).  A popup not cleared counts its 60 clearing steps in the try's (Step 4.97c, 4.85c's review)."""
     from devkit.reach.engine import rigs, world
 
     class Popup(_Sim):              # a stand-in: a popup (or another stop, ``site``) from row ``at`` after the R6
@@ -782,6 +783,8 @@ def test_a_whole_step_try_clears_a_popup_with_a_refuses_one_it_cannot_and_ends_a
             assert got["trace"][0]["cleared"] == [[31, 33]], fn.__name__
     held = run(world.replay, takes=32)     # the clearing steps are no rows: the plain run's rows, 33 steps more
     assert (held["trace"][0]["ticks"], held["steps"]) == (plain["trace"][0]["ticks"], plain["steps"] + 33)
+    stall, fault = run(rigs.replay_trip), run(rigs.replay_trip, site="unmapped@0x80023120")   # stopped at one row
+    assert stall["steps"] == fault["steps"] + rigs.PHASES * world.CLEAR    # each try's uncleared popup: 60 steps
     gap = dict(st, feet=[8.0, 2.0, 0.0])            # over the gap between A and B: it falls through the settle
     got = run(world.replay, st=gap, at=10 ** 9)
     assert (got["held"], got["cause"], got["tries"], got["trace"][0]["ticks"]) == (False, "start", 1,
@@ -798,7 +801,8 @@ def test_a_world_held_witness_counts_only_where_its_whole_step_replay_holds_owes
     refusal.  In the hold (``reach_engine._hold``) a refused witness gives its pair's rank to
     the next candidate, which holds after a wait it then owes (its record idles first and names the world's answer)
     or leaves the rank empty; a stop keeps the frozen answer and names it; a pair the pairs file doesn't list is not
-    replayed; and an answer cached in ``world/`` is never replayed again."""
+    replayed; and an answer cached in ``world/`` is never replayed again.  A refused answer counts as a popup not
+    cleared when any of its tries stalled, not only its first (Step 4.97c, 4.85c's review)."""
     from devkit.reach import reach_engine as RE
     from devkit.reach.engine import rigs, world
     nodes, jobs, recs = two_platforms
@@ -847,14 +851,16 @@ def test_a_world_held_witness_counts_only_where_its_whole_step_replay_holds_owes
     c, d = g.cands[("t.Z001", "t.Z000")][1]
     e, f = g.cands[("t.Z002", "t.Z001")][0]
     fault = {"held": None, "stop": "fault", "site": "unmapped@0x1", "tick": 2}
-    canned = {a["string_sha12"]: {"held": False, "cause": "dead"}, b["string_sha12"]: {"held": True, "wait": 15},
+    canned = {a["string_sha12"]: {"held": False, "cause": "dead", "tries": 2,       # its second try stalled
+                                  "trace": [{"cause": "dead"}, {"cause": "stall"}]},
+              b["string_sha12"]: {"held": True, "wait": 15},
               c["string_sha12"]: {"held": False, "cause": "start"}, d["string_sha12"]: {"held": False, "cause": "exit"},
               e["string_sha12"]: fault}
     replayed = []
 
     def stand_in(make, st, heading, o, to, frm, zone_at, waits=None):
         replayed.append(o["string_sha12"])
-        return canned[o["string_sha12"]] | {"tries": 1, "steps": 9, "trace": []}
+        return {"tries": 1, "steps": 9, "trace": []} | canned[o["string_sha12"]]
     monkeypatch.setattr(world, "replay", stand_in)
     monkeypatch.setattr(world, "_ZONES", {"t": _zone})
 
@@ -882,7 +888,8 @@ def test_a_world_held_witness_counts_only_where_its_whole_step_replay_holds_owes
     assert "world" not in g.best(("t.Z002", "t.Z000"), zones=True)
     assert (g.counts["world witnesses asked"], g.counts["world witnesses refused"],
             g.counts["world witnesses held after a wait"], g.counts["world witnesses kept past a first try's fault"],
-            g.counts["world witnesses kept past a first try's fault at unmapped@0x1"]) == (5, 3, 1, 1, 1)
+            g.counts["world witnesses kept past a first try's fault at unmapped@0x1"],
+            g.counts["world witnesses refused for a popup not cleared"]) == (5, 3, 1, 1, 1, 1)
     replayed.clear()
     g = graph.Graph(nodes, jobs, recs)
     RE._hold(g, recs, snap, tmp_path, 1, "base", None, None, on)
