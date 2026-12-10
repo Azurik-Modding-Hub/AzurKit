@@ -1883,6 +1883,13 @@ memory peaks stay strict. The gate writes both kinds of row to
     - Stop the loop only with `ecores.py stop` from an exempt shell
       (`ECORES_EXEMPT`), never by killing its uv wrapper (that ends the
       loop).
+    - **Open (12-09, 4.97a's smoke sitting):** a sitting's xemu runs at
+      nice 20, not D1344's 15. ecores renices a running `oracle up` to 15,
+      and the harness then starts xemu at its parent's nice plus 10, capped
+      at 20; renice can't lower it back. This predates 4.97a: any `up`
+      that overlaps an ecores pass does it.
+      - The fix: the harness starts xemu at an absolute nice (15, or the
+        parent's when lower).
     - Relaunch a detached driver by its full path and stop one by its
       process tree: a relaunch by a relative path survived a kill that
       matched full paths and wrote a bogus "ALL DONE".
