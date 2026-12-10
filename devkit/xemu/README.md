@@ -75,11 +75,17 @@ never point `AZURIK_XEMU_FIXTURES` at either (D98).
 of fixtures a sandbox). So a sandbox's W, its sitting's private folder and
 builds scratch, which take clones or give them (the L3 store's warm drives
 and parked starts), go on the fixtures' volume, in `sandbox_root()`: the
-folder `AZURIK_XEMU_SANDBOXES` names, else `/tmp` when `/tmp` is on the
+folder `AZURIK_XEMU_SANDBOXES` names (absolute: a relative one is refused
+by name), else `/tmp` when `/tmp` is on the
 volume of the fixtures' real folder (or no fixtures stand there), else
 `xemu-sandboxes` beside that real folder (made mode 700). `slots` prints
 it as `root`. The slots folder, `/tmp/azx-xemu-slots`, takes no clone and
-stays in `/tmp`, one for every checkout.
+stays in `/tmp`, one for every checkout. A build you boot by hand
+(`boot-build`, `Sandbox.stage`, a sitting's `s.boot`) clones into W only
+from that volume: build it in `sandbox_dir("<name>-builds.")`, or under a
+`$TMPDIR` on that volume (the owner's is, D1387); from a bare `/tmp` the
+stage copies the whole disc. A W outside the root (an older checkout's, in
+`/tmp`) is kept at its `down`, its slot freed.
 `AZURIK_XEMU_HDD=<qcow2>` clones that HDD instead: an agent's private
 drive of `vanilla-rzp-*` states (Q250), never one of the owner's own
 xemu files. Every sandbox (`up`, `jump`, the kit) clones the fork build

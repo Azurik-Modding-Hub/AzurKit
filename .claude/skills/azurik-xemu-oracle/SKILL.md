@@ -45,7 +45,7 @@ reference/driving.md`) rather than reading it whole.
 the user data folder's `xemu-fixtures` link; D98's folder, outside every
 checkout), `$XEMU_FORK` the owner's xemu fork checkout (its source; never
 run its `dist/` build in place) and `$W` a sandbox's own
-`mktemp -d` folder. Every sandbox runs the fork build
+folder in the sandbox root (§2). Every sandbox runs the fork build
 `$FX/xemu-v0.16.4-3-g95e7ffc7ec.app` (`FORK_APP`; `--app kept` the
 v0.13.3-37 build that made the D98 states; §1). A build is tested by
 `boot-build` from a `vanilla-ig-*` state (§6), never by a `loadvm` of a
@@ -134,6 +134,9 @@ Step 4.97a), or a registered slot whose process still runs. The sandbox root
 builds scratch on the fixtures' volume, so `cp -c` makes clones (from another
 volume it silently copies whole): `AZURIK_XEMU_SANDBOXES`, else `/tmp` where
 it shares the fixtures' volume, else `xemu-sandboxes` beside their real folder.
+A build you boot by hand (`boot-build`, `s.boot`) goes on that volume too, in
+`sandbox_dir("<name>-builds.")` or under `$TMPDIR` (the owner's is on it,
+D1387), so `stage` clones it; from a bare `/tmp` it copies the whole disc.
 Waiting sittings start first come, first served (Step X.8): each takes a
 ticket in `/tmp/azx-xemu-slots/queue/` and only the earliest live one
 may start when the rule allows. Every new

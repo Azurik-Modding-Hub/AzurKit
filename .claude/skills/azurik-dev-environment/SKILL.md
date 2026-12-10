@@ -77,6 +77,7 @@ uv run --locked pytest -q tests/test_gate.py tests/test_leak_guard.py
 | Content (booblord, community packs) | `AZURKIT_CONTENT`, else `content` in the user data folder; the source `AZURKIT_CONTENT_SOURCE` | `azurkit content`, the goldens that wear booblord |
 | Variants | `AZURKIT_VARIANTS`, else `variants` in the user data folder | the characters |
 | xemu fixtures (drive, EEPROM, BIOS) | `AZURIK_XEMU_FIXTURES`, else the user data folder's `xemu-fixtures` link | `devkit/xemu` only |
+| xemu sandboxes (W, a sitting's folders and builds) | `AZURIK_XEMU_SANDBOXES` (absolute: a relative one is refused by name), else `/tmp` where it shares the fixtures' volume, else `xemu-sandboxes` beside their real folder (`oracle.sandbox_root`) | `devkit/xemu` only |
 | The L3 store, `reach-truth/` | `l3-snapshots/` and `reach-truth/` in the user data folder | `devkit/sim`, `devkit/reach` (read in place) |
 | Caches, receipts | the user cache folder; receipts in the common git dir's `azurkit-receipts/` (`AZURKIT_RECEIPTS`) | rebuilt on demand |
 | Builds | an explicit output that isn't the input, scratch in `mktemp -d` | |

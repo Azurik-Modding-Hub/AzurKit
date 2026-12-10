@@ -141,11 +141,14 @@ SANDBOXES_ENV, SANDBOX_DIR, TMP = "AZURIK_XEMU_SANDBOXES", "xemu-sandboxes", Pat
 
 
 def sandbox_root(fixtures: Path | None = None) -> Path:
-    """Where a sandbox on ``fixtures`` (default ``FIXTURES``) goes: the folder ``AZURIK_XEMU_SANDBOXES`` names, else
-    ``TMP`` when it is on the fixtures' real folder's volume (or no fixtures stand there: nothing to clone), else
-    ``SANDBOX_DIR`` beside that real folder, on its volume."""
+    """Where a sandbox on ``fixtures`` (default ``FIXTURES``) goes: the folder ``AZURIK_XEMU_SANDBOXES`` names (an
+    absolute path: a relative one is refused by name, as a hold's reaper, run from another folder, would read another
+    root), else ``TMP`` when it is on the fixtures' real folder's volume (or no fixtures stand there: nothing to clone),
+    else ``SANDBOX_DIR`` beside that real folder, on its volume."""
     if env := os.environ.get(SANDBOXES_ENV):
-        return Path(env).expanduser()
+        if not (root := Path(env).expanduser()).is_absolute():
+            raise SystemExit(f"{SANDBOXES_ENV} must be an absolute path, not {env!r}")
+        return root
     try:
         real = Path(fixtures or FIXTURES).resolve(strict=True)
         if real.stat().st_dev == TMP.stat().st_dev:
@@ -1087,13 +1090,8 @@ def finish_held(p: Path) -> bool:
     if not _take_held(p):
         return False
     _drop_slot(w)
-    try:
-        if w.is_dir():
-            delete_sandbox(w)
-    except RuntimeError as e:   # a W outside the sandbox root (a hold an older checkout made in /tmp): kept
-        log(f"held sandbox {w.name} downed, its W kept: {e}")
-        return True
-    log(f"held sandbox {w.name} downed: no run claimed it")
+    if not w.is_dir() or _delete_or_keep(w, f"held sandbox {w.name} downed"):
+        log(f"held sandbox {w.name} downed: no run claimed it")
     return True
 
 
@@ -1137,6 +1135,18 @@ def delete_sandbox(w: Path) -> None:
     if not (p.name.startswith("azx-") and root in p.parents and p != SLOTS.resolve() and p.is_dir()):
         raise RuntimeError(f"refusing to delete {w}: not a harness sandbox folder under {root}")
     shutil.rmtree(p)
+
+
+def _delete_or_keep(w: Path, what: str) -> bool:
+    """``delete_sandbox(w)``, or for a W it refuses (one outside the sandbox root: a sandbox an older checkout made in
+    /tmp) a log line and W kept, never an error (a down, a hold's end, a claim that can't attach; its slot is freed
+    by the caller). True when W is gone."""
+    try:
+        delete_sandbox(w)
+    except RuntimeError as e:
+        log(f"{what}, its W kept: {e}")
+        return False
+    return True
 
 
 def _sandbox_app() -> re.Pattern:
@@ -3435,11 +3445,9 @@ class Sandbox:
         self.st["down"] = now()
         if self.st.get("parked") and not keep:   # the parked starts' copies outside W (persist_parked)
             shutil.rmtree(l3.store() / "parked" / w.name, ignore_errors=True)
-        if keep or not res["sources_equal"]:
+        if keep or not res["sources_equal"] or not _delete_or_keep(w, f"sandbox {w.name} down"):   # refused: kept
             self._save()
             res["kept"] = True
-        else:
-            delete_sandbox(w)
         log(json.dumps(res))
         if res.get("kept"):
             log(f"kept {w} (delete it when done)")
@@ -3518,7 +3526,7 @@ class Sandbox:
             except (SystemExit, OSError, ValueError, KeyError):
                 _drop_slot(w)
                 if w.is_dir():
-                    delete_sandbox(w)
+                    _delete_or_keep(w, f"held sandbox {w.name} not claimed")
                 continue
             sb._owner, sb.out = True, Path(out).resolve() if out else sb.out
             sb.logs = Path(logs).resolve() if logs else None

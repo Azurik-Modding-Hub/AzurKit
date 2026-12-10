@@ -80,7 +80,8 @@ routes and reachability stay with the owner, or real play (Q251).
   snapshot's drive.
   - **`oracle boot-build <W> <build> [--tag
     vanilla-ig-w1] [--save N] [--a-frame N] [--cold] [--wait S]`**
-    (`Sandbox.boot_build`) runs steps 1-8 with `jump`'s movie
+    (`Sandbox.boot_build`; `<build>` on the fixtures' volume, §2, or
+    its clone into W is a whole copy) runs steps 1-8 with `jump`'s movie
     checkpoints and the boot-state menu walk (§3), and checks `.text`
     and `SHIMS` against the build at the steady tick, all but the
     build's `shim_data` (§4.1); any other difference fails it. `--save

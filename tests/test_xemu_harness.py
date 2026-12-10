@@ -374,8 +374,10 @@ def test_a_sandbox_sits_on_its_fixtures_volume_so_its_clones_are_clones_and_down
     """Step 4.97a: an APFS clone can't cross volumes (``cp -c`` from another volume silently copies whole: 6.5 GB of
     fixtures a sandbox once they moved off /tmp's volume), so a sandbox's W, its sitting's private folder and builds
     scratch go in ``sandbox_root``: /tmp where /tmp is on the fixtures' volume, else beside their real folder (here
-    /dev stands in for a /tmp on another volume), and the folder AZURIK_XEMU_SANDBOXES names over both. down deletes
-    only an azx folder under that root, refusing one outside it, a link to one outside it included."""
+    /dev stands in for a /tmp on another volume), and the folder AZURIK_XEMU_SANDBOXES names over both (absolute: a
+    relative one is refused by name). An xemu running in an azx folder of that root is a sandbox. down deletes only an
+    azx folder under that root, refusing one outside it, a link to one outside it included; a sandbox's down keeps a W
+    outside it (an older checkout's, in /tmp) and frees its slot, never raising."""
     from devkit.xemu import oracle   # macOS's own calls: imported here, as the harness
 
     fx, tmp = tmp_path / "fixtures", tmp_path / "tmp"
@@ -390,6 +392,7 @@ def test_a_sandbox_sits_on_its_fixtures_volume_so_its_clones_are_clones_and_down
     made.append(w := oracle.sandbox_dir("azx-st."))
     assert [d.parent for d in made] == [tmp, tmp_path / "xemu-sandboxes"]
     assert [os.stat(d).st_dev for d in made] == [os.stat(fx).st_dev] * 2
+    assert oracle._sandbox_app().match(f"{w}/xemu.app/Contents/MacOS/xemu -config_path x")   # off /tmp, still ours
     outside = tmp_path / "azx-outside"
     outside.mkdir()
     (w.parent / "azx-link").symlink_to(outside)
@@ -398,8 +401,22 @@ def test_a_sandbox_sits_on_its_fixtures_volume_so_its_clones_are_clones_and_down
             oracle.delete_sandbox(bad)
     oracle.delete_sandbox(w)
     assert not w.exists() and outside.exists()
+    monkeypatch.setattr(oracle, "SLOTS", tmp_path / "slots")   # outside, an older checkout's sandbox: downed
+    monkeypatch.setattr(oracle.Sandbox, "_quit", lambda self, relaunch=False: {"quit": "qmp"})
+    monkeypatch.setattr(oracle.Sandbox, "_baselines", lambda self: {"sources_equal": True, "kept": False})
+    (outside / "xemu.toml").write_text(oracle.scratch_toml(oracle._SAMPLE_TOML.format(fx=fx), str(outside), None),
+                                       encoding="utf-8")
+    (outside / "sandbox.json").write_text(json.dumps(
+        {"W": str(outside), "group": "st", "app": str(oracle.KEPT_APP), "disc": None, "out": None, "hdd": None,
+         "fixtures": str(fx), "launches": 1, "events": []}), encoding="utf-8")
+    oracle._write_slot(outside, {"pid": 4321})
+    assert oracle.Sandbox.attach(outside).down()["kept"] and outside.exists()
+    assert not list(oracle.SLOTS.glob("azx-*.json"))
     monkeypatch.setenv(oracle.SANDBOXES_ENV, str(tmp_path / "mine"))
     assert oracle.sandbox_dir("azx-env.").parent == tmp_path / "mine"
+    monkeypatch.setenv(oracle.SANDBOXES_ENV, "mine")   # a hold's reaper, run from another folder, would read another
+    with pytest.raises(SystemExit, match=oracle.SANDBOXES_ENV):
+        oracle.sandbox_dir("azx-env.")
 
 
 @pytest.mark.xemu
