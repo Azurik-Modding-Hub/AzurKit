@@ -6,6 +6,18 @@
   },
   "functions": [
     {
+      "address": "0x000118A0",
+      "name": "vtable_stub_return_zero"
+    },
+    {
+      "address": "0x000118E0",
+      "name": "vtable_slot_noop"
+    },
+    {
+      "address": "0x000119E0",
+      "name": "vtable_slot_noop_2"
+    },
+    {
       "address": "0x00018980",
       "name": "play_movie_fn"
     },
@@ -16,6 +28,50 @@
     {
       "address": "0x0001AD60",
       "name": "hud_draw_health_bar"
+    },
+    {
+      "address": "0x0001DFD0",
+      "name": "refptr_assign"
+    },
+    {
+      "address": "0x000238D0",
+      "name": "hud_load_status_frag_textures"
+    },
+    {
+      "address": "0x00025150",
+      "name": "demo_exit_to_xdemos_launcher"
+    },
+    {
+      "address": "0x000323A0",
+      "name": "rb_tree_iterator_decrement"
+    },
+    {
+      "address": "0x000324D0",
+      "name": "rbtree_insert_fixup"
+    },
+    {
+      "address": "0x00032670",
+      "name": "rbtree_erase_rebalance"
+    },
+    {
+      "address": "0x000353F0",
+      "name": "load_critters_flocking_config"
+    },
+    {
+      "address": "0x00035E60",
+      "name": "hermite_spline_tangent_vec3"
+    },
+    {
+      "address": "0x00035FB0",
+      "name": "vec3_hermite_interpolate"
+    },
+    {
+      "address": "0x00037580",
+      "name": "ai_state_to_string"
+    },
+    {
+      "address": "0x0003A610",
+      "name": "load_critters_walking_config"
     },
     {
       "address": "0x0003C700",
@@ -58,6 +114,14 @@
       "name": "species_get_by_name"
     },
     {
+      "address": "0x000462B0",
+      "name": "color_float4_to_argb32"
+    },
+    {
+      "address": "0x000464D0",
+      "name": "load_damage_config_table"
+    },
+    {
       "address": "0x00049480",
       "name": "load_critters_config"
     },
@@ -72,6 +136,14 @@
     {
       "address": "0x0004B680",
       "name": "species_bind_clip_sounds"
+    },
+    {
+      "address": "0x0004CD60",
+      "name": "stl_next_prime"
+    },
+    {
+      "address": "0x0004D5B0",
+      "name": "hashtable_resize_buckets"
     },
     {
       "address": "0x00052950",
@@ -90,12 +162,32 @@
       "name": "scene_state_tick"
     },
     {
+      "address": "0x000567B0",
+      "name": "string_append_repeated_char"
+    },
+    {
+      "address": "0x000576A0",
+      "name": "string_equals"
+    },
+    {
       "address": "0x00057B70",
       "name": "new_game_inventory_reset"
     },
     {
       "address": "0x00058020",
       "name": "inventory_set_slot"
+    },
+    {
+      "address": "0x00058E40",
+      "name": "game_main"
+    },
+    {
+      "address": "0x0005B0D0",
+      "name": "create_directory_recursive"
+    },
+    {
+      "address": "0x0005B300",
+      "name": "directory_delete_recursive"
     },
     {
       "address": "0x0005C920",
@@ -120,6 +212,14 @@
     {
       "address": "0x00060870",
       "name": "collision_sweep"
+    },
+    {
+      "address": "0x0007B050",
+      "name": "plane_from_normal_and_point"
+    },
+    {
+      "address": "0x0007E250",
+      "name": "attack_data_find_index_by_name"
     },
     {
       "address": "0x0007E2E0",
@@ -246,16 +346,88 @@
       "name": "player_physics_state_machine"
     },
     {
+      "address": "0x0008D9B0",
+      "name": "get_build_version_string"
+    },
+    {
+      "address": "0x0008DE10",
+      "name": "render_set_world_matrix"
+    },
+    {
+      "address": "0x0008F070",
+      "name": "d3d_create_device_init"
+    },
+    {
+      "address": "0x0008F1D0",
+      "name": "render_clear_with_color"
+    },
+    {
+      "address": "0x0008F870",
+      "name": "viewport_set_from_rect"
+    },
+    {
+      "address": "0x0008FAB0",
+      "name": "surface_save_to_xpr_file"
+    },
+    {
+      "address": "0x0008FBE0",
+      "name": "render_end_frame_present"
+    },
+    {
+      "address": "0x0009C110",
+      "name": "hashtable_resize"
+    },
+    {
       "address": "0x0009F630",
       "name": "cvar_get_or_create"
+    },
+    {
+      "address": "0x000A0370",
+      "name": "quat_multiply_in_place"
+    },
+    {
+      "address": "0x000A03F0",
+      "name": "quat_multiply"
+    },
+    {
+      "address": "0x000A0520",
+      "name": "matrix_to_quaternion"
     },
     {
       "address": "0x000A0620",
       "name": "matrix_to_quat"
     },
     {
+      "address": "0x000A0770",
+      "name": "quat_to_matrix_rotation"
+    },
+    {
+      "address": "0x000A08D0",
+      "name": "quat_get_y_axis"
+    },
+    {
+      "address": "0x000A0930",
+      "name": "quat_get_z_axis"
+    },
+    {
+      "address": "0x000A1100",
+      "name": "quat_nlerp"
+    },
+    {
       "address": "0x000A1420",
       "name": "quat_rotate"
+    },
+    {
+      "address": "0x000A14B0",
+      "name": "quat_clamp_rotation_angle"
+    },
+    {
+      "address": "0x000A2880",
+      "name": "controller_read_gamepad_state"
+    },
+    {
+      "address": "0x000A2D50",
+      "name": "input_init_gamepads"
     },
     {
       "address": "0x000A2DF0",
@@ -266,8 +438,248 @@
       "name": "active_controller_state"
     },
     {
+      "address": "0x000A3100",
+      "name": "vec4_saturate"
+    },
+    {
+      "address": "0x000A3360",
+      "name": "vec3_any_perpendicular"
+    },
+    {
+      "address": "0x000A34D0",
+      "name": "matrix4x4_set_identity"
+    },
+    {
+      "address": "0x000A3510",
+      "name": "matrix_set_translation"
+    },
+    {
+      "address": "0x000A3550",
+      "name": "matrix_rotation_axis_angle"
+    },
+    {
+      "address": "0x000A37C0",
+      "name": "matrix4_set_scale"
+    },
+    {
+      "address": "0x000A3860",
+      "name": "matrix_scale_rotation_part"
+    },
+    {
+      "address": "0x000A39B0",
+      "name": "matrix_ortho_projection_lh"
+    },
+    {
+      "address": "0x000A3A20",
+      "name": "matrix_ortho_off_center_lh"
+    },
+    {
+      "address": "0x000A3DB0",
+      "name": "matrix_invert_rigid_in_place"
+    },
+    {
+      "address": "0x000A3E50",
+      "name": "matrix_transform_point"
+    },
+    {
+      "address": "0x000A3EB0",
+      "name": "vec4_transform_by_matrix"
+    },
+    {
+      "address": "0x000A3F40",
+      "name": "vec3_transform_by_matrix_rotation"
+    },
+    {
+      "address": "0x000A3FE0",
+      "name": "mat4_mul_vec4_rows"
+    },
+    {
+      "address": "0x000A41F0",
+      "name": "matrix_build_plane_reflection"
+    },
+    {
+      "address": "0x000A4460",
+      "name": "strlcat"
+    },
+    {
       "address": "0x000A67A0",
       "name": "load_asset_by_fourcc"
+    },
+    {
+      "address": "0x000A9000",
+      "name": "assert_fail_halt"
+    },
+    {
+      "address": "0x000AA370",
+      "name": "ptr_vector_reserve"
+    },
+    {
+      "address": "0x000AB5F0",
+      "name": "calloc"
+    },
+    {
+      "address": "0x000AB640",
+      "name": "free"
+    },
+    {
+      "address": "0x000ABC30",
+      "name": "make_heap_ptr_array"
+    },
+    {
+      "address": "0x000ABF30",
+      "name": "heap_adjust_with_predicate"
+    },
+    {
+      "address": "0x000AC390",
+      "name": "dsound_error_to_string"
+    },
+    {
+      "address": "0x000AC400",
+      "name": "audio_format_to_waveformatex"
+    },
+    {
+      "address": "0x000ADCA0",
+      "name": "audio_set_listener_transform"
+    },
+    {
+      "address": "0x000ADDD0",
+      "name": "dsound_load_effects_image_file"
+    },
+    {
+      "address": "0x000ADEB0",
+      "name": "sound_system_init"
+    },
+    {
+      "address": "0x000AE400",
+      "name": "audio_update_and_commit"
+    },
+    {
+      "address": "0x000AF520",
+      "name": "timer_read_tsc"
+    },
+    {
+      "address": "0x000B0000",
+      "name": "file_read_line"
+    },
+    {
+      "address": "0x000B03A0",
+      "name": "load_prefetch_lists"
+    },
+    {
+      "address": "0x000B06B0",
+      "name": "dvd_stream_copy_to_file"
+    },
+    {
+      "address": "0x000B12B0",
+      "name": "bgloader_is_available"
+    },
+    {
+      "address": "0x000B13B0",
+      "name": "bgloader_lock_file"
+    },
+    {
+      "address": "0x000B1530",
+      "name": "bgloader_unlock_file"
+    },
+    {
+      "address": "0x000B1A90",
+      "name": "dlist_move_node_after"
+    },
+    {
+      "address": "0x000B26A0",
+      "name": "hashtable_next_prime"
+    },
+    {
+      "address": "0x000B6140",
+      "name": "random_float_scaled"
+    },
+    {
+      "address": "0x000B61B0",
+      "name": "random_float_range"
+    },
+    {
+      "address": "0x000B6280",
+      "name": "random_uint_below"
+    },
+    {
+      "address": "0x000B62F0",
+      "name": "string_to_fourcc"
+    },
+    {
+      "address": "0x000B68A0",
+      "name": "point_in_aabb"
+    },
+    {
+      "address": "0x000B6960",
+      "name": "aabb_overlaps"
+    },
+    {
+      "address": "0x000B69C0",
+      "name": "sphere_aabb_intersect"
+    },
+    {
+      "address": "0x000B6A70",
+      "name": "aabb_sphere_intersect"
+    },
+    {
+      "address": "0x000B6BA0",
+      "name": "aabb_expand_to_point"
+    },
+    {
+      "address": "0x000B6C00",
+      "name": "aabb_union"
+    },
+    {
+      "address": "0x000B6EB0",
+      "name": "aabb_closest_point"
+    },
+    {
+      "address": "0x000B8710",
+      "name": "ray_triangle_intersect"
+    },
+    {
+      "address": "0x000B88F0",
+      "name": "ray_triangle_intersect_2"
+    },
+    {
+      "address": "0x000B8AD0",
+      "name": "point_triangle_distance_sq"
+    },
+    {
+      "address": "0x000B94F0",
+      "name": "aabb_classify_vs_plane"
+    },
+    {
+      "address": "0x000BBA10",
+      "name": "tree_map_equal_range"
+    },
+    {
+      "address": "0x000BBE90",
+      "name": "split_command_line_args"
+    },
+    {
+      "address": "0x000BC930",
+      "name": "quat_from_euler_order"
+    },
+    {
+      "address": "0x000BD860",
+      "name": "segment_plane_intersect_point"
+    },
+    {
+      "address": "0x000BD8F0",
+      "name": "plane_from_three_points"
+    },
+    {
+      "address": "0x000BD9D0",
+      "name": "plane_plane_intersect_line"
+    },
+    {
+      "address": "0x000BDEC0",
+      "name": "md5_transform_block"
+    },
+    {
+      "address": "0x000C7B40",
+      "name": "swap_16_bytes"
     },
     {
       "address": "0x000CA1D0",
@@ -298,6 +710,14 @@
       "name": "anim_node_transform"
     },
     {
+      "address": "0x000CEC30",
+      "name": "light_compute_attenuation_at_point"
+    },
+    {
+      "address": "0x000CF8A0",
+      "name": "mul_div_u32_64bit"
+    },
+    {
       "address": "0x000D1420",
       "name": "config_name_lookup"
     },
@@ -306,12 +726,40 @@
       "name": "config_cell_value"
     },
     {
+      "address": "0x000D1630",
+      "name": "config_cell_get_string"
+    },
+    {
+      "address": "0x000DD440",
+      "name": "array_random_shuffle"
+    },
+    {
+      "address": "0x000DF6CC",
+      "name": "find_first_file"
+    },
+    {
+      "address": "0x000DF7D9",
+      "name": "find_next_file"
+    },
+    {
+      "address": "0x000DF82A",
+      "name": "close_handle"
+    },
+    {
+      "address": "0x000DF86E",
+      "name": "xapi_write_launch_data_page"
+    },
+    {
       "address": "0x000DF948",
       "name": "XGetLaunchInfo"
     },
     {
       "address": "0x000DFA10",
       "name": "XLaunchNewImageA"
+    },
+    {
+      "address": "0x000DFB23",
+      "name": "get_disk_free_space_ex"
     },
     {
       "address": "0x000DFE7B",
@@ -330,12 +778,56 @@
       "name": "XUnmountAlternateTitleA"
     },
     {
+      "address": "0x000E032C",
+      "name": "xget_disk_cluster_size"
+    },
+    {
+      "address": "0x000E03CB",
+      "name": "xget_disk_sector_size"
+    },
+    {
       "address": "0x000E0466",
       "name": "XMUNameFromDriveLetter"
     },
     {
+      "address": "0x000E0541",
+      "name": "set_file_attributes_a"
+    },
+    {
+      "address": "0x000E05E7",
+      "name": "get_file_attributes"
+    },
+    {
+      "address": "0x000E0632",
+      "name": "get_file_attributes_ex"
+    },
+    {
       "address": "0x000E06B4",
       "name": "MoveFileA"
+    },
+    {
+      "address": "0x000E074A",
+      "name": "delete_file_a"
+    },
+    {
+      "address": "0x000E080E",
+      "name": "dir_count_blocks_recursive"
+    },
+    {
+      "address": "0x000E093A",
+      "name": "xget_display_blocks"
+    },
+    {
+      "address": "0x000E0A12",
+      "name": "move_file_with_progress"
+    },
+    {
+      "address": "0x000E0B1A",
+      "name": "virtual_alloc"
+    },
+    {
+      "address": "0x000E0C2A",
+      "name": "global_memory_status"
     },
     {
       "address": "0x000E0CA3",
@@ -358,12 +850,152 @@
       "name": "PulseEvent"
     },
     {
+      "address": "0x000E0DBE",
+      "name": "create_semaphore_a"
+    },
+    {
+      "address": "0x000E0E19",
+      "name": "open_semaphore_a"
+    },
+    {
       "address": "0x000E0E9B",
       "name": "CreateMutexA"
     },
     {
+      "address": "0x000E0EF3",
+      "name": "open_mutex_a"
+    },
+    {
+      "address": "0x000E0F4F",
+      "name": "release_mutex"
+    },
+    {
+      "address": "0x000E0F6F",
+      "name": "wait_for_single_object_ex"
+    },
+    {
       "address": "0x000E0FB3",
       "name": "SignalObjectAndWait"
+    },
+    {
+      "address": "0x000E0FFA",
+      "name": "wait_for_multiple_objects_ex"
+    },
+    {
+      "address": "0x000E107A",
+      "name": "sleep_ex"
+    },
+    {
+      "address": "0x000E10CC",
+      "name": "create_waitable_timer"
+    },
+    {
+      "address": "0x000E112A",
+      "name": "open_waitable_timer"
+    },
+    {
+      "address": "0x000E1186",
+      "name": "set_waitable_timer"
+    },
+    {
+      "address": "0x000E1226",
+      "name": "xquery_nonvolatile_setting"
+    },
+    {
+      "address": "0x000E1248",
+      "name": "xget_language"
+    },
+    {
+      "address": "0x000E1275",
+      "name": "xget_video_standard"
+    },
+    {
+      "address": "0x000E129E",
+      "name": "x_get_video_flags"
+    },
+    {
+      "address": "0x000E1332",
+      "name": "xget_game_region"
+    },
+    {
+      "address": "0x000E135A",
+      "name": "create_file_a"
+    },
+    {
+      "address": "0x000E14E5",
+      "name": "copy_file_with_progress"
+    },
+    {
+      "address": "0x000E17E6",
+      "name": "read_file"
+    },
+    {
+      "address": "0x000E18D3",
+      "name": "write_file"
+    },
+    {
+      "address": "0x000E19A9",
+      "name": "set_end_of_file"
+    },
+    {
+      "address": "0x000E1A2D",
+      "name": "set_file_pointer"
+    },
+    {
+      "address": "0x000E1CC7",
+      "name": "get_file_time"
+    },
+    {
+      "address": "0x000E1D2D",
+      "name": "set_file_time"
+    },
+    {
+      "address": "0x000E1D9F",
+      "name": "flush_file_buffers"
+    },
+    {
+      "address": "0x000E1DC6",
+      "name": "get_file_size_ex"
+    },
+    {
+      "address": "0x000E1E04",
+      "name": "read_file_ex"
+    },
+    {
+      "address": "0x000E1E55",
+      "name": "write_file_ex"
+    },
+    {
+      "address": "0x000E1EA6",
+      "name": "device_io_control"
+    },
+    {
+      "address": "0x000E1FA4",
+      "name": "read_file_scatter"
+    },
+    {
+      "address": "0x000E2167",
+      "name": "get_file_size"
+    },
+    {
+      "address": "0x000E21A2",
+      "name": "hex_digit_to_char"
+    },
+    {
+      "address": "0x000E25F1",
+      "name": "xcreate_save_game"
+    },
+    {
+      "address": "0x000E2AB5",
+      "name": "hmac_sha1_init"
+    },
+    {
+      "address": "0x000E2B1C",
+      "name": "xc_hmac_sha1_final"
+    },
+    {
+      "address": "0x000E2B8E",
+      "name": "signature_hmac_with_hd_key"
     },
     {
       "address": "0x000E2BC9",
@@ -372,6 +1004,14 @@
     {
       "address": "0x000E2C21",
       "name": "xcalculate_signature_end"
+    },
+    {
+      "address": "0x000E2C7E",
+      "name": "create_directory"
+    },
+    {
+      "address": "0x000E2CEA",
+      "name": "delete_file_a_2"
     },
     {
       "address": "0x000E2DA7",
@@ -386,6 +1026,14 @@
       "name": "XapiSetLastNTError"
     },
     {
+      "address": "0x000E2E14",
+      "name": "create_io_completion_port"
+    },
+    {
+      "address": "0x000E2ECE",
+      "name": "get_queued_completion_status"
+    },
+    {
       "address": "0x000E2F40",
       "name": "GetOverlappedResult"
     },
@@ -394,8 +1042,32 @@
       "name": "entry"
     },
     {
+      "address": "0x000E355F",
+      "name": "heap_find_and_commit_pages"
+    },
+    {
+      "address": "0x000E3BAE",
+      "name": "heap_grow_block_in_place"
+    },
+    {
+      "address": "0x000E452A",
+      "name": "rtl_create_heap"
+    },
+    {
+      "address": "0x000E494E",
+      "name": "rtl_allocate_heap"
+    },
+    {
+      "address": "0x000E5990",
+      "name": "rtl_free_heap"
+    },
+    {
       "address": "0x000E66A4",
       "name": "XapiMapLetterToDirectory"
+    },
+    {
+      "address": "0x000E69D8",
+      "name": "xapi_setup_per_title_drive_letters"
     },
     {
       "address": "0x000E6A2D",
@@ -406,8 +1078,24 @@
       "name": "XapiInitProcess"
     },
     {
+      "address": "0x000E6BA1",
+      "name": "fatx_format_volume"
+    },
+    {
+      "address": "0x000E6F80",
+      "name": "wstring_copy_bounded"
+    },
+    {
       "address": "0x000E705E",
       "name": "XapiFormatObjectAttributes"
+    },
+    {
+      "address": "0x000E7086",
+      "name": "timeout_ms_to_large_integer"
+    },
+    {
+      "address": "0x000E70B4",
+      "name": "directory_delete_recursive_2"
     },
     {
       "address": "0x000E72DC",
@@ -438,6 +1126,18 @@
       "name": "SetThreadPriorityBoost"
     },
     {
+      "address": "0x000E749E",
+      "name": "get_thread_priority_boost"
+    },
+    {
+      "address": "0x000E74DF",
+      "name": "suspend_thread"
+    },
+    {
+      "address": "0x000E7505",
+      "name": "resume_thread"
+    },
+    {
       "address": "0x000E752B",
       "name": "RaiseException"
     },
@@ -450,6 +1150,10 @@
       "name": "GetExitCodeThread"
     },
     {
+      "address": "0x000E7634",
+      "name": "get_thread_times"
+    },
+    {
       "address": "0x000E76BD",
       "name": "XRegisterThreadNotifyRoutine"
     },
@@ -458,12 +1162,40 @@
       "name": "CreateThread"
     },
     {
+      "address": "0x000E7818",
+      "name": "compare_string_a"
+    },
+    {
+      "address": "0x000E79B0",
+      "name": "bit_scan_forward"
+    },
+    {
+      "address": "0x000E79B4",
+      "name": "xbe_find_section_by_name"
+    },
+    {
+      "address": "0x000E7A1B",
+      "name": "xload_section_by_handle"
+    },
+    {
+      "address": "0x000E7A3C",
+      "name": "xapi_free_section"
+    },
+    {
       "address": "0x000E7A90",
       "name": "XGetSectionSize"
     },
     {
       "address": "0x000E7A9A",
       "name": "XAutoPowerDownResetTimer"
+    },
+    {
+      "address": "0x000E7AC7",
+      "name": "xapi_auto_power_down_init"
+    },
+    {
+      "address": "0x000E7B31",
+      "name": "compare_string_w"
     },
     {
       "address": "0x000E7E0E",
@@ -480,6 +1212,286 @@
     {
       "address": "0x000E7E62",
       "name": "XcSHAFinal"
+    },
+    {
+      "address": "0x000E8015",
+      "name": "vec3_divide_scalar"
+    },
+    {
+      "address": "0x000E8057",
+      "name": "vec3_divide_scalar_2"
+    },
+    {
+      "address": "0x000E809F",
+      "name": "vec4_div_scalar"
+    },
+    {
+      "address": "0x000E80EC",
+      "name": "vec4_divide_scalar"
+    },
+    {
+      "address": "0x000E8113",
+      "name": "vec4_divide_scalar_2"
+    },
+    {
+      "address": "0x000E8160",
+      "name": "vec4_negate"
+    },
+    {
+      "address": "0x000E81E3",
+      "name": "vec3_cross"
+    },
+    {
+      "address": "0x000E8231",
+      "name": "vec3_subtract"
+    },
+    {
+      "address": "0x000E8258",
+      "name": "vec3_lerp"
+    },
+    {
+      "address": "0x000E82C1",
+      "name": "matrix4_set_identity"
+    },
+    {
+      "address": "0x000E8347",
+      "name": "vec4_dot"
+    },
+    {
+      "address": "0x000E836E",
+      "name": "quat_conjugate"
+    },
+    {
+      "address": "0x000E8395",
+      "name": "vec4_dot_2"
+    },
+    {
+      "address": "0x000E83BC",
+      "name": "plane_distance_to_point"
+    },
+    {
+      "address": "0x000E83DE",
+      "name": "vec3_dot"
+    },
+    {
+      "address": "0x000E83FD",
+      "name": "float_nearly_equal"
+    },
+    {
+      "address": "0x000E84CC",
+      "name": "vec2_hermite"
+    },
+    {
+      "address": "0x000E855A",
+      "name": "vec2_catmull_rom"
+    },
+    {
+      "address": "0x000E8609",
+      "name": "vec2_barycentric"
+    },
+    {
+      "address": "0x000E8681",
+      "name": "vec2_transform_coord"
+    },
+    {
+      "address": "0x000E8794",
+      "name": "vec3_hermite"
+    },
+    {
+      "address": "0x000E8842",
+      "name": "vec3_catmull_rom"
+    },
+    {
+      "address": "0x000E8913",
+      "name": "vec3_barycentric"
+    },
+    {
+      "address": "0x000E89B5",
+      "name": "vec3_transform_coord"
+    },
+    {
+      "address": "0x000E8A33",
+      "name": "vec3_transform_normal"
+    },
+    {
+      "address": "0x000E8A7C",
+      "name": "d3dx_vec3_project"
+    },
+    {
+      "address": "0x000E8BAF",
+      "name": "vec3_unproject"
+    },
+    {
+      "address": "0x000E8CFB",
+      "name": "vec4_cross3"
+    },
+    {
+      "address": "0x000E8E6C",
+      "name": "vec4_hermite"
+    },
+    {
+      "address": "0x000E8F3D",
+      "name": "vec4_catmull_rom"
+    },
+    {
+      "address": "0x000E9030",
+      "name": "vec4_barycentric"
+    },
+    {
+      "address": "0x000E91BB",
+      "name": "matrix4x4_multiply"
+    },
+    {
+      "address": "0x000E92B9",
+      "name": "matrix4x4_transpose"
+    },
+    {
+      "address": "0x000E9326",
+      "name": "matrix4x4_inverse"
+    },
+    {
+      "address": "0x000E976B",
+      "name": "matrix_rotation_x"
+    },
+    {
+      "address": "0x000E97E5",
+      "name": "matrix_rotation_y"
+    },
+    {
+      "address": "0x000E9860",
+      "name": "matrix_rotation_z"
+    },
+    {
+      "address": "0x000E98DC",
+      "name": "matrix_rotation_axis"
+    },
+    {
+      "address": "0x000E99DE",
+      "name": "matrix_from_quaternion"
+    },
+    {
+      "address": "0x000E9AF9",
+      "name": "matrix_transformation"
+    },
+    {
+      "address": "0x000E9D19",
+      "name": "matrix_affine_transformation"
+    },
+    {
+      "address": "0x000E9DFA",
+      "name": "matrix_look_at"
+    },
+    {
+      "address": "0x000E9EEB",
+      "name": "matrix_look_at_lh"
+    },
+    {
+      "address": "0x000E9FDC",
+      "name": "matrix_perspective_rh"
+    },
+    {
+      "address": "0x000EA048",
+      "name": "matrix_perspective_lh"
+    },
+    {
+      "address": "0x000EA0B4",
+      "name": "matrix_perspective_fov_rh"
+    },
+    {
+      "address": "0x000EA148",
+      "name": "matrix_perspective_fov_lh"
+    },
+    {
+      "address": "0x000EA1DC",
+      "name": "matrix_perspective_off_center_rh"
+    },
+    {
+      "address": "0x000EA279",
+      "name": "matrix_perspective_off_center_lh"
+    },
+    {
+      "address": "0x000EA31A",
+      "name": "matrix_ortho_rh"
+    },
+    {
+      "address": "0x000EA38C",
+      "name": "matrix_ortho_lh"
+    },
+    {
+      "address": "0x000EA400",
+      "name": "matrix_ortho_off_center_rh"
+    },
+    {
+      "address": "0x000EA4A2",
+      "name": "matrix_ortho_off_center_lh_2"
+    },
+    {
+      "address": "0x000EA546",
+      "name": "matrix_shadow"
+    },
+    {
+      "address": "0x000EA622",
+      "name": "matrix_reflect_plane"
+    },
+    {
+      "address": "0x000EA6E1",
+      "name": "quaternion_to_axis_angle"
+    },
+    {
+      "address": "0x000EA75D",
+      "name": "quat_from_rotation_matrix"
+    },
+    {
+      "address": "0x000EA891",
+      "name": "quaternion_from_axis_angle"
+    },
+    {
+      "address": "0x000EA8ED",
+      "name": "quaternion_from_yaw_pitch_roll"
+    },
+    {
+      "address": "0x000EAB47",
+      "name": "quaternion_log"
+    },
+    {
+      "address": "0x000EABC2",
+      "name": "quaternion_exp"
+    },
+    {
+      "address": "0x000EAC5A",
+      "name": "quat_slerp"
+    },
+    {
+      "address": "0x000EAD32",
+      "name": "quaternion_squad"
+    },
+    {
+      "address": "0x000EAD89",
+      "name": "quaternion_barycentric"
+    },
+    {
+      "address": "0x000EAEB2",
+      "name": "plane_intersect_line"
+    },
+    {
+      "address": "0x000EAF51",
+      "name": "plane_from_points"
+    },
+    {
+      "address": "0x000EB03C",
+      "name": "color_adjust_saturation"
+    },
+    {
+      "address": "0x000EB094",
+      "name": "color_adjust_contrast"
+    },
+    {
+      "address": "0x000EB190",
+      "name": "abs"
+    },
+    {
+      "address": "0x000EB1B5",
+      "name": "sprintf"
     },
     {
       "address": "0x000EB240",
@@ -502,8 +1514,16 @@
       "name": "_atexit"
     },
     {
+      "address": "0x000EB36A",
+      "name": "vsnprintf"
+    },
+    {
       "address": "0x000EB3C0",
       "name": "_strrchr"
+    },
+    {
+      "address": "0x000EB3F0",
+      "name": "swprintf"
     },
     {
       "address": "0x000EB495",
@@ -514,28 +1534,72 @@
       "name": "_fclose"
     },
     {
+      "address": "0x000EB52A",
+      "name": "fclose_unlock_file_handler"
+    },
+    {
+      "address": "0x000EB53F",
+      "name": "rand"
+    },
+    {
       "address": "0x000EB561",
       "name": "__strnicmp"
+    },
+    {
+      "address": "0x000EB5B6",
+      "name": "strtok"
+    },
+    {
+      "address": "0x000EB660",
+      "name": "strcspn"
     },
     {
       "address": "0x000EB69E",
       "name": "FID_conflict:_fscanf"
     },
     {
+      "address": "0x000EB6DE",
+      "name": "fscanf_unlock_file_cleanup"
+    },
+    {
+      "address": "0x000EB6E8",
+      "name": "ceil"
+    },
+    {
       "address": "0x000EB7C0",
       "name": "_strncpy"
+    },
+    {
+      "address": "0x000EB8BE",
+      "name": "fread_nolock"
     },
     {
       "address": "0x000EB9B6",
       "name": "FID_conflict:_fread"
     },
     {
+      "address": "0x000EB9F8",
+      "name": "fread_unlock_file_cleanup"
+    },
+    {
       "address": "0x000EBA02",
       "name": "FID_conflict:_fwprintf"
     },
     {
+      "address": "0x000EBA56",
+      "name": "fwprintf_unlock_file_handler"
+    },
+    {
+      "address": "0x000EBA60",
+      "name": "fwrite_nolock"
+    },
+    {
       "address": "0x000EBB77",
       "name": "FID_conflict:_fread"
+    },
+    {
+      "address": "0x000EBBB9",
+      "name": "fread_unlock_file_handler"
     },
     {
       "address": "0x000EBC13",
@@ -566,8 +1630,40 @@
       "name": "_atol"
     },
     {
+      "address": "0x000EBF2A",
+      "name": "atof"
+    },
+    {
+      "address": "0x000EBF86",
+      "name": "crt_lock_exit"
+    },
+    {
+      "address": "0x000EBFB0",
+      "name": "crt_doexit"
+    },
+    {
       "address": "0x000EC09F",
       "name": "__fsopen"
+    },
+    {
+      "address": "0x000EC0F1",
+      "name": "fsopen_unlock_file_handler"
+    },
+    {
+      "address": "0x000EC0FB",
+      "name": "fopen"
+    },
+    {
+      "address": "0x000EC10E",
+      "name": "snwprintf"
+    },
+    {
+      "address": "0x000EC17E",
+      "name": "errno_get_ptr"
+    },
+    {
+      "address": "0x000EC187",
+      "name": "doserrno"
     },
     {
       "address": "0x000EC190",
@@ -578,6 +1674,10 @@
       "name": "__wcsdup"
     },
     {
+      "address": "0x000EC231",
+      "name": "snprintf"
+    },
+    {
       "address": "0x000EC288",
       "name": "__copysign"
     },
@@ -586,8 +1686,44 @@
       "name": "__chgsign"
     },
     {
+      "address": "0x000EC2E5",
+      "name": "logb"
+    },
+    {
+      "address": "0x000EC3CB",
+      "name": "nextafter"
+    },
+    {
+      "address": "0x000EC654",
+      "name": "double_is_finite"
+    },
+    {
+      "address": "0x000EC697",
+      "name": "fpclass"
+    },
+    {
+      "address": "0x000EC750",
+      "name": "strchr"
+    },
+    {
+      "address": "0x000EC756",
+      "name": "strchr_2"
+    },
+    {
+      "address": "0x000EC80C",
+      "name": "floor"
+    },
+    {
       "address": "0x000EC8E0",
       "name": "__allmul"
+    },
+    {
+      "address": "0x000EC920",
+      "name": "memmove"
+    },
+    {
+      "address": "0x000ECC58",
+      "name": "seh_prolog"
     },
     {
       "address": "0x000ECC91",
@@ -600,6 +1736,10 @@
     {
       "address": "0x000ECCE6",
       "name": "__local_unwind2"
+    },
+    {
+      "address": "0x000ECD7A",
+      "name": "nlg_notify"
     },
     {
       "address": "0x000ECDA0",
@@ -616,6 +1756,10 @@
     {
       "address": "0x000ECE72",
       "name": "_wcsstr"
+    },
+    {
+      "address": "0x000ECED0",
+      "name": "wcslen"
     },
     {
       "address": "0x000ECEE6",
@@ -646,8 +1790,16 @@
       "name": "_wcscpy"
     },
     {
+      "address": "0x000ED179",
+      "name": "fptrap_init_float_conversion"
+    },
+    {
       "address": "0x000ED2E0",
       "name": "_strstr"
+    },
+    {
+      "address": "0x000ED368",
+      "name": "tolower"
     },
     {
       "address": "0x000ED399",
@@ -670,6 +1822,10 @@
       "name": "_seh_longjmp_unwind"
     },
     {
+      "address": "0x000ED910",
+      "name": "vsprintf"
+    },
+    {
       "address": "0x000ED997",
       "name": "__flsbuf"
     },
@@ -686,6 +1842,10 @@
       "name": "_write_string"
     },
     {
+      "address": "0x000EDB5D",
+      "name": "output_format"
+    },
+    {
       "address": "0x000EE2C4",
       "name": "_write_char"
     },
@@ -696,6 +1856,14 @@
     {
       "address": "0x000EE30E",
       "name": "_write_string"
+    },
+    {
+      "address": "0x000EE360",
+      "name": "woutput"
+    },
+    {
+      "address": "0x000EEAEC",
+      "name": "close_lk"
     },
     {
       "address": "0x000EEB6D",
@@ -722,6 +1890,10 @@
       "name": "__flushall"
     },
     {
+      "address": "0x000EEE9B",
+      "name": "endstdio"
+    },
+    {
       "address": "0x000EEEAF",
       "name": "__lock_file"
     },
@@ -738,12 +1910,32 @@
       "name": "__unlock_file2"
     },
     {
+      "address": "0x000EEF7B",
+      "name": "getptd"
+    },
+    {
+      "address": "0x000EF11B",
+      "name": "crt_mtinit"
+    },
+    {
+      "address": "0x000EF190",
+      "name": "strnicmp_ascii_c_locale"
+    },
+    {
       "address": "0x000EF1EB",
       "name": "__hextodec"
     },
     {
       "address": "0x000EF21D",
       "name": "__inc"
+    },
+    {
+      "address": "0x000EF25D",
+      "name": "input"
+    },
+    {
+      "address": "0x000EFDF7",
+      "name": "fp_raise_ieee_exception"
     },
     {
       "address": "0x000F0286",
@@ -766,6 +1958,14 @@
       "name": "__handle_qnan2"
     },
     {
+      "address": "0x000F044B",
+      "name": "crt_math_except1"
+    },
+    {
+      "address": "0x000F04EB",
+      "name": "crt_math_except2"
+    },
+    {
       "address": "0x000F05AF",
       "name": "__set_exp"
     },
@@ -778,6 +1978,10 @@
       "name": "__sptype"
     },
     {
+      "address": "0x000F0698",
+      "name": "frexp"
+    },
+    {
       "address": "0x000F0765",
       "name": "__ctrlfp"
     },
@@ -786,8 +1990,16 @@
       "name": "__filbuf"
     },
     {
+      "address": "0x000F08C3",
+      "name": "read_lk"
+    },
+    {
       "address": "0x000F0A8C",
       "name": "__read"
+    },
+    {
+      "address": "0x000F0B13",
+      "name": "read_unlock_fhandle_cleanup"
     },
     {
       "address": "0x000F0B37",
@@ -798,8 +2010,36 @@
       "name": "__ftbuf"
     },
     {
+      "address": "0x000F0BE9",
+      "name": "write_nolock"
+    },
+    {
       "address": "0x000F0D74",
       "name": "__write"
+    },
+    {
+      "address": "0x000F0E1F",
+      "name": "crt_set_default_fp_precision"
+    },
+    {
+      "address": "0x000F1178",
+      "name": "fltin2"
+    },
+    {
+      "address": "0x000F121C",
+      "name": "isctype"
+    },
+    {
+      "address": "0x000F12A4",
+      "name": "crt_unlock"
+    },
+    {
+      "address": "0x000F12CA",
+      "name": "mtinitlocknum"
+    },
+    {
+      "address": "0x000F1346",
+      "name": "mlock"
     },
     {
       "address": "0x000F1374",
@@ -810,12 +2050,40 @@
       "name": "__getstream"
     },
     {
+      "address": "0x000F15FE",
+      "name": "ldexp"
+    },
+    {
+      "address": "0x000F17A0",
+      "name": "stricmp_ascii_c_locale"
+    },
+    {
+      "address": "0x000F17EA",
+      "name": "towlower"
+    },
+    {
       "address": "0x000F1831",
       "name": "__forcdecpt"
     },
     {
       "address": "0x000F18EE",
       "name": "__fassign"
+    },
+    {
+      "address": "0x000F194F",
+      "name": "cftoe_format_exponent"
+    },
+    {
+      "address": "0x000F19F8",
+      "name": "cftoe"
+    },
+    {
+      "address": "0x000F1AFF",
+      "name": "cftof"
+    },
+    {
+      "address": "0x000F1B51",
+      "name": "cftog"
     },
     {
       "address": "0x000F1BDE",
@@ -834,6 +2102,10 @@
       "name": "__startOneArgErrorHandling"
     },
     {
+      "address": "0x000F1E50",
+      "name": "fpu_exp2_st0"
+    },
+    {
       "address": "0x000F1E95",
       "name": "__fload_withFB"
     },
@@ -842,8 +2114,16 @@
       "name": "__math_exit"
     },
     {
+      "address": "0x000F2386",
+      "name": "lseek_nolock"
+    },
+    {
       "address": "0x000F23F8",
       "name": "__lseek"
+    },
+    {
+      "address": "0x000F247F",
+      "name": "lseek_unlock_fhandle_cleanup"
     },
     {
       "address": "0x000F252B",
@@ -854,20 +2134,80 @@
       "name": "__isatty"
     },
     {
+      "address": "0x000F2599",
+      "name": "wctomb"
+    },
+    {
       "address": "0x000F25D0",
       "name": "__aulldvrm"
+    },
+    {
+      "address": "0x000F2665",
+      "name": "crt_nmsg_write"
+    },
+    {
+      "address": "0x000F26DD",
+      "name": "fputwc_nolock"
+    },
+    {
+      "address": "0x000F27EF",
+      "name": "mbtowc"
+    },
+    {
+      "address": "0x000F2826",
+      "name": "crt_set_osfhnd"
+    },
+    {
+      "address": "0x000F286C",
+      "name": "free_osfhnd"
     },
     {
       "address": "0x000F28B5",
       "name": "__get_osfhandle"
     },
     {
+      "address": "0x000F28F6",
+      "name": "lock_fhandle"
+    },
+    {
       "address": "0x000F2969",
       "name": "__unlock_fhandle"
     },
     {
+      "address": "0x000F298B",
+      "name": "alloc_osfhnd"
+    },
+    {
+      "address": "0x000F2B50",
+      "name": "commit"
+    },
+    {
+      "address": "0x000F2C0A",
+      "name": "fcloseall"
+    },
+    {
+      "address": "0x000F2CBA",
+      "name": "xcpt_filter"
+    },
+    {
+      "address": "0x000F2F03",
+      "name": "mbctype_set_code_page"
+    },
+    {
+      "address": "0x000F3022",
+      "name": "setmbcp"
+    },
+    {
       "address": "0x000F32D5",
       "name": "FID_conflict:_ungetc"
+    },
+    {
+      "address": "0x000F3386",
+      "name": "matherr"
+    },
+    {
+      "address": "0x000F3389",
+      "name": "lseeki64_nolock"
     },
     {
       "address": "0x000F34C8",
@@ -910,12 +2250,56 @@
       "name": "__ld12told"
     },
     {
+      "address": "0x000F3874",
+      "name": "atodbl"
+    },
+    {
+      "address": "0x000F38A1",
+      "name": "atoldbl"
+    },
+    {
+      "address": "0x000F38CF",
+      "name": "atodbl_2"
+    },
+    {
+      "address": "0x000F38FC",
+      "name": "string_to_ld12"
+    },
+    {
+      "address": "0x000F3D73",
+      "name": "strgtold"
+    },
+    {
+      "address": "0x000F3DAF",
+      "name": "critical_section_init_wrapper"
+    },
+    {
+      "address": "0x000F3E20",
+      "name": "sopen_nolock"
+    },
+    {
       "address": "0x000F410B",
       "name": "__sopen"
     },
     {
+      "address": "0x000F4150",
+      "name": "sopen_unlock_fhandle_cleanup"
+    },
+    {
+      "address": "0x000F4195",
+      "name": "fptostr"
+    },
+    {
       "address": "0x000F4214",
       "name": "___dtold"
+    },
+    {
+      "address": "0x000F42CE",
+      "name": "fltout2"
+    },
+    {
+      "address": "0x000F433D",
+      "name": "crt_87except"
     },
     {
       "address": "0x000F441A",
@@ -938,12 +2322,56 @@
       "name": "___shr_12"
     },
     {
+      "address": "0x000F461C",
+      "name": "mantissa_digits_to_ld12"
+    },
+    {
+      "address": "0x000F490C",
+      "name": "multtenpow12"
+    },
+    {
+      "address": "0x000F4982",
+      "name": "chsize_lk"
+    },
+    {
+      "address": "0x000F4B3C",
+      "name": "ld_to_decimal_digits"
+    },
+    {
+      "address": "0x000F4DB3",
+      "name": "setmode_lowio"
+    },
+    {
       "address": "0x000F4F09",
       "name": "MmFreeContiguousMemory"
     },
     {
+      "address": "0x000F5044",
+      "name": "get_system_time"
+    },
+    {
+      "address": "0x000F50A8",
+      "name": "get_kernel_tick_count"
+    },
+    {
+      "address": "0x000F50B0",
+      "name": "file_time_to_system_time"
+    },
+    {
+      "address": "0x000F511B",
+      "name": "system_time_to_file_time"
+    },
+    {
       "address": "0x000F53D1",
       "name": "GetTimeZoneInformation"
+    },
+    {
+      "address": "0x000F552D",
+      "name": "get_timezone_bias_filetime"
+    },
+    {
+      "address": "0x000F5583",
+      "name": "get_local_time"
     },
     {
       "address": "0x000F5658",
@@ -962,12 +2390,36 @@
       "name": "XGWriteSurfaceOrTextureToXPR"
     },
     {
+      "address": "0x000F59B0",
+      "name": "strdup"
+    },
+    {
+      "address": "0x000F5A1A",
+      "name": "string_to_lower_inplace"
+    },
+    {
+      "address": "0x000F5A40",
+      "name": "ftol"
+    },
+    {
+      "address": "0x000F5AB5",
+      "name": "xtoa"
+    },
+    {
       "address": "0x000F5AF3",
       "name": "__itoa"
     },
     {
       "address": "0x000F5B1D",
       "name": "__ltoa"
+    },
+    {
+      "address": "0x000F5B5E",
+      "name": "x64toa_internal"
+    },
+    {
+      "address": "0x000F5BCB",
+      "name": "i64toa"
     },
     {
       "address": "0x000F5C18",
@@ -980,6 +2432,14 @@
     {
       "address": "0x000F5D0F",
       "name": "_rt_probe_read4"
+    },
+    {
+      "address": "0x000F5D51",
+      "name": "multi_byte_to_wide_char"
+    },
+    {
+      "address": "0x000F5DEF",
+      "name": "wide_char_to_multi_byte"
     },
     {
       "address": "0x000F5EB0",
@@ -1004,6 +2464,50 @@
     {
       "address": "0x000F6220",
       "name": "__fload"
+    },
+    {
+      "address": "0x000FF6C0",
+      "name": "empty_stub_noop"
+    },
+    {
+      "address": "0x000FFCD0",
+      "name": "empty_stub_noop_2"
+    },
+    {
+      "address": "0x000FFD00",
+      "name": "empty_stub_noop_3"
+    },
+    {
+      "address": "0x00102710",
+      "name": "bink_open"
+    },
+    {
+      "address": "0x00109B90",
+      "name": "fft_make_twiddle_table"
+    },
+    {
+      "address": "0x00109CF0",
+      "name": "fft_make_cosine_table"
+    },
+    {
+      "address": "0x0010A4D0",
+      "name": "fft_bit_reverse_conj"
+    },
+    {
+      "address": "0x0010F530",
+      "name": "fft_rdft_real"
+    },
+    {
+      "address": "0x00110770",
+      "name": "debug_printf"
+    },
+    {
+      "address": "0x00110880",
+      "name": "sound_buffer_fill_silence"
+    },
+    {
+      "address": "0x00111820",
+      "name": "cpu_has_mmx"
     },
     {
       "address": "0x0011D5D0",
@@ -1056,6 +2560,10 @@
     {
       "address": "0x0011DF00",
       "name": "D3DDevice_InsertFence"
+    },
+    {
+      "address": "0x0011E330",
+      "name": "d3d_pixel_container_get_pitch"
     },
     {
       "address": "0x0011E530",
@@ -1136,6 +2644,10 @@
     {
       "address": "0x0011FF00",
       "name": "D3DDevice_SetRenderStateNotInline"
+    },
+    {
+      "address": "0x0011FF70",
+      "name": "d3d_set_texture_stage_state_deferred"
     },
     {
       "address": "0x001201E0",
@@ -1242,6 +2754,18 @@
       "name": "D3D_CheckDeviceFormat"
     },
     {
+      "address": "0x001218A0",
+      "name": "d3d_fvf_to_vertex_attribute_format"
+    },
+    {
+      "address": "0x00121AA0",
+      "name": "pushbuffer_encode_vertex_program"
+    },
+    {
+      "address": "0x00121B30",
+      "name": "vertex_shader_parse_declaration"
+    },
+    {
       "address": "0x00121DF0",
       "name": "D3DDevice_CreateVertexShader"
     },
@@ -1338,6 +2862,10 @@
       "name": "D3D_DestroyResource"
     },
     {
+      "address": "0x00124820",
+      "name": "d3d_resource_internal_addref"
+    },
+    {
       "address": "0x00124860",
       "name": "D3DResource_AddRef"
     },
@@ -1386,12 +2914,44 @@
       "name": "D3D_LazySetPointParams"
     },
     {
+      "address": "0x00128F00",
+      "name": "d3d_lazy_set_state"
+    },
+    {
       "address": "0x00128F70",
       "name": "CDevice_SetStateVB"
     },
     {
       "address": "0x00129260",
       "name": "CDevice_SetStateUP"
+    },
+    {
+      "address": "0x00129600",
+      "name": "vec3_scale"
+    },
+    {
+      "address": "0x00129630",
+      "name": "vec3_add"
+    },
+    {
+      "address": "0x00129690",
+      "name": "vec3_transform_by_matrix_w"
+    },
+    {
+      "address": "0x001296F0",
+      "name": "matrix4x4_multiply_2"
+    },
+    {
+      "address": "0x001298E0",
+      "name": "math_fast_inv_sqrt"
+    },
+    {
+      "address": "0x001299B0",
+      "name": "vec3_normalize"
+    },
+    {
+      "address": "0x00129A00",
+      "name": "matrix4x4_invert"
     },
     {
       "address": "0x0012A360",
@@ -1422,12 +2982,52 @@
       "name": "XMETAL_StartPush"
     },
     {
+      "address": "0x0012A860",
+      "name": "pushbuffer_ensure_space"
+    },
+    {
       "address": "0x0012AD70",
       "name": "CDevice_FreeFrameBuffers"
     },
     {
       "address": "0x0012AE70",
       "name": "CDevice_InitializeFrameBuffers"
+    },
+    {
+      "address": "0x0012B230",
+      "name": "cdevice_init"
+    },
+    {
+      "address": "0x0012B8E0",
+      "name": "float_to_int_truncate"
+    },
+    {
+      "address": "0x0012B8F0",
+      "name": "cosf"
+    },
+    {
+      "address": "0x0012B900",
+      "name": "float_exp"
+    },
+    {
+      "address": "0x0012B960",
+      "name": "logf_natural"
+    },
+    {
+      "address": "0x0012B970",
+      "name": "bit_scan_forward_index"
+    },
+    {
+      "address": "0x0012B980",
+      "name": "d3d_format_swizzled_to_linear"
+    },
+    {
+      "address": "0x0012BA40",
+      "name": "d3d_is_compressed_format"
+    },
+    {
+      "address": "0x0012BC30",
+      "name": "d3d_depth_format_max_z"
     },
     {
       "address": "0x0012BDF0",
@@ -1458,8 +3058,24 @@
       "name": "CMiniport_InitHardware"
     },
     {
+      "address": "0x0013546C",
+      "name": "dsound_pool_alloc_copy"
+    },
+    {
+      "address": "0x001354C7",
+      "name": "dsound_pool_free_and_null"
+    },
+    {
       "address": "0x001354EE",
       "name": "DirectSoundEnterCriticalSection"
+    },
+    {
+      "address": "0x00135518",
+      "name": "dsound_auto_lock_construct"
+    },
+    {
+      "address": "0x00135567",
+      "name": "swap_8byte_values"
     },
     {
       "address": "0x001356AE",
@@ -1638,6 +3254,10 @@
       "name": "CDirectSoundVoice_SetI3DL2Source"
     },
     {
+      "address": "0x001361EB",
+      "name": "dsound_buffer_set_loop_region"
+    },
+    {
       "address": "0x00136207",
       "name": "CDirectSoundBuffer_PlayEx"
     },
@@ -1676,6 +3296,18 @@
     {
       "address": "0x001365D1",
       "name": "CDirectSoundStream_Pause"
+    },
+    {
+      "address": "0x00136642",
+      "name": "com_release_and_clear"
+    },
+    {
+      "address": "0x0013666E",
+      "name": "com_ptr_release_and_clear"
+    },
+    {
+      "address": "0x00136684",
+      "name": "com_release_and_null"
     },
     {
       "address": "0x00136803",
@@ -1898,6 +3530,14 @@
       "name": "CDirectSoundStream_SetOutputBuffer"
     },
     {
+      "address": "0x001378C1",
+      "name": "dsound_safe_release_and_clear"
+    },
+    {
+      "address": "0x001378D7",
+      "name": "dsound_buffer_release_and_clear"
+    },
+    {
       "address": "0x00137948",
       "name": "IDirectSoundBuffer_SetFrequency"
     },
@@ -1954,6 +3594,14 @@
       "name": "DirectSoundCreateStream"
     },
     {
+      "address": "0x001381E8",
+      "name": "list_entry_remove_init"
+    },
+    {
+      "address": "0x00138215",
+      "name": "dsound_irql_raise"
+    },
+    {
       "address": "0x001388A8",
       "name": "CMcpxAPU_Commit3dSettings"
     },
@@ -1978,6 +3626,10 @@
       "name": "CMcpxAPU_Set3dRolloffFactor"
     },
     {
+      "address": "0x0013911B",
+      "name": "mcpx_apu_set_listener_orientation"
+    },
+    {
       "address": "0x00139153",
       "name": "CMcpxAPU_Set3dPosition"
     },
@@ -1992,6 +3644,18 @@
     {
       "address": "0x00139223",
       "name": "CMcpxAPU_ServiceDeferredCommandsLow"
+    },
+    {
+      "address": "0x00139AFC",
+      "name": "float_abs"
+    },
+    {
+      "address": "0x00139B6F",
+      "name": "vec3_length"
+    },
+    {
+      "address": "0x00139BAD",
+      "name": "vec3_normalize_in_place"
     },
     {
       "address": "0x0013ABE4",
@@ -2026,6 +3690,10 @@
       "name": "CMcpxVoiceClient_Set3dParameters"
     },
     {
+      "address": "0x0013BF5F",
+      "name": "mcpx_voice_client_set_cone_angles"
+    },
+    {
       "address": "0x0013BF87",
       "name": "CMcpxVoiceClient_Set3dConeOrientation"
     },
@@ -2058,12 +3726,20 @@
       "name": "CMcpxVoiceClient_SetI3DL2Source"
     },
     {
+      "address": "0x0013C0B1",
+      "name": "pow10_float"
+    },
+    {
       "address": "0x0013C137",
       "name": "CSensaura3d_GetFullHRTFFilterPair"
     },
     {
       "address": "0x0013C269",
       "name": "CSensaura3d_GetLiteHRTFFilterPair"
+    },
+    {
+      "address": "0x0013CD37",
+      "name": "mcpx_buffer_bytes_to_samples"
     },
     {
       "address": "0x0013CEE0",
@@ -2102,12 +3778,44 @@
       "name": "CMcpxStream_Discontinuity"
     },
     {
+      "address": "0x0013E61D",
+      "name": "xaudio_frequency_to_pitch"
+    },
+    {
       "address": "0x0013E687",
       "name": "XAudioCalculatePitch"
     },
     {
+      "address": "0x0013E6D8",
+      "name": "waveformat_get_size"
+    },
+    {
+      "address": "0x0013E7B3",
+      "name": "wave_format_is_valid_pcm"
+    },
+    {
+      "address": "0x0013E828",
+      "name": "dsound_is_valid_xbox_adpcm_format"
+    },
+    {
+      "address": "0x0013EA6B",
+      "name": "contiguous_mem_free_tracked"
+    },
+    {
+      "address": "0x0013F6D7",
+      "name": "linked_list_unlink_node"
+    },
+    {
       "address": "0x00154D5D",
       "name": "?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBD@Z"
+    },
+    {
+      "address": "0x0015BE95",
+      "name": "swizzler_init_masks"
+    },
+    {
+      "address": "0x0015C00C",
+      "name": "bit_scan_forward_2"
     },
     {
       "address": "0x0015C66E",
@@ -2138,6 +3846,774 @@
       "name": "XGSetTextureHeader"
     },
     {
+      "address": "0x0015F434",
+      "name": "pixel_shader_def_dump_source"
+    },
+    {
+      "address": "0x001602D9",
+      "name": "char_is_space_or_eof"
+    },
+    {
+      "address": "0x001603DC",
+      "name": "shader_asm_parse_opcode"
+    },
+    {
+      "address": "0x00160CE0",
+      "name": "shader_parse_write_mask"
+    },
+    {
+      "address": "0x00160D8A",
+      "name": "shader_asm_parse_swizzle"
+    },
+    {
+      "address": "0x00160E2A",
+      "name": "shader_asm_parse_register"
+    },
+    {
+      "address": "0x001612F5",
+      "name": "shader_asm_validate_dest_register"
+    },
+    {
+      "address": "0x0016263C",
+      "name": "yacc_parse"
+    },
+    {
+      "address": "0x00162FF3",
+      "name": "text_cursor_skip_whitespace"
+    },
+    {
+      "address": "0x00163802",
+      "name": "preprocessor_parse_include_filename"
+    },
+    {
+      "address": "0x001638D5",
+      "name": "hash_table_lookup_string"
+    },
+    {
+      "address": "0x0016876F",
+      "name": "d3d_create_volume_texture_thunk"
+    },
+    {
+      "address": "0x001687F2",
+      "name": "d3dx_check_texture_requirements_impl"
+    },
+    {
+      "address": "0x00168FDE",
+      "name": "d3dx_create_texture"
+    },
+    {
+      "address": "0x0016906A",
+      "name": "d3dx_create_cube_texture"
+    },
+    {
+      "address": "0x001690F0",
+      "name": "d3dx_create_volume_texture"
+    },
+    {
+      "address": "0x001696EC",
+      "name": "d3dx_filter_texture"
+    },
+    {
+      "address": "0x0016ACA4",
+      "name": "vec4_add"
+    },
+    {
+      "address": "0x0016ACD0",
+      "name": "vec4_scale_to"
+    },
+    {
+      "address": "0x0016CFD6",
+      "name": "bmp_dib_decode_to_surface"
+    },
+    {
+      "address": "0x0016D969",
+      "name": "tga_image_decode"
+    },
+    {
+      "address": "0x0016DDB0",
+      "name": "image_decode_ppm"
+    },
+    {
+      "address": "0x0016E088",
+      "name": "png_load_image_from_memory"
+    },
+    {
+      "address": "0x0016E5A1",
+      "name": "dds_parse_surfaces"
+    },
+    {
+      "address": "0x0016E8C4",
+      "name": "bmp_file_header_validate_and_load"
+    },
+    {
+      "address": "0x0016EE48",
+      "name": "color_float4_from_argb"
+    },
+    {
+      "address": "0x0016EE9D",
+      "name": "vec4_subtract"
+    },
+    {
+      "address": "0x0016EEC9",
+      "name": "vec4_equals"
+    },
+    {
+      "address": "0x0017249B",
+      "name": "jpeg_create_decompress"
+    },
+    {
+      "address": "0x00172565",
+      "name": "jpeg_set_marker_processor"
+    },
+    {
+      "address": "0x001725C2",
+      "name": "jpeg_default_decompress_parms"
+    },
+    {
+      "address": "0x00172735",
+      "name": "jpeg_consume_input"
+    },
+    {
+      "address": "0x00172807",
+      "name": "jpeg_has_multiple_scans"
+    },
+    {
+      "address": "0x0017283F",
+      "name": "jpeg_finish_decompress"
+    },
+    {
+      "address": "0x001728E6",
+      "name": "jpeg_read_header"
+    },
+    {
+      "address": "0x00172949",
+      "name": "jpeg_output_pass_setup"
+    },
+    {
+      "address": "0x001729F2",
+      "name": "jpeg_read_scanlines"
+    },
+    {
+      "address": "0x00172A76",
+      "name": "jpeg_read_raw_data"
+    },
+    {
+      "address": "0x00172B13",
+      "name": "jpeg_start_output"
+    },
+    {
+      "address": "0x00172B6D",
+      "name": "jpeg_finish_output"
+    },
+    {
+      "address": "0x00172BEA",
+      "name": "jpeg_start_decompress"
+    },
+    {
+      "address": "0x00172CAB",
+      "name": "jpeg_get_soi"
+    },
+    {
+      "address": "0x00172D39",
+      "name": "jpeg_read_sof_marker"
+    },
+    {
+      "address": "0x00173034",
+      "name": "jpeg_read_sos_marker"
+    },
+    {
+      "address": "0x001732E6",
+      "name": "jpeg_read_app0_jfif_marker"
+    },
+    {
+      "address": "0x00173522",
+      "name": "jpeg_read_app14_adobe_marker"
+    },
+    {
+      "address": "0x0017369C",
+      "name": "jpeg_get_dac_marker"
+    },
+    {
+      "address": "0x001737F3",
+      "name": "jpeg_read_dht_marker"
+    },
+    {
+      "address": "0x00173A87",
+      "name": "jpeg_read_dqt_marker"
+    },
+    {
+      "address": "0x00173CB0",
+      "name": "jpeg_read_dri_marker"
+    },
+    {
+      "address": "0x00173E23",
+      "name": "jpeg_next_marker"
+    },
+    {
+      "address": "0x00173EFA",
+      "name": "jpeg_read_soi_marker"
+    },
+    {
+      "address": "0x0017417E",
+      "name": "jpeg_read_restart_marker"
+    },
+    {
+      "address": "0x00174315",
+      "name": "jpeg_init_marker_reader"
+    },
+    {
+      "address": "0x001744A3",
+      "name": "jpeg_std_error"
+    },
+    {
+      "address": "0x00174622",
+      "name": "png_create_read_struct"
+    },
+    {
+      "address": "0x00174725",
+      "name": "png_read_init"
+    },
+    {
+      "address": "0x001747E5",
+      "name": "png_read_info"
+    },
+    {
+      "address": "0x0017498A",
+      "name": "png_read_row"
+    },
+    {
+      "address": "0x00174DF8",
+      "name": "png_read_end"
+    },
+    {
+      "address": "0x0017515B",
+      "name": "png_get_ihdr"
+    },
+    {
+      "address": "0x0017525F",
+      "name": "png_get_trns"
+    },
+    {
+      "address": "0x00175367",
+      "name": "png_do_bgr"
+    },
+    {
+      "address": "0x001754AE",
+      "name": "png_set_dither"
+    },
+    {
+      "address": "0x00175B5B",
+      "name": "png_read_transform_info"
+    },
+    {
+      "address": "0x00175C46",
+      "name": "png_do_unpack"
+    },
+    {
+      "address": "0x00175D56",
+      "name": "png_do_unshift"
+    },
+    {
+      "address": "0x00175F11",
+      "name": "png_do_read_filler"
+    },
+    {
+      "address": "0x00176149",
+      "name": "palette_fill_grayscale"
+    },
+    {
+      "address": "0x001761A9",
+      "name": "png_do_gamma"
+    },
+    {
+      "address": "0x001764F7",
+      "name": "png_expand_palette_row"
+    },
+    {
+      "address": "0x001766FF",
+      "name": "png_do_expand"
+    },
+    {
+      "address": "0x00176A51",
+      "name": "png_do_quantize"
+    },
+    {
+      "address": "0x00176B5F",
+      "name": "png_build_gamma_table"
+    },
+    {
+      "address": "0x00176F7B",
+      "name": "png_do_read_transformations"
+    },
+    {
+      "address": "0x00177132",
+      "name": "png_set_ihdr"
+    },
+    {
+      "address": "0x001772A5",
+      "name": "png_read_data"
+    },
+    {
+      "address": "0x001772CD",
+      "name": "png_set_read_fn"
+    },
+    {
+      "address": "0x0017740F",
+      "name": "png_calculate_crc"
+    },
+    {
+      "address": "0x001775BB",
+      "name": "color_pack_rgb565"
+    },
+    {
+      "address": "0x00177D92",
+      "name": "dxt1_decode_block"
+    },
+    {
+      "address": "0x00177EC5",
+      "name": "dxt5_decode_block"
+    },
+    {
+      "address": "0x00178050",
+      "name": "dxt5_encode_block"
+    },
+    {
+      "address": "0x001781A6",
+      "name": "int_div_round_up"
+    },
+    {
+      "address": "0x001781B6",
+      "name": "align_up_to_multiple"
+    },
+    {
+      "address": "0x001781CE",
+      "name": "jcopy_sample_rows"
+    },
+    {
+      "address": "0x00178237",
+      "name": "memory_zero"
+    },
+    {
+      "address": "0x00178252",
+      "name": "cpu_has_mmx_2"
+    },
+    {
+      "address": "0x00178284",
+      "name": "jpeg_input_initial_setup"
+    },
+    {
+      "address": "0x0017843F",
+      "name": "jpeg_per_scan_setup"
+    },
+    {
+      "address": "0x001785B5",
+      "name": "jpeg_latch_quant_tables"
+    },
+    {
+      "address": "0x00178714",
+      "name": "jpeg_reset_input_controller"
+    },
+    {
+      "address": "0x001787B2",
+      "name": "jpeg_mem_alloc_small"
+    },
+    {
+      "address": "0x001788AE",
+      "name": "jpeg_alloc_large"
+    },
+    {
+      "address": "0x0017893C",
+      "name": "jpeg_alloc_sarray"
+    },
+    {
+      "address": "0x001789CE",
+      "name": "jpeg_alloc_block_array"
+    },
+    {
+      "address": "0x00178ACD",
+      "name": "jpeg_request_virt_sarray"
+    },
+    {
+      "address": "0x00178B2E",
+      "name": "jpeg_realize_virt_arrays"
+    },
+    {
+      "address": "0x00178DC0",
+      "name": "jpeg_access_virt_sarray"
+    },
+    {
+      "address": "0x00178EDE",
+      "name": "jpeg_access_virt_barray"
+    },
+    {
+      "address": "0x00179001",
+      "name": "jpeg_mem_free_pool"
+    },
+    {
+      "address": "0x001792AC",
+      "name": "jpeg_calc_output_dimensions"
+    },
+    {
+      "address": "0x0017949B",
+      "name": "jpeg_prepare_range_limit_table"
+    },
+    {
+      "address": "0x0017950A",
+      "name": "jpeg_master_selection"
+    },
+    {
+      "address": "0x00179805",
+      "name": "jpeg_new_colormap"
+    },
+    {
+      "address": "0x00179898",
+      "name": "inflate_reset"
+    },
+    {
+      "address": "0x001798D7",
+      "name": "zlib_inflate_end"
+    },
+    {
+      "address": "0x00179915",
+      "name": "inflate_init2"
+    },
+    {
+      "address": "0x00179A11",
+      "name": "zlib_inflate"
+    },
+    {
+      "address": "0x00179D78",
+      "name": "inflate_set_dictionary"
+    },
+    {
+      "address": "0x00179DF1",
+      "name": "inflate_sync"
+    },
+    {
+      "address": "0x00179FB3",
+      "name": "read_u32_big_endian"
+    },
+    {
+      "address": "0x0017A003",
+      "name": "png_crc_error"
+    },
+    {
+      "address": "0x0017A061",
+      "name": "png_check_chunk_name"
+    },
+    {
+      "address": "0x0017A2D9",
+      "name": "png_do_read_interlace"
+    },
+    {
+      "address": "0x0017A5A2",
+      "name": "png_read_filter_row"
+    },
+    {
+      "address": "0x0017A71D",
+      "name": "png_read_start_row"
+    },
+    {
+      "address": "0x0017A8B9",
+      "name": "png_crc_finish"
+    },
+    {
+      "address": "0x0017A945",
+      "name": "png_handle_ihdr"
+    },
+    {
+      "address": "0x0017AB3B",
+      "name": "png_handle_plte"
+    },
+    {
+      "address": "0x0017AC65",
+      "name": "png_handle_iend"
+    },
+    {
+      "address": "0x0017ACAF",
+      "name": "png_handle_gama"
+    },
+    {
+      "address": "0x0017ADBA",
+      "name": "png_handle_srgb"
+    },
+    {
+      "address": "0x0017AEA9",
+      "name": "png_handle_trns"
+    },
+    {
+      "address": "0x0017B0AA",
+      "name": "png_read_finish_row"
+    },
+    {
+      "address": "0x0017B2D4",
+      "name": "crc32_update"
+    },
+    {
+      "address": "0x0017B422",
+      "name": "return_zero_stub"
+    },
+    {
+      "address": "0x0017B5FF",
+      "name": "jpeg_set_wraparound_pointers"
+    },
+    {
+      "address": "0x0017B769",
+      "name": "jpeg_process_data_simple_main"
+    },
+    {
+      "address": "0x0017B7D1",
+      "name": "jpeg_process_data_context_main"
+    },
+    {
+      "address": "0x0017B964",
+      "name": "jinit_d_main_controller"
+    },
+    {
+      "address": "0x0017BA86",
+      "name": "jpeg_decompress_onepass"
+    },
+    {
+      "address": "0x0017BC63",
+      "name": "jpeg_coef_consume_data"
+    },
+    {
+      "address": "0x0017C5A3",
+      "name": "jinit_d_coef_controller"
+    },
+    {
+      "address": "0x0017C69B",
+      "name": "jpeg_make_d_derived_tbl"
+    },
+    {
+      "address": "0x0017C845",
+      "name": "jpeg_fill_bit_buffer"
+    },
+    {
+      "address": "0x0017C92F",
+      "name": "jpeg_huff_decode"
+    },
+    {
+      "address": "0x0017CA77",
+      "name": "jpeg_huff_decode_mcu"
+    },
+    {
+      "address": "0x0017CE44",
+      "name": "jpeg_huff_decoder_start_pass"
+    },
+    {
+      "address": "0x0017CFAD",
+      "name": "jpeg_phuff_process_restart"
+    },
+    {
+      "address": "0x0017D008",
+      "name": "jpeg_decode_mcu_dc_first"
+    },
+    {
+      "address": "0x0017D205",
+      "name": "jpeg_decode_mcu_ac_first"
+    },
+    {
+      "address": "0x0017D42E",
+      "name": "jpeg_decode_mcu_dc_refine"
+    },
+    {
+      "address": "0x0017D510",
+      "name": "jpeg_decode_mcu_ac_refine"
+    },
+    {
+      "address": "0x0017D87E",
+      "name": "jpeg_start_pass_phuff_decoder"
+    },
+    {
+      "address": "0x0017DB21",
+      "name": "jinit_phuff_decoder"
+    },
+    {
+      "address": "0x0017DB82",
+      "name": "jpeg_idct_start_pass"
+    },
+    {
+      "address": "0x0017DDAD",
+      "name": "jpeg_post_process_1pass"
+    },
+    {
+      "address": "0x0017DE12",
+      "name": "jpeg_post_process_prepass"
+    },
+    {
+      "address": "0x0017DEA2",
+      "name": "jpeg_post_process_2pass"
+    },
+    {
+      "address": "0x0017DFD4",
+      "name": "jinit_d_post_controller"
+    },
+    {
+      "address": "0x0017E071",
+      "name": "jpeg_sep_upsample"
+    },
+    {
+      "address": "0x0017E2E8",
+      "name": "jpeg_h2v1_fancy_upsample"
+    },
+    {
+      "address": "0x0017E38C",
+      "name": "jpeg_h2v2_fancy_upsample"
+    },
+    {
+      "address": "0x0017E493",
+      "name": "jpeg_init_upsampler"
+    },
+    {
+      "address": "0x0017E654",
+      "name": "jpeg_build_ycc_rgb_table"
+    },
+    {
+      "address": "0x0017E792",
+      "name": "jpeg_ycck_cmyk_convert"
+    },
+    {
+      "address": "0x0017EC6B",
+      "name": "jpeg_ycc_rgb_convert"
+    },
+    {
+      "address": "0x0017EE89",
+      "name": "jinit_color_deconverter"
+    },
+    {
+      "address": "0x0017EFAA",
+      "name": "jpeg_build_ycc_rgb_table_2"
+    },
+    {
+      "address": "0x0017F06F",
+      "name": "jpeg_merged_2v_upsample"
+    },
+    {
+      "address": "0x0017F146",
+      "name": "jpeg_h2v1_merged_upsample"
+    },
+    {
+      "address": "0x0017F29C",
+      "name": "jpeg_h2v2_merged_upsample"
+    },
+    {
+      "address": "0x0017F4F7",
+      "name": "jpeg_prescan_quantize"
+    },
+    {
+      "address": "0x0017F5AF",
+      "name": "jpeg_quant2_update_box"
+    },
+    {
+      "address": "0x0017FA3A",
+      "name": "jquant2_compute_color"
+    },
+    {
+      "address": "0x0017FD7F",
+      "name": "jquant_find_best_colors"
+    },
+    {
+      "address": "0x00180333",
+      "name": "jpeg_start_pass_2_quant"
+    },
+    {
+      "address": "0x00180444",
+      "name": "jinit_2pass_quantizer"
+    },
+    {
+      "address": "0x00180557",
+      "name": "jpeg_quant_select_ncolors"
+    },
+    {
+      "address": "0x0018064E",
+      "name": "jpeg_quant1_create_colormap"
+    },
+    {
+      "address": "0x0018077B",
+      "name": "jquant1_create_colorindex"
+    },
+    {
+      "address": "0x00180AE2",
+      "name": "jpeg_quantize_ord_dither"
+    },
+    {
+      "address": "0x00180CCC",
+      "name": "jpeg_quantize_fs_dither"
+    },
+    {
+      "address": "0x00180E86",
+      "name": "jpeg_quant1_start_pass"
+    },
+    {
+      "address": "0x00180F65",
+      "name": "jinit_1pass_quantizer"
+    },
+    {
+      "address": "0x00180FEC",
+      "name": "inflate_blocks_reset"
+    },
+    {
+      "address": "0x00181057",
+      "name": "inflate_blocks_new"
+    },
+    {
+      "address": "0x001810E4",
+      "name": "inflate_blocks"
+    },
+    {
+      "address": "0x0018187F",
+      "name": "inflate_blocks_free"
+    },
+    {
+      "address": "0x001818F1",
+      "name": "adler32"
+    },
+    {
+      "address": "0x00181A3C",
+      "name": "jpeg_idct_4x4"
+    },
+    {
+      "address": "0x00181D51",
+      "name": "jpeg_idct_2x2"
+    },
+    {
+      "address": "0x00181FE4",
+      "name": "jpeg_idct_float"
+    },
+    {
+      "address": "0x001823C5",
+      "name": "inflate_codes_new"
+    },
+    {
+      "address": "0x001823F9",
+      "name": "zlib_inflate_codes"
+    },
+    {
+      "address": "0x0018296E",
+      "name": "inflate_huft_build"
+    },
+    {
+      "address": "0x00182CF3",
+      "name": "inflate_trees_bits"
+    },
+    {
+      "address": "0x00182D72",
+      "name": "inflate_trees_dynamic"
+    },
+    {
+      "address": "0x00182EA4",
+      "name": "inflate_flush_window"
+    },
+    {
+      "address": "0x00182FB9",
+      "name": "jpeg_idct_islow_8x8"
+    },
+    {
+      "address": "0x00184C26",
+      "name": "inflate_fast"
+    },
+    {
       "address": "0x00187D70",
       "name": "MU_Init"
     },
@@ -2162,6 +4638,26 @@
       "name": "XGetDeviceChanges"
     },
     {
+      "address": "0x0018901D",
+      "name": "byte_swap_uint32"
+    },
+    {
+      "address": "0x0018912F",
+      "name": "is_power_of_two_gt_one"
+    },
+    {
+      "address": "0x0018A9A1",
+      "name": "usbd_status_to_win32_error"
+    },
+    {
+      "address": "0x0018B399",
+      "name": "usb_msd_send_command_block"
+    },
+    {
+      "address": "0x0018CADC",
+      "name": "reverse_bits"
+    },
+    {
       "address": "0x0018E21E",
       "name": "XInputOpen"
     },
@@ -2184,6 +4680,10 @@
     {
       "address": "0x0018EBDB",
       "name": "XID_fCloseDevice"
+    },
+    {
+      "address": "0x0018EE63",
+      "name": "xid_open_device"
     }
   ],
   "labels": [
@@ -3280,6 +5780,24 @@
       "type": "Label"
     },
     {
+      "address": "000118a0",
+      "name": "vtable_stub_return_zero",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000118e0",
+      "name": "vtable_slot_noop",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000119e0",
+      "name": "vtable_slot_noop_2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00018980",
       "name": "play_movie_fn",
       "namespace": "Global",
@@ -3298,10 +5816,76 @@
       "type": "Function"
     },
     {
+      "address": "0001dfd0",
+      "name": "refptr_assign",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000238d0",
+      "name": "hud_load_status_frag_textures",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00025150",
+      "name": "demo_exit_to_xdemos_launcher",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00030a9e",
       "name": "BYTE_00030a9e",
       "namespace": "Global",
       "type": "Label"
+    },
+    {
+      "address": "000323a0",
+      "name": "rb_tree_iterator_decrement",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000324d0",
+      "name": "rbtree_insert_fixup",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00032670",
+      "name": "rbtree_erase_rebalance",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000353f0",
+      "name": "load_critters_flocking_config",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00035e60",
+      "name": "hermite_spline_tangent_vec3",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00035fb0",
+      "name": "vec3_hermite_interpolate",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00037580",
+      "name": "ai_state_to_string",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0003a610",
+      "name": "load_critters_walking_config",
+      "namespace": "Global",
+      "type": "Function"
     },
     {
       "address": "0003c700",
@@ -3364,6 +5948,18 @@
       "type": "Function"
     },
     {
+      "address": "000462b0",
+      "name": "color_float4_to_argb32",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000464d0",
+      "name": "load_damage_config_table",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00049480",
       "name": "load_critters_config",
       "namespace": "Global",
@@ -3384,6 +5980,18 @@
     {
       "address": "0004b680",
       "name": "species_bind_clip_sounds",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0004cd60",
+      "name": "stl_next_prime",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0004d5b0",
+      "name": "hashtable_resize_buckets",
       "namespace": "Global",
       "type": "Function"
     },
@@ -3412,6 +6020,18 @@
       "type": "Function"
     },
     {
+      "address": "000567b0",
+      "name": "string_append_repeated_char",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000576a0",
+      "name": "string_equals",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00057b70",
       "name": "new_game_inventory_reset",
       "namespace": "Global",
@@ -3420,6 +6040,24 @@
     {
       "address": "00058020",
       "name": "inventory_set_slot",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00058e40",
+      "name": "game_main",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0005b0d0",
+      "name": "create_directory_recursive",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0005b300",
+      "name": "directory_delete_recursive",
       "namespace": "Global",
       "type": "Function"
     },
@@ -3456,6 +6094,18 @@
     {
       "address": "00060870",
       "name": "collision_sweep",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0007b050",
+      "name": "plane_from_normal_and_point",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0007e250",
+      "name": "attack_data_find_index_by_name",
       "namespace": "Global",
       "type": "Function"
     },
@@ -3646,8 +6296,74 @@
       "type": "Function"
     },
     {
+      "address": "0008d9b0",
+      "name": "get_build_version_string",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0008de10",
+      "name": "render_set_world_matrix",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0008f070",
+      "name": "d3d_create_device_init",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0008f1d0",
+      "name": "render_clear_with_color",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0008f870",
+      "name": "viewport_set_from_rect",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0008fab0",
+      "name": "surface_save_to_xpr_file",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0008fbe0",
+      "name": "render_end_frame_present",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0009c110",
+      "name": "hashtable_resize",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "0009f630",
       "name": "cvar_get_or_create",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a0370",
+      "name": "quat_multiply_in_place",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a03f0",
+      "name": "quat_multiply",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a0520",
+      "name": "matrix_to_quaternion",
       "namespace": "Global",
       "type": "Function"
     },
@@ -3658,8 +6374,50 @@
       "type": "Function"
     },
     {
+      "address": "000a0770",
+      "name": "quat_to_matrix_rotation",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a08d0",
+      "name": "quat_get_y_axis",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a0930",
+      "name": "quat_get_z_axis",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a1100",
+      "name": "quat_nlerp",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000a1420",
       "name": "quat_rotate",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a14b0",
+      "name": "quat_clamp_rotation_angle",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a2880",
+      "name": "controller_read_gamepad_state",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a2d50",
+      "name": "input_init_gamepads",
       "namespace": "Global",
       "type": "Function"
     },
@@ -3676,8 +6434,368 @@
       "type": "Function"
     },
     {
+      "address": "000a3100",
+      "name": "vec4_saturate",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a3360",
+      "name": "vec3_any_perpendicular",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a34d0",
+      "name": "matrix4x4_set_identity",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a3510",
+      "name": "matrix_set_translation",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a3550",
+      "name": "matrix_rotation_axis_angle",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a37c0",
+      "name": "matrix4_set_scale",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a3860",
+      "name": "matrix_scale_rotation_part",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a39b0",
+      "name": "matrix_ortho_projection_lh",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a3a20",
+      "name": "matrix_ortho_off_center_lh",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a3db0",
+      "name": "matrix_invert_rigid_in_place",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a3e50",
+      "name": "matrix_transform_point",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a3eb0",
+      "name": "vec4_transform_by_matrix",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a3f40",
+      "name": "vec3_transform_by_matrix_rotation",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a3fe0",
+      "name": "mat4_mul_vec4_rows",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a41f0",
+      "name": "matrix_build_plane_reflection",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a4460",
+      "name": "strlcat",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000a67a0",
       "name": "load_asset_by_fourcc",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000a9000",
+      "name": "assert_fail_halt",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000aa370",
+      "name": "ptr_vector_reserve",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ab5f0",
+      "name": "calloc",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ab640",
+      "name": "free",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000abc30",
+      "name": "make_heap_ptr_array",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000abf30",
+      "name": "heap_adjust_with_predicate",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ac390",
+      "name": "dsound_error_to_string",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ac400",
+      "name": "audio_format_to_waveformatex",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000adca0",
+      "name": "audio_set_listener_transform",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000addd0",
+      "name": "dsound_load_effects_image_file",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000adeb0",
+      "name": "sound_system_init",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ae400",
+      "name": "audio_update_and_commit",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000af520",
+      "name": "timer_read_tsc",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b0000",
+      "name": "file_read_line",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b03a0",
+      "name": "load_prefetch_lists",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b06b0",
+      "name": "dvd_stream_copy_to_file",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b12b0",
+      "name": "bgloader_is_available",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b13b0",
+      "name": "bgloader_lock_file",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b1530",
+      "name": "bgloader_unlock_file",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b1a90",
+      "name": "dlist_move_node_after",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b26a0",
+      "name": "hashtable_next_prime",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b6140",
+      "name": "random_float_scaled",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b61b0",
+      "name": "random_float_range",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b6280",
+      "name": "random_uint_below",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b62f0",
+      "name": "string_to_fourcc",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b68a0",
+      "name": "point_in_aabb",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b6960",
+      "name": "aabb_overlaps",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b69c0",
+      "name": "sphere_aabb_intersect",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b6a70",
+      "name": "aabb_sphere_intersect",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b6ba0",
+      "name": "aabb_expand_to_point",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b6c00",
+      "name": "aabb_union",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b6eb0",
+      "name": "aabb_closest_point",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b8710",
+      "name": "ray_triangle_intersect",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b88f0",
+      "name": "ray_triangle_intersect_2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b8ad0",
+      "name": "point_triangle_distance_sq",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b94f0",
+      "name": "aabb_classify_vs_plane",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000bba10",
+      "name": "tree_map_equal_range",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000bbe90",
+      "name": "split_command_line_args",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000bc930",
+      "name": "quat_from_euler_order",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000bd860",
+      "name": "segment_plane_intersect_point",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000bd8f0",
+      "name": "plane_from_three_points",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000bd9d0",
+      "name": "plane_plane_intersect_line",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000bdec0",
+      "name": "md5_transform_block",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000c7b40",
+      "name": "swap_16_bytes",
       "namespace": "Global",
       "type": "Function"
     },
@@ -3724,6 +6842,18 @@
       "type": "Function"
     },
     {
+      "address": "000cec30",
+      "name": "light_compute_attenuation_at_point",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000cf8a0",
+      "name": "mul_div_u32_64bit",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000d1420",
       "name": "config_name_lookup",
       "namespace": "Global",
@@ -3732,6 +6862,42 @@
     {
       "address": "000d1520",
       "name": "config_cell_value",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000d1630",
+      "name": "config_cell_get_string",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000dd440",
+      "name": "array_random_shuffle",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000df6cc",
+      "name": "find_first_file",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000df7d9",
+      "name": "find_next_file",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000df82a",
+      "name": "close_handle",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000df86e",
+      "name": "xapi_write_launch_data_page",
       "namespace": "Global",
       "type": "Function"
     },
@@ -3745,6 +6911,12 @@
       "address": "000dfa10",
       "name": "XLaunchNewImageA",
       "namespace": "XAPILIB",
+      "type": "Function"
+    },
+    {
+      "address": "000dfb23",
+      "name": "get_disk_free_space_ex",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -3772,15 +6944,81 @@
       "type": "Function"
     },
     {
+      "address": "000e032c",
+      "name": "xget_disk_cluster_size",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e03cb",
+      "name": "xget_disk_sector_size",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000e0466",
       "name": "XMUNameFromDriveLetter",
       "namespace": "XAPILIB",
       "type": "Function"
     },
     {
+      "address": "000e0541",
+      "name": "set_file_attributes_a",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e05e7",
+      "name": "get_file_attributes",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e0632",
+      "name": "get_file_attributes_ex",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000e06b4",
       "name": "MoveFileA",
       "namespace": "XAPILIB",
+      "type": "Function"
+    },
+    {
+      "address": "000e074a",
+      "name": "delete_file_a",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e080e",
+      "name": "dir_count_blocks_recursive",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e093a",
+      "name": "xget_display_blocks",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e0a12",
+      "name": "move_file_with_progress",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e0b1a",
+      "name": "virtual_alloc",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e0c2a",
+      "name": "global_memory_status",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -3814,15 +7052,225 @@
       "type": "Function"
     },
     {
+      "address": "000e0dbe",
+      "name": "create_semaphore_a",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e0e19",
+      "name": "open_semaphore_a",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000e0e9b",
       "name": "CreateMutexA",
       "namespace": "XAPILIB",
       "type": "Function"
     },
     {
+      "address": "000e0ef3",
+      "name": "open_mutex_a",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e0f4f",
+      "name": "release_mutex",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e0f6f",
+      "name": "wait_for_single_object_ex",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000e0fb3",
       "name": "SignalObjectAndWait",
       "namespace": "XAPILIB",
+      "type": "Function"
+    },
+    {
+      "address": "000e0ffa",
+      "name": "wait_for_multiple_objects_ex",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e107a",
+      "name": "sleep_ex",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e10cc",
+      "name": "create_waitable_timer",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e112a",
+      "name": "open_waitable_timer",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1186",
+      "name": "set_waitable_timer",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1226",
+      "name": "xquery_nonvolatile_setting",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1248",
+      "name": "xget_language",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1275",
+      "name": "xget_video_standard",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e129e",
+      "name": "x_get_video_flags",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1332",
+      "name": "xget_game_region",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e135a",
+      "name": "create_file_a",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e14e5",
+      "name": "copy_file_with_progress",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e17e6",
+      "name": "read_file",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e18d3",
+      "name": "write_file",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e19a9",
+      "name": "set_end_of_file",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1a2d",
+      "name": "set_file_pointer",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1cc7",
+      "name": "get_file_time",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1d2d",
+      "name": "set_file_time",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1d9f",
+      "name": "flush_file_buffers",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1dc6",
+      "name": "get_file_size_ex",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1e04",
+      "name": "read_file_ex",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1e55",
+      "name": "write_file_ex",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1ea6",
+      "name": "device_io_control",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e1fa4",
+      "name": "read_file_scatter",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e2167",
+      "name": "get_file_size",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e21a2",
+      "name": "hex_digit_to_char",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e25f1",
+      "name": "xcreate_save_game",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e2ab5",
+      "name": "hmac_sha1_init",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e2b1c",
+      "name": "xc_hmac_sha1_final",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e2b8e",
+      "name": "signature_hmac_with_hd_key",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -3834,6 +7282,18 @@
     {
       "address": "000e2c21",
       "name": "xcalculate_signature_end",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e2c7e",
+      "name": "create_directory",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e2cea",
+      "name": "delete_file_a_2",
       "namespace": "Global",
       "type": "Function"
     },
@@ -3853,6 +7313,18 @@
       "address": "000e2dfd",
       "name": "XapiSetLastNTError",
       "namespace": "XAPILIB",
+      "type": "Function"
+    },
+    {
+      "address": "000e2e14",
+      "name": "create_io_completion_port",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e2ece",
+      "name": "get_queued_completion_status",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -3880,9 +7352,45 @@
       "type": "Label"
     },
     {
+      "address": "000e355f",
+      "name": "heap_find_and_commit_pages",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e3bae",
+      "name": "heap_grow_block_in_place",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e452a",
+      "name": "rtl_create_heap",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e494e",
+      "name": "rtl_allocate_heap",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e5990",
+      "name": "rtl_free_heap",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000e66a4",
       "name": "XapiMapLetterToDirectory",
       "namespace": "XAPILIB",
+      "type": "Function"
+    },
+    {
+      "address": "000e69d8",
+      "name": "xapi_setup_per_title_drive_letters",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -3898,9 +7406,33 @@
       "type": "Function"
     },
     {
+      "address": "000e6ba1",
+      "name": "fatx_format_volume",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e6f80",
+      "name": "wstring_copy_bounded",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000e705e",
       "name": "XapiFormatObjectAttributes",
       "namespace": "XAPILIB",
+      "type": "Function"
+    },
+    {
+      "address": "000e7086",
+      "name": "timeout_ms_to_large_integer",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e70b4",
+      "name": "directory_delete_recursive_2",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -3946,6 +7478,24 @@
       "type": "Function"
     },
     {
+      "address": "000e749e",
+      "name": "get_thread_priority_boost",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e74df",
+      "name": "suspend_thread",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e7505",
+      "name": "resume_thread",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000e752b",
       "name": "RaiseException",
       "namespace": "XAPILIB",
@@ -3976,6 +7526,12 @@
       "type": "Function"
     },
     {
+      "address": "000e7634",
+      "name": "get_thread_times",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000e76bd",
       "name": "XRegisterThreadNotifyRoutine",
       "namespace": "XAPILIB",
@@ -3994,6 +7550,36 @@
       "type": "Function"
     },
     {
+      "address": "000e7818",
+      "name": "compare_string_a",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e79b0",
+      "name": "bit_scan_forward",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e79b4",
+      "name": "xbe_find_section_by_name",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e7a1b",
+      "name": "xload_section_by_handle",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e7a3c",
+      "name": "xapi_free_section",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000e7a90",
       "name": "XGetSectionSize",
       "namespace": "XAPILIB",
@@ -4003,6 +7589,18 @@
       "address": "000e7a9a",
       "name": "XAutoPowerDownResetTimer",
       "namespace": "XAPILIB",
+      "type": "Function"
+    },
+    {
+      "address": "000e7ac7",
+      "name": "xapi_auto_power_down_init",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e7b31",
+      "name": "compare_string_w",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -4027,6 +7625,426 @@
       "address": "000e7e62",
       "name": "XcSHAFinal",
       "namespace": "xboxkrnl.exe",
+      "type": "Function"
+    },
+    {
+      "address": "000e8015",
+      "name": "vec3_divide_scalar",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8057",
+      "name": "vec3_divide_scalar_2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e809f",
+      "name": "vec4_div_scalar",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e80ec",
+      "name": "vec4_divide_scalar",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8113",
+      "name": "vec4_divide_scalar_2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8160",
+      "name": "vec4_negate",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e81e3",
+      "name": "vec3_cross",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8231",
+      "name": "vec3_subtract",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8258",
+      "name": "vec3_lerp",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e82c1",
+      "name": "matrix4_set_identity",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8347",
+      "name": "vec4_dot",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e836e",
+      "name": "quat_conjugate",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8395",
+      "name": "vec4_dot_2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e83bc",
+      "name": "plane_distance_to_point",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e83de",
+      "name": "vec3_dot",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e83fd",
+      "name": "float_nearly_equal",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e84cc",
+      "name": "vec2_hermite",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e855a",
+      "name": "vec2_catmull_rom",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8609",
+      "name": "vec2_barycentric",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8681",
+      "name": "vec2_transform_coord",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8794",
+      "name": "vec3_hermite",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8842",
+      "name": "vec3_catmull_rom",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8913",
+      "name": "vec3_barycentric",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e89b5",
+      "name": "vec3_transform_coord",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8a33",
+      "name": "vec3_transform_normal",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8a7c",
+      "name": "d3dx_vec3_project",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8baf",
+      "name": "vec3_unproject",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8cfb",
+      "name": "vec4_cross3",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8e6c",
+      "name": "vec4_hermite",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e8f3d",
+      "name": "vec4_catmull_rom",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e9030",
+      "name": "vec4_barycentric",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e91bb",
+      "name": "matrix4x4_multiply",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e92b9",
+      "name": "matrix4x4_transpose",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e9326",
+      "name": "matrix4x4_inverse",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e976b",
+      "name": "matrix_rotation_x",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e97e5",
+      "name": "matrix_rotation_y",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e9860",
+      "name": "matrix_rotation_z",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e98dc",
+      "name": "matrix_rotation_axis",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e99de",
+      "name": "matrix_from_quaternion",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e9af9",
+      "name": "matrix_transformation",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e9d19",
+      "name": "matrix_affine_transformation",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e9dfa",
+      "name": "matrix_look_at",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e9eeb",
+      "name": "matrix_look_at_lh",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e9fdc",
+      "name": "matrix_perspective_rh",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea048",
+      "name": "matrix_perspective_lh",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea0b4",
+      "name": "matrix_perspective_fov_rh",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea148",
+      "name": "matrix_perspective_fov_lh",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea1dc",
+      "name": "matrix_perspective_off_center_rh",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea279",
+      "name": "matrix_perspective_off_center_lh",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea31a",
+      "name": "matrix_ortho_rh",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea38c",
+      "name": "matrix_ortho_lh",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea400",
+      "name": "matrix_ortho_off_center_rh",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea4a2",
+      "name": "matrix_ortho_off_center_lh_2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea546",
+      "name": "matrix_shadow",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea622",
+      "name": "matrix_reflect_plane",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea6e1",
+      "name": "quaternion_to_axis_angle",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea75d",
+      "name": "quat_from_rotation_matrix",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea891",
+      "name": "quaternion_from_axis_angle",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ea8ed",
+      "name": "quaternion_from_yaw_pitch_roll",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eab47",
+      "name": "quaternion_log",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eabc2",
+      "name": "quaternion_exp",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eac5a",
+      "name": "quat_slerp",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ead32",
+      "name": "quaternion_squad",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ead89",
+      "name": "quaternion_barycentric",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eaeb2",
+      "name": "plane_intersect_line",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eaf51",
+      "name": "plane_from_points",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eb03c",
+      "name": "color_adjust_saturation",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eb094",
+      "name": "color_adjust_contrast",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eb190",
+      "name": "abs",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eb1b5",
+      "name": "sprintf",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -4060,8 +8078,20 @@
       "type": "Function"
     },
     {
+      "address": "000eb36a",
+      "name": "vsnprintf",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000eb3c0",
       "name": "_strrchr",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eb3f0",
+      "name": "swprintf",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4078,8 +8108,32 @@
       "type": "Function"
     },
     {
+      "address": "000eb52a",
+      "name": "fclose_unlock_file_handler",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eb53f",
+      "name": "rand",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000eb561",
       "name": "__strnicmp",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eb5b6",
+      "name": "strtok",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eb660",
+      "name": "strcspn",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4102,8 +8156,26 @@
       "type": "Label"
     },
     {
+      "address": "000eb6de",
+      "name": "fscanf_unlock_file_cleanup",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eb6e8",
+      "name": "ceil",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000eb7c0",
       "name": "_strncpy",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eb8be",
+      "name": "fread_nolock",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4124,6 +8196,12 @@
       "name": "_fread",
       "namespace": "Global",
       "type": "Label"
+    },
+    {
+      "address": "000eb9f8",
+      "name": "fread_unlock_file_cleanup",
+      "namespace": "Global",
+      "type": "Function"
     },
     {
       "address": "000eba02",
@@ -4144,6 +8222,18 @@
       "type": "Label"
     },
     {
+      "address": "000eba56",
+      "name": "fwprintf_unlock_file_handler",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eba60",
+      "name": "fwrite_nolock",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000ebb77",
       "name": "FID_conflict:_fread",
       "namespace": "Global",
@@ -4160,6 +8250,12 @@
       "name": "_fread",
       "namespace": "Global",
       "type": "Label"
+    },
+    {
+      "address": "000ebbb9",
+      "name": "fread_unlock_file_handler",
+      "namespace": "Global",
+      "type": "Function"
     },
     {
       "address": "000ebc13",
@@ -4216,8 +8312,56 @@
       "type": "Function"
     },
     {
+      "address": "000ebf2a",
+      "name": "atof",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ebf86",
+      "name": "crt_lock_exit",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ebfb0",
+      "name": "crt_doexit",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000ec09f",
       "name": "__fsopen",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ec0f1",
+      "name": "fsopen_unlock_file_handler",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ec0fb",
+      "name": "fopen",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ec10e",
+      "name": "snwprintf",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ec17e",
+      "name": "errno_get_ptr",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ec187",
+      "name": "doserrno",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4234,6 +8378,12 @@
       "type": "Function"
     },
     {
+      "address": "000ec231",
+      "name": "snprintf",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000ec288",
       "name": "__copysign",
       "namespace": "Global",
@@ -4246,8 +8396,62 @@
       "type": "Function"
     },
     {
+      "address": "000ec2e5",
+      "name": "logb",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ec3cb",
+      "name": "nextafter",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ec654",
+      "name": "double_is_finite",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ec697",
+      "name": "fpclass",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ec750",
+      "name": "strchr",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ec756",
+      "name": "strchr_2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ec80c",
+      "name": "floor",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000ec8e0",
       "name": "__allmul",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ec920",
+      "name": "memmove",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ecc58",
+      "name": "seh_prolog",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4266,6 +8470,12 @@
     {
       "address": "000ecce6",
       "name": "__local_unwind2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ecd7a",
+      "name": "nlg_notify",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4290,6 +8500,12 @@
     {
       "address": "000ece72",
       "name": "_wcsstr",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eced0",
+      "name": "wcslen",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4336,8 +8552,20 @@
       "type": "Function"
     },
     {
+      "address": "000ed179",
+      "name": "fptrap_init_float_conversion",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000ed2e0",
       "name": "_strstr",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ed368",
+      "name": "tolower",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4372,6 +8600,12 @@
       "type": "Function"
     },
     {
+      "address": "000ed910",
+      "name": "vsprintf",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000ed997",
       "name": "__flsbuf",
       "namespace": "Global",
@@ -4396,6 +8630,12 @@
       "type": "Function"
     },
     {
+      "address": "000edb5d",
+      "name": "output_format",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000ee2c4",
       "name": "_write_char",
       "namespace": "Global",
@@ -4410,6 +8650,18 @@
     {
       "address": "000ee30e",
       "name": "_write_string",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ee360",
+      "name": "woutput",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000eeaec",
+      "name": "close_lk",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4450,6 +8702,12 @@
       "type": "Function"
     },
     {
+      "address": "000eee9b",
+      "name": "endstdio",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000eeeaf",
       "name": "__lock_file",
       "namespace": "Global",
@@ -4474,6 +8732,24 @@
       "type": "Function"
     },
     {
+      "address": "000eef7b",
+      "name": "getptd",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ef11b",
+      "name": "crt_mtinit",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ef190",
+      "name": "strnicmp_ascii_c_locale",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000ef1eb",
       "name": "__hextodec",
       "namespace": "Global",
@@ -4482,6 +8758,18 @@
     {
       "address": "000ef21d",
       "name": "__inc",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ef25d",
+      "name": "input",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000efdf7",
+      "name": "fp_raise_ieee_exception",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4528,6 +8816,18 @@
       "type": "Function"
     },
     {
+      "address": "000f044b",
+      "name": "crt_math_except1",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f04eb",
+      "name": "crt_math_except2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f05af",
       "name": "__set_exp",
       "namespace": "Global",
@@ -4546,6 +8846,12 @@
       "type": "Function"
     },
     {
+      "address": "000f0698",
+      "name": "frexp",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f0765",
       "name": "__ctrlfp",
       "namespace": "Global",
@@ -4558,8 +8864,20 @@
       "type": "Function"
     },
     {
+      "address": "000f08c3",
+      "name": "read_lk",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f0a8c",
       "name": "__read",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f0b13",
+      "name": "read_unlock_fhandle_cleanup",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4576,8 +8894,50 @@
       "type": "Function"
     },
     {
+      "address": "000f0be9",
+      "name": "write_nolock",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f0d74",
       "name": "__write",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f0e1f",
+      "name": "crt_set_default_fp_precision",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f1178",
+      "name": "fltin2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f121c",
+      "name": "isctype",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f12a4",
+      "name": "crt_unlock",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f12ca",
+      "name": "mtinitlocknum",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f1346",
+      "name": "mlock",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4594,6 +8954,24 @@
       "type": "Function"
     },
     {
+      "address": "000f15fe",
+      "name": "ldexp",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f17a0",
+      "name": "stricmp_ascii_c_locale",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f17ea",
+      "name": "towlower",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f1831",
       "name": "__forcdecpt",
       "namespace": "Global",
@@ -4602,6 +8980,30 @@
     {
       "address": "000f18ee",
       "name": "__fassign",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f194f",
+      "name": "cftoe_format_exponent",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f19f8",
+      "name": "cftoe",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f1aff",
+      "name": "cftof",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f1b51",
+      "name": "cftog",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4630,6 +9032,12 @@
       "type": "Function"
     },
     {
+      "address": "000f1e50",
+      "name": "fpu_exp2_st0",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f1e95",
       "name": "__fload_withFB",
       "namespace": "Global",
@@ -4642,8 +9050,20 @@
       "type": "Function"
     },
     {
+      "address": "000f2386",
+      "name": "lseek_nolock",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f23f8",
       "name": "__lseek",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f247f",
+      "name": "lseek_unlock_fhandle_cleanup",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4660,8 +9080,44 @@
       "type": "Function"
     },
     {
+      "address": "000f2599",
+      "name": "wctomb",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f25d0",
       "name": "__aulldvrm",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f2665",
+      "name": "crt_nmsg_write",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f26dd",
+      "name": "fputwc_nolock",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f27ef",
+      "name": "mbtowc",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f2826",
+      "name": "crt_set_osfhnd",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f286c",
+      "name": "free_osfhnd",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4672,8 +9128,50 @@
       "type": "Function"
     },
     {
+      "address": "000f28f6",
+      "name": "lock_fhandle",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f2969",
       "name": "__unlock_fhandle",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f298b",
+      "name": "alloc_osfhnd",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f2b50",
+      "name": "commit",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f2c0a",
+      "name": "fcloseall",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f2cba",
+      "name": "xcpt_filter",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f2f03",
+      "name": "mbctype_set_code_page",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f3022",
+      "name": "setmbcp",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4694,6 +9192,18 @@
       "name": "_ungetc",
       "namespace": "Global",
       "type": "Label"
+    },
+    {
+      "address": "000f3386",
+      "name": "matherr",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f3389",
+      "name": "lseeki64_nolock",
+      "namespace": "Global",
+      "type": "Function"
     },
     {
       "address": "000f34c8",
@@ -4780,14 +9290,80 @@
       "type": "Function"
     },
     {
+      "address": "000f3874",
+      "name": "atodbl",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f38a1",
+      "name": "atoldbl",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f38cf",
+      "name": "atodbl_2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f38fc",
+      "name": "string_to_ld12",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f3d73",
+      "name": "strgtold",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f3daf",
+      "name": "critical_section_init_wrapper",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f3e20",
+      "name": "sopen_nolock",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f410b",
       "name": "__sopen",
       "namespace": "Global",
       "type": "Function"
     },
     {
+      "address": "000f4150",
+      "name": "sopen_unlock_fhandle_cleanup",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f4195",
+      "name": "fptostr",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f4214",
       "name": "___dtold",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f42ce",
+      "name": "fltout2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f433d",
+      "name": "crt_87except",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4822,15 +9398,81 @@
       "type": "Function"
     },
     {
+      "address": "000f461c",
+      "name": "mantissa_digits_to_ld12",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f490c",
+      "name": "multtenpow12",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f4982",
+      "name": "chsize_lk",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f4b3c",
+      "name": "ld_to_decimal_digits",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f4db3",
+      "name": "setmode_lowio",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f4f09",
       "name": "MmFreeContiguousMemory",
       "namespace": "xboxkrnl.exe",
       "type": "Function"
     },
     {
+      "address": "000f5044",
+      "name": "get_system_time",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f50a8",
+      "name": "get_kernel_tick_count",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f50b0",
+      "name": "file_time_to_system_time",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f511b",
+      "name": "system_time_to_file_time",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f53d1",
       "name": "GetTimeZoneInformation",
       "namespace": "XAPILIB",
+      "type": "Function"
+    },
+    {
+      "address": "000f552d",
+      "name": "get_timezone_bias_filetime",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f5583",
+      "name": "get_local_time",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -4858,6 +9500,30 @@
       "type": "Function"
     },
     {
+      "address": "000f59b0",
+      "name": "strdup",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f5a1a",
+      "name": "string_to_lower_inplace",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f5a40",
+      "name": "ftol",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f5ab5",
+      "name": "xtoa",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000f5af3",
       "name": "__itoa",
       "namespace": "Global",
@@ -4866,6 +9532,18 @@
     {
       "address": "000f5b1d",
       "name": "__ltoa",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f5b5e",
+      "name": "x64toa_internal",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f5bcb",
+      "name": "i64toa",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4884,6 +9562,18 @@
     {
       "address": "000f5d0f",
       "name": "_rt_probe_read4",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f5d51",
+      "name": "multi_byte_to_wide_char",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000f5def",
+      "name": "wide_char_to_multi_byte",
       "namespace": "Global",
       "type": "Function"
     },
@@ -4920,6 +9610,72 @@
     {
       "address": "000f6220",
       "name": "__fload",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ff6c0",
+      "name": "empty_stub_noop",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ffcd0",
+      "name": "empty_stub_noop_2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000ffd00",
+      "name": "empty_stub_noop_3",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00102710",
+      "name": "bink_open",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00109b90",
+      "name": "fft_make_twiddle_table",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00109cf0",
+      "name": "fft_make_cosine_table",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0010a4d0",
+      "name": "fft_bit_reverse_conj",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0010f530",
+      "name": "fft_rdft_real",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00110770",
+      "name": "debug_printf",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00110880",
+      "name": "sound_buffer_fill_silence",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00111820",
+      "name": "cpu_has_mmx",
       "namespace": "Global",
       "type": "Function"
     },
@@ -5134,6 +9890,12 @@
       "type": "Label"
     },
     {
+      "address": "0011e330",
+      "name": "d3d_pixel_container_get_pitch",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "0011e530",
       "name": "D3DDevice_GetDisplayMode",
       "namespace": "D3D8",
@@ -5306,6 +10068,12 @@
       "name": "D3DDevice_SetRenderState2",
       "namespace": "D3D8",
       "type": "Label"
+    },
+    {
+      "address": "0011ff70",
+      "name": "d3d_set_texture_stage_state_deferred",
+      "namespace": "Global",
+      "type": "Function"
     },
     {
       "address": "00120180",
@@ -5590,10 +10358,28 @@
       "type": "Label"
     },
     {
+      "address": "001218a0",
+      "name": "d3d_fvf_to_vertex_attribute_format",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00121aa0",
+      "name": "pushbuffer_encode_vertex_program",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00121b10",
       "name": "D3DDevice_GetShaderConstantMode",
       "namespace": "D3D8",
       "type": "Label"
+    },
+    {
+      "address": "00121b30",
+      "name": "vertex_shader_parse_declaration",
+      "namespace": "Global",
+      "type": "Function"
     },
     {
       "address": "00121df0",
@@ -5866,6 +10652,12 @@
       "type": "Function"
     },
     {
+      "address": "00124820",
+      "name": "d3d_resource_internal_addref",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00124860",
       "name": "D3DResource_AddRef",
       "namespace": "D3D8",
@@ -5974,6 +10766,12 @@
       "type": "Function"
     },
     {
+      "address": "00128f00",
+      "name": "d3d_lazy_set_state",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00128f70",
       "name": "CDevice_SetStateVB",
       "namespace": "D3D8",
@@ -5983,6 +10781,48 @@
       "address": "00129260",
       "name": "CDevice_SetStateUP",
       "namespace": "D3D8",
+      "type": "Function"
+    },
+    {
+      "address": "00129600",
+      "name": "vec3_scale",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00129630",
+      "name": "vec3_add",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00129690",
+      "name": "vec3_transform_by_matrix_w",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001296f0",
+      "name": "matrix4x4_multiply_2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001298e0",
+      "name": "math_fast_inv_sqrt",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001299b0",
+      "name": "vec3_normalize",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00129a00",
+      "name": "matrix4x4_invert",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -6040,6 +10880,12 @@
       "type": "Function"
     },
     {
+      "address": "0012a860",
+      "name": "pushbuffer_ensure_space",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "0012ad70",
       "name": "CDevice_FreeFrameBuffers",
       "namespace": "D3D8",
@@ -6049,6 +10895,60 @@
       "address": "0012ae70",
       "name": "CDevice_InitializeFrameBuffers",
       "namespace": "D3D8",
+      "type": "Function"
+    },
+    {
+      "address": "0012b230",
+      "name": "cdevice_init",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0012b8e0",
+      "name": "float_to_int_truncate",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0012b8f0",
+      "name": "cosf",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0012b900",
+      "name": "float_exp",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0012b960",
+      "name": "logf_natural",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0012b970",
+      "name": "bit_scan_forward_index",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0012b980",
+      "name": "d3d_format_swizzled_to_linear",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0012ba40",
+      "name": "d3d_is_compressed_format",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0012bc30",
+      "name": "d3d_depth_format_max_z",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -6256,9 +11156,33 @@
       "type": "Label"
     },
     {
+      "address": "0013546c",
+      "name": "dsound_pool_alloc_copy",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001354c7",
+      "name": "dsound_pool_free_and_null",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "001354ee",
       "name": "DirectSoundEnterCriticalSection",
       "namespace": "DSOUND",
+      "type": "Function"
+    },
+    {
+      "address": "00135518",
+      "name": "dsound_auto_lock_construct",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00135567",
+      "name": "swap_8byte_values",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -6538,6 +11462,12 @@
       "type": "Function"
     },
     {
+      "address": "001361eb",
+      "name": "dsound_buffer_set_loop_region",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00136207",
       "name": "CDirectSoundBuffer_PlayEx",
       "namespace": "DSOUND",
@@ -6613,6 +11543,24 @@
       "address": "001365d1",
       "name": "CDirectSoundStream_Pause",
       "namespace": "DSOUND",
+      "type": "Function"
+    },
+    {
+      "address": "00136642",
+      "name": "com_release_and_clear",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0013666e",
+      "name": "com_ptr_release_and_clear",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00136684",
+      "name": "com_release_and_null",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -7258,6 +12206,18 @@
       "type": "Function"
     },
     {
+      "address": "001378c1",
+      "name": "dsound_safe_release_and_clear",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001378d7",
+      "name": "dsound_buffer_release_and_clear",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00137901",
       "name": "CDirectSoundBuffer_SetFrequency",
       "namespace": "DSOUND",
@@ -7390,6 +12350,18 @@
       "type": "Function"
     },
     {
+      "address": "001381e8",
+      "name": "list_entry_remove_init",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00138215",
+      "name": "dsound_irql_raise",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "001388a8",
       "name": "CMcpxAPU_Commit3dSettings",
       "namespace": "DSOUND",
@@ -7426,6 +12398,12 @@
       "type": "Function"
     },
     {
+      "address": "0013911b",
+      "name": "mcpx_apu_set_listener_orientation",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00139153",
       "name": "CMcpxAPU_Set3dPosition",
       "namespace": "DSOUND",
@@ -7447,6 +12425,24 @@
       "address": "00139223",
       "name": "CMcpxAPU_ServiceDeferredCommandsLow",
       "namespace": "DSOUND",
+      "type": "Function"
+    },
+    {
+      "address": "00139afc",
+      "name": "float_abs",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00139b6f",
+      "name": "vec3_length",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00139bad",
+      "name": "vec3_normalize_in_place",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -7498,6 +12494,12 @@
       "type": "Function"
     },
     {
+      "address": "0013bf5f",
+      "name": "mcpx_voice_client_set_cone_angles",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "0013bf87",
       "name": "CMcpxVoiceClient_Set3dConeOrientation",
       "namespace": "DSOUND",
@@ -7546,6 +12548,12 @@
       "type": "Function"
     },
     {
+      "address": "0013c0b1",
+      "name": "pow10_float",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "0013c137",
       "name": "CSensaura3d_GetFullHRTFFilterPair",
       "namespace": "DSOUND",
@@ -7555,6 +12563,12 @@
       "address": "0013c269",
       "name": "CSensaura3d_GetLiteHRTFFilterPair",
       "namespace": "DSOUND",
+      "type": "Function"
+    },
+    {
+      "address": "0013cd37",
+      "name": "mcpx_buffer_bytes_to_samples",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -7612,9 +12626,33 @@
       "type": "Function"
     },
     {
+      "address": "0013e61d",
+      "name": "xaudio_frequency_to_pitch",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "0013e687",
       "name": "XAudioCalculatePitch",
       "namespace": "DSOUND",
+      "type": "Function"
+    },
+    {
+      "address": "0013e6d8",
+      "name": "waveformat_get_size",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0013e7b3",
+      "name": "wave_format_is_valid_pcm",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0013e828",
+      "name": "dsound_is_valid_xbox_adpcm_format",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -7636,8 +12674,32 @@
       "type": "Label"
     },
     {
+      "address": "0013ea6b",
+      "name": "contiguous_mem_free_tracked",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0013f6d7",
+      "name": "linked_list_unlink_node",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00154d5d",
       "name": "?assign@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAEAAV12@PBD@Z",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0015be95",
+      "name": "swizzler_init_masks",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0015c00c",
+      "name": "bit_scan_forward_2",
       "namespace": "Global",
       "type": "Function"
     },
@@ -7694,6 +12756,1158 @@
       "name": "XGSetIndexBufferHeader",
       "namespace": "XGRAPHC",
       "type": "Label"
+    },
+    {
+      "address": "0015f434",
+      "name": "pixel_shader_def_dump_source",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001602d9",
+      "name": "char_is_space_or_eof",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001603dc",
+      "name": "shader_asm_parse_opcode",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00160ce0",
+      "name": "shader_parse_write_mask",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00160d8a",
+      "name": "shader_asm_parse_swizzle",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00160e2a",
+      "name": "shader_asm_parse_register",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001612f5",
+      "name": "shader_asm_validate_dest_register",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016263c",
+      "name": "yacc_parse",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00162ff3",
+      "name": "text_cursor_skip_whitespace",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00163802",
+      "name": "preprocessor_parse_include_filename",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001638d5",
+      "name": "hash_table_lookup_string",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016876f",
+      "name": "d3d_create_volume_texture_thunk",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001687f2",
+      "name": "d3dx_check_texture_requirements_impl",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00168fde",
+      "name": "d3dx_create_texture",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016906a",
+      "name": "d3dx_create_cube_texture",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001690f0",
+      "name": "d3dx_create_volume_texture",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001696ec",
+      "name": "d3dx_filter_texture",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016aca4",
+      "name": "vec4_add",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016acd0",
+      "name": "vec4_scale_to",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016cfd6",
+      "name": "bmp_dib_decode_to_surface",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016d969",
+      "name": "tga_image_decode",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016ddb0",
+      "name": "image_decode_ppm",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016e088",
+      "name": "png_load_image_from_memory",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016e5a1",
+      "name": "dds_parse_surfaces",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016e8c4",
+      "name": "bmp_file_header_validate_and_load",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016ee48",
+      "name": "color_float4_from_argb",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016ee9d",
+      "name": "vec4_subtract",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0016eec9",
+      "name": "vec4_equals",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017249b",
+      "name": "jpeg_create_decompress",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00172565",
+      "name": "jpeg_set_marker_processor",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001725c2",
+      "name": "jpeg_default_decompress_parms",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00172735",
+      "name": "jpeg_consume_input",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00172807",
+      "name": "jpeg_has_multiple_scans",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017283f",
+      "name": "jpeg_finish_decompress",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001728e6",
+      "name": "jpeg_read_header",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00172949",
+      "name": "jpeg_output_pass_setup",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001729f2",
+      "name": "jpeg_read_scanlines",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00172a76",
+      "name": "jpeg_read_raw_data",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00172b13",
+      "name": "jpeg_start_output",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00172b6d",
+      "name": "jpeg_finish_output",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00172bea",
+      "name": "jpeg_start_decompress",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00172cab",
+      "name": "jpeg_get_soi",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00172d39",
+      "name": "jpeg_read_sof_marker",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00173034",
+      "name": "jpeg_read_sos_marker",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001732e6",
+      "name": "jpeg_read_app0_jfif_marker",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00173522",
+      "name": "jpeg_read_app14_adobe_marker",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017369c",
+      "name": "jpeg_get_dac_marker",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001737f3",
+      "name": "jpeg_read_dht_marker",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00173a87",
+      "name": "jpeg_read_dqt_marker",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00173cb0",
+      "name": "jpeg_read_dri_marker",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00173e23",
+      "name": "jpeg_next_marker",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00173efa",
+      "name": "jpeg_read_soi_marker",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017417e",
+      "name": "jpeg_read_restart_marker",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00174315",
+      "name": "jpeg_init_marker_reader",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001744a3",
+      "name": "jpeg_std_error",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00174622",
+      "name": "png_create_read_struct",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00174725",
+      "name": "png_read_init",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001747e5",
+      "name": "png_read_info",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017498a",
+      "name": "png_read_row",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00174df8",
+      "name": "png_read_end",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017515b",
+      "name": "png_get_ihdr",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017525f",
+      "name": "png_get_trns",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00175367",
+      "name": "png_do_bgr",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001754ae",
+      "name": "png_set_dither",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00175b5b",
+      "name": "png_read_transform_info",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00175c46",
+      "name": "png_do_unpack",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00175d56",
+      "name": "png_do_unshift",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00175f11",
+      "name": "png_do_read_filler",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00176149",
+      "name": "palette_fill_grayscale",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001761a9",
+      "name": "png_do_gamma",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001764f7",
+      "name": "png_expand_palette_row",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001766ff",
+      "name": "png_do_expand",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00176a51",
+      "name": "png_do_quantize",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00176b5f",
+      "name": "png_build_gamma_table",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00176f7b",
+      "name": "png_do_read_transformations",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00177132",
+      "name": "png_set_ihdr",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001772a5",
+      "name": "png_read_data",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001772cd",
+      "name": "png_set_read_fn",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017740f",
+      "name": "png_calculate_crc",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001775bb",
+      "name": "color_pack_rgb565",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00177d92",
+      "name": "dxt1_decode_block",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00177ec5",
+      "name": "dxt5_decode_block",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00178050",
+      "name": "dxt5_encode_block",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001781a6",
+      "name": "int_div_round_up",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001781b6",
+      "name": "align_up_to_multiple",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001781ce",
+      "name": "jcopy_sample_rows",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00178237",
+      "name": "memory_zero",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00178252",
+      "name": "cpu_has_mmx_2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00178284",
+      "name": "jpeg_input_initial_setup",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017843f",
+      "name": "jpeg_per_scan_setup",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001785b5",
+      "name": "jpeg_latch_quant_tables",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00178714",
+      "name": "jpeg_reset_input_controller",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001787b2",
+      "name": "jpeg_mem_alloc_small",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001788ae",
+      "name": "jpeg_alloc_large",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017893c",
+      "name": "jpeg_alloc_sarray",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001789ce",
+      "name": "jpeg_alloc_block_array",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00178acd",
+      "name": "jpeg_request_virt_sarray",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00178b2e",
+      "name": "jpeg_realize_virt_arrays",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00178dc0",
+      "name": "jpeg_access_virt_sarray",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00178ede",
+      "name": "jpeg_access_virt_barray",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00179001",
+      "name": "jpeg_mem_free_pool",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001792ac",
+      "name": "jpeg_calc_output_dimensions",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017949b",
+      "name": "jpeg_prepare_range_limit_table",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017950a",
+      "name": "jpeg_master_selection",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00179805",
+      "name": "jpeg_new_colormap",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00179898",
+      "name": "inflate_reset",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001798d7",
+      "name": "zlib_inflate_end",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00179915",
+      "name": "inflate_init2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00179a11",
+      "name": "zlib_inflate",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00179d78",
+      "name": "inflate_set_dictionary",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00179df1",
+      "name": "inflate_sync",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00179fb3",
+      "name": "read_u32_big_endian",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017a003",
+      "name": "png_crc_error",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017a061",
+      "name": "png_check_chunk_name",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017a2d9",
+      "name": "png_do_read_interlace",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017a5a2",
+      "name": "png_read_filter_row",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017a71d",
+      "name": "png_read_start_row",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017a8b9",
+      "name": "png_crc_finish",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017a945",
+      "name": "png_handle_ihdr",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017ab3b",
+      "name": "png_handle_plte",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017ac65",
+      "name": "png_handle_iend",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017acaf",
+      "name": "png_handle_gama",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017adba",
+      "name": "png_handle_srgb",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017aea9",
+      "name": "png_handle_trns",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017b0aa",
+      "name": "png_read_finish_row",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017b2d4",
+      "name": "crc32_update",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017b422",
+      "name": "return_zero_stub",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017b5ff",
+      "name": "jpeg_set_wraparound_pointers",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017b769",
+      "name": "jpeg_process_data_simple_main",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017b7d1",
+      "name": "jpeg_process_data_context_main",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017b964",
+      "name": "jinit_d_main_controller",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017ba86",
+      "name": "jpeg_decompress_onepass",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017bc63",
+      "name": "jpeg_coef_consume_data",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017c5a3",
+      "name": "jinit_d_coef_controller",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017c69b",
+      "name": "jpeg_make_d_derived_tbl",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017c845",
+      "name": "jpeg_fill_bit_buffer",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017c92f",
+      "name": "jpeg_huff_decode",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017ca77",
+      "name": "jpeg_huff_decode_mcu",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017ce44",
+      "name": "jpeg_huff_decoder_start_pass",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017cfad",
+      "name": "jpeg_phuff_process_restart",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017d008",
+      "name": "jpeg_decode_mcu_dc_first",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017d205",
+      "name": "jpeg_decode_mcu_ac_first",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017d42e",
+      "name": "jpeg_decode_mcu_dc_refine",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017d510",
+      "name": "jpeg_decode_mcu_ac_refine",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017d87e",
+      "name": "jpeg_start_pass_phuff_decoder",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017db21",
+      "name": "jinit_phuff_decoder",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017db82",
+      "name": "jpeg_idct_start_pass",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017ddad",
+      "name": "jpeg_post_process_1pass",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017de12",
+      "name": "jpeg_post_process_prepass",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017dea2",
+      "name": "jpeg_post_process_2pass",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017dfd4",
+      "name": "jinit_d_post_controller",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017e071",
+      "name": "jpeg_sep_upsample",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017e2e8",
+      "name": "jpeg_h2v1_fancy_upsample",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017e38c",
+      "name": "jpeg_h2v2_fancy_upsample",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017e493",
+      "name": "jpeg_init_upsampler",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017e654",
+      "name": "jpeg_build_ycc_rgb_table",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017e792",
+      "name": "jpeg_ycck_cmyk_convert",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017ec6b",
+      "name": "jpeg_ycc_rgb_convert",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017ee89",
+      "name": "jinit_color_deconverter",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017efaa",
+      "name": "jpeg_build_ycc_rgb_table_2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017f06f",
+      "name": "jpeg_merged_2v_upsample",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017f146",
+      "name": "jpeg_h2v1_merged_upsample",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017f29c",
+      "name": "jpeg_h2v2_merged_upsample",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017f4f7",
+      "name": "jpeg_prescan_quantize",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017f5af",
+      "name": "jpeg_quant2_update_box",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017fa3a",
+      "name": "jquant2_compute_color",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0017fd7f",
+      "name": "jquant_find_best_colors",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00180333",
+      "name": "jpeg_start_pass_2_quant",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00180444",
+      "name": "jinit_2pass_quantizer",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00180557",
+      "name": "jpeg_quant_select_ncolors",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0018064e",
+      "name": "jpeg_quant1_create_colormap",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0018077b",
+      "name": "jquant1_create_colorindex",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00180ae2",
+      "name": "jpeg_quantize_ord_dither",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00180ccc",
+      "name": "jpeg_quantize_fs_dither",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00180e86",
+      "name": "jpeg_quant1_start_pass",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00180f65",
+      "name": "jinit_1pass_quantizer",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00180fec",
+      "name": "inflate_blocks_reset",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00181057",
+      "name": "inflate_blocks_new",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001810e4",
+      "name": "inflate_blocks",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0018187f",
+      "name": "inflate_blocks_free",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001818f1",
+      "name": "adler32",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00181a3c",
+      "name": "jpeg_idct_4x4",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00181d51",
+      "name": "jpeg_idct_2x2",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00181fe4",
+      "name": "jpeg_idct_float",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001823c5",
+      "name": "inflate_codes_new",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001823f9",
+      "name": "zlib_inflate_codes",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0018296e",
+      "name": "inflate_huft_build",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00182cf3",
+      "name": "inflate_trees_bits",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00182d72",
+      "name": "inflate_trees_dynamic",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00182ea4",
+      "name": "inflate_flush_window",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00182fb9",
+      "name": "jpeg_idct_islow_8x8",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00184c26",
+      "name": "inflate_fast",
+      "namespace": "Global",
+      "type": "Function"
     },
     {
       "address": "00187bc0",
@@ -7756,6 +13970,36 @@
       "type": "Function"
     },
     {
+      "address": "0018901d",
+      "name": "byte_swap_uint32",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0018912f",
+      "name": "is_power_of_two_gt_one",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0018a9a1",
+      "name": "usbd_status_to_win32_error",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0018b399",
+      "name": "usb_msd_send_command_block",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0018cadc",
+      "name": "reverse_bits",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "0018e21e",
       "name": "XInputOpen",
       "namespace": "XAPILIB",
@@ -7795,6 +14039,12 @@
       "address": "0018ebdb",
       "name": "XID_fCloseDevice",
       "namespace": "XAPILIB",
+      "type": "Function"
+    },
+    {
+      "address": "0018ee63",
+      "name": "xid_open_device",
+      "namespace": "Global",
       "type": "Function"
     },
     {
