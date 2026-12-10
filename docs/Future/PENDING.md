@@ -600,7 +600,8 @@ owner played, D1334); the parts' narrower key (10.18) is done by 4.92c.
       `l3-hold` holds `conformance-live/`, a rerun names a re-taken snapshot
       missing, and `sim conformance` takes `--l3 fast`.
     - ~~4.77b, the compact corpus on `main`~~: done 11-25 (no commit; its
-      second phase ended at its 9,005 s budget). `conformance-live/` holds
+      second phase ended at its 9,005 s budget; the owner had the corpus
+      deleted on 12-09, D1386, so re-take it before a rerun). `conformance-live/` held
       38 records on 16 levels (13 whole-step, 25 player-tick) and 60 held
       snapshots (38 with a record), 8.5 GB, mode 700. All 13 whole-step
       records are exact; 4 of 25 player-tick records pass and the other 21
@@ -687,6 +688,19 @@ owner played, D1334); the parts' narrower key (10.18) is done by 4.92c.
     - Loose ends: a pool builds a level's reach model once a worker (two
       2 GB builds raced): build it in the parent first; 4.84d's e5 re-take
       reproduces at 27 pages (4.85d reads it again).
+    - **12-09 (D1386, D1387):** 4.85a, 4.85b, 4.85c and 4.86b landed as one
+      stack, Step 4.97c. It also fixed 4.85b's two review nits and 4.85c's
+      N1-N3, and moved the reach core key to 3764f78b9974.
+      - The owner had round 3's inputs deleted: the L3 store's `reach-live/`
+        and its clone, `conformance-live/`, `x7/reach/` (the reach models)
+        and the user cache's `reach-engine/`. Before round 3 or 4.83e's
+        phase B resumes, re-take the per-level start snapshots and the
+        compact corpus in xemu, then rebuild the reach models.
+      - Still owed: ecores' side of 4.86b (no loop sets the gate's pause
+        file yet); 4.85a's skeptic's optional re-sit of 314 e7 rows and
+        4.85b's breakpoint row; 4.97c's review O3 (two world-try count
+        branches unpinned) and O4 (`world.py:168` under-counts a try
+        stopped in the idle wait), both diagnostic counts only.
 
 ## 7. The open issues from Modkit's ledger
 
@@ -1772,6 +1786,26 @@ memory peaks stay strict. The gate writes both kinds of row to
     - Not traced: in 4.94a's lane run of `test_hosts.py`, `/api/preview`
       logged `KeyError: 'preview'` (`sdk.preview`, off `_dress`). No test
       failed for it, and whether a player could meet it isn't known.
+36. **The xemu sandbox root's leftovers** (Step 4.97a, 12-09; its review
+    and late review READY): sandboxes now sit beside the fixtures
+    (`oracle.sandbox_root()`, `AZURIK_XEMU_SANDBOXES`), so `cp -c` clones.
+    - Nothing checks the length of a sandbox's socket paths: 96 of macOS's
+      103 characters at the longest name here, so a root longer than about
+      42 characters could fail at launch.
+    - If the fixtures' real folder is a volume's mount point, the root
+      lands on the boot volume.
+    - The dev-environment skill's table doesn't list `AZURIK_XEMU_HDD`.
+    - The slots folder stays `/tmp/azx-xemu-slots`, and a reboot no
+      longer clears a crashed sandbox. Its slot record goes with the
+      reboot, so nothing deletes the W itself: `$EV/tools/prune` lists the
+      root's idle leftovers (R3), to delete by exact path once no xemu runs.
+37. **The credits naming passes** (D1385, D1387): the claude-credits
+    session names `default.xbe`'s unnamed functions in batches, about
+    3,900 in pass 1.
+    - High-confidence names go in through `ghidra-apply` after a read dry
+      run; medium and low ones as plate comments.
+    - Each pass's snapshot refresh lands as its own lane (4.96c on).
+    - It repeats until a pass adds fewer than 50 renames.
 
 ## 11. This Mac and infrastructure
 
@@ -1857,13 +1891,19 @@ memory peaks stay strict. The gate writes both kinds of row to
     - L3's watchdog is wall-clock and inside the cache keys, so a starved
       bench stage fails on the host's load, not the game, with no code fix:
       hence the bench class's performance cores.
-12. **Kept lanes** (since the 2026-11-27 wrap-up; read 2026-12-02): 4.76b
-    (pinned: its file bytes key the user cache's `reach-engine/` records
-    that 4.76c and the measure seats read), 4.83d (the derive batch), 4.85a,
-    4.85b and 4.85c (the simulator area's round 2) and 4.86b (the pools'
-    pause), each with its branch, for round 3 (6.15); the L3 store's held
-    `conformance-live/`; the watcher (11). 4.77b's and 4.79d's lanes are
-    gone. Each lane goes when its work ends.
+12. **Kept lanes** (12-09, D1387): 4.76b (pinned; the user cache's
+    `reach-engine/` records its file bytes keyed are gone with that cache,
+    D1386) and 4.83d (the derive batch, 12 uncommitted files), each with
+    its branch, for a research session (6.15). 4.85a-c and 4.86b landed as
+    4.97c and their lanes are gone. Their `.venv`s were removed on 12-09;
+    `uv run --locked` rebuilds one. Each lane goes when its work ends.
+13. **The work volume** (12-09, after an fseventsd kernel panic): the
+    owner moved all project work to an APFS volume with no FSEvents log,
+    behind symlinks at the old paths, the user data and cache folders
+    too.
+    - Scratch goes under `$TMPDIR` (4.97b), and sandboxes beside the
+      fixtures (4.97a), because APFS clones can't cross volumes.
+    - The owner accepted the volume without FileVault (D1386).
 
 ## 12. Owner decisions and standing asks
 
