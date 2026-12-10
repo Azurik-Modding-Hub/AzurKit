@@ -34,6 +34,10 @@
       "name": "node_alloc_refill"
     },
     {
+      "address": "0x00018730",
+      "name": "node_alloc_chunk"
+    },
+    {
       "address": "0x00018980",
       "name": "play_movie_fn"
     },
@@ -48,6 +52,10 @@
     {
       "address": "0x0001DFD0",
       "name": "refptr_assign"
+    },
+    {
+      "address": "0x00021590",
+      "name": "refptr_array_copy_backward"
     },
     {
       "address": "0x000238D0",
@@ -270,6 +278,10 @@
       "name": "global_var_find_or_create"
     },
     {
+      "address": "0x0005F360",
+      "name": "rbtree_insert_node"
+    },
+    {
       "address": "0x0005F620",
       "name": "boot_state_tick"
     },
@@ -438,6 +450,10 @@
       "name": "gamma_ramp_apply"
     },
     {
+      "address": "0x0008F780",
+      "name": "d3d_shutdown_persist_display"
+    },
+    {
       "address": "0x0008F870",
       "name": "viewport_set_from_rect"
     },
@@ -464,6 +480,10 @@
     {
       "address": "0x0009C110",
       "name": "hashtable_resize"
+    },
+    {
+      "address": "0x0009D9D0",
+      "name": "linear_surface_init"
     },
     {
       "address": "0x0009F630",
@@ -642,6 +662,10 @@
       "name": "ptr_vector_reserve"
     },
     {
+      "address": "0x000AA9C0",
+      "name": "hash_map_resize_buckets"
+    },
+    {
       "address": "0x000AB5B0",
       "name": "malloc"
     },
@@ -734,6 +758,10 @@
       "name": "string_hashmap_find"
     },
     {
+      "address": "0x000B2010",
+      "name": "string_hash_table_find"
+    },
+    {
       "address": "0x000B26A0",
       "name": "hashtable_next_prime"
     },
@@ -744,6 +772,10 @@
     {
       "address": "0x000B2F00",
       "name": "hashtable_find_or_insert_case_insensitive"
+    },
+    {
+      "address": "0x000B3DD0",
+      "name": "string_hashmap_rehash"
     },
     {
       "address": "0x000B4050",
@@ -1314,6 +1346,10 @@
       "name": "heap_insert_free_block"
     },
     {
+      "address": "0x000E3ABB",
+      "name": "rtlp_get_extra_stuff_pointer"
+    },
+    {
       "address": "0x000E3BAE",
       "name": "heap_grow_block_in_place"
     },
@@ -1324,6 +1360,10 @@
     {
       "address": "0x000E40F9",
       "name": "heap_extend"
+    },
+    {
+      "address": "0x000E4280",
+      "name": "heap_decommit_free_block"
     },
     {
       "address": "0x000E452A",
@@ -1798,6 +1838,10 @@
       "name": "plane_from_points"
     },
     {
+      "address": "0x000EAFC0",
+      "name": "plane_transform"
+    },
+    {
       "address": "0x000EB03C",
       "name": "color_adjust_saturation"
     },
@@ -1936,6 +1980,10 @@
     {
       "address": "0x000EBC13",
       "name": "FID_conflict:_getc"
+    },
+    {
+      "address": "0x000EBC5B",
+      "name": "getc_unlock_file_cleanup"
     },
     {
       "address": "0x000EBC8E",
@@ -2934,6 +2982,10 @@
       "name": "noop_table_stub"
     },
     {
+      "address": "0x000FF6B0",
+      "name": "empty_stub"
+    },
+    {
       "address": "0x000FF6C0",
       "name": "empty_stub_noop"
     },
@@ -2974,8 +3026,44 @@
       "name": "fft_bit_reverse_conj"
     },
     {
+      "address": "0x0010ACD0",
+      "name": "fft_bit_reverse_16_complex"
+    },
+    {
+      "address": "0x0010AEE0",
+      "name": "fft_bitrev_permute_8"
+    },
+    {
+      "address": "0x0010AFB0",
+      "name": "fft_cftf1st_float"
+    },
+    {
+      "address": "0x0010DA20",
+      "name": "fft_cftf040_float"
+    },
+    {
       "address": "0x0010DB90",
       "name": "fft_rftfsub"
+    },
+    {
+      "address": "0x0010DC50",
+      "name": "fft_rftbsub"
+    },
+    {
+      "address": "0x0010E6C0",
+      "name": "bink_audio_decoder_create"
+    },
+    {
+      "address": "0x0010E810",
+      "name": "fft_cftfx41_float"
+    },
+    {
+      "address": "0x0010E8F0",
+      "name": "fft_cftexp1_float"
+    },
+    {
+      "address": "0x0010F230",
+      "name": "fft_cftrec1_float"
     },
     {
       "address": "0x0010F2D0",
@@ -3246,6 +3334,10 @@
       "name": "D3D_CreateTexture"
     },
     {
+      "address": "0x001213C0",
+      "name": "d3d_texture_get_level_count"
+    },
+    {
       "address": "0x00121740",
       "name": "D3D_CheckDeviceFormat"
     },
@@ -3328,6 +3420,10 @@
     {
       "address": "0x00123E20",
       "name": "D3DSurface_LockRect"
+    },
+    {
+      "address": "0x00123EC0",
+      "name": "d3d_surface_create_for_parent"
     },
     {
       "address": "0x00123F20",
@@ -3592,6 +3688,10 @@
     {
       "address": "0x0012C750",
       "name": "CMiniport_IsFlipPending"
+    },
+    {
+      "address": "0x0012CF70",
+      "name": "miniport_nv2a_interrupt_service"
     },
     {
       "address": "0x0012D4AB",
@@ -4222,6 +4322,10 @@
       "name": "vec3_normalize_in_place"
     },
     {
+      "address": "0x00139C54",
+      "name": "dsound_fpu_state_restore"
+    },
+    {
       "address": "0x00139CFE",
       "name": "mcpx_buffer_samples_to_bytes"
     },
@@ -4390,6 +4494,10 @@
       "name": "rotate_left_by_width"
     },
     {
+      "address": "0x00154C45",
+      "name": "text_buffer_reserve"
+    },
+    {
       "address": "0x00154CB6",
       "name": "text_buffer_printf"
     },
@@ -4400,6 +4508,10 @@
     {
       "address": "0x0015BE95",
       "name": "swizzler_init_masks"
+    },
+    {
+      "address": "0x0015BF1F",
+      "name": "xg_swizzler_deposit_bits"
     },
     {
       "address": "0x0015C00C",
@@ -4518,6 +4630,14 @@
       "name": "preprocessor_handle_ifdef"
     },
     {
+      "address": "0x00163D4D",
+      "name": "hash_table_insert_string"
+    },
+    {
+      "address": "0x00164277",
+      "name": "preprocessor_parse_macro_args"
+    },
+    {
       "address": "0x00164567",
       "name": "preprocessor_handle_define"
     },
@@ -4586,12 +4706,20 @@
       "name": "d3dx_filter_texture"
     },
     {
+      "address": "0x00169823",
+      "name": "d3dx_load_surface_from_file"
+    },
+    {
       "address": "0x00169873",
       "name": "d3dx_create_texture_from_file_in_memory_ex"
     },
     {
       "address": "0x00169BF9",
       "name": "d3dx_create_cube_texture_from_memory_ex"
+    },
+    {
+      "address": "0x00169F9F",
+      "name": "d3dx_create_texture_from_file_ex"
     },
     {
       "address": "0x0016A02A",
@@ -4662,6 +4790,10 @@
       "name": "vec4_equals"
     },
     {
+      "address": "0x0017240F",
+      "name": "scalar_deleting_destructor"
+    },
+    {
       "address": "0x0017249B",
       "name": "jpeg_create_decompress"
     },
@@ -4680,6 +4812,10 @@
     {
       "address": "0x00172735",
       "name": "jpeg_consume_input"
+    },
+    {
+      "address": "0x001727CF",
+      "name": "jpeg_input_complete"
     },
     {
       "address": "0x00172807",
@@ -5104,6 +5240,10 @@
     {
       "address": "0x001789CE",
       "name": "jpeg_alloc_block_array"
+    },
+    {
+      "address": "0x00178A6C",
+      "name": "jpeg_request_virt_barray"
     },
     {
       "address": "0x00178ACD",
@@ -5744,6 +5884,10 @@
     {
       "address": "0x00187F8E",
       "name": "IUsbInit_GetMaxDeviceTypeCount"
+    },
+    {
+      "address": "0x001883F6",
+      "name": "ohci_controller_init"
     },
     {
       "address": "0x001889CF",
@@ -6954,6 +7098,12 @@
       "type": "Function"
     },
     {
+      "address": "00018730",
+      "name": "node_alloc_chunk",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00018980",
       "name": "play_movie_fn",
       "namespace": "Global",
@@ -6974,6 +7124,12 @@
     {
       "address": "0001dfd0",
       "name": "refptr_assign",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00021590",
+      "name": "refptr_array_copy_backward",
       "namespace": "Global",
       "type": "Function"
     },
@@ -7314,6 +7470,12 @@
       "type": "Function"
     },
     {
+      "address": "0005f360",
+      "name": "rbtree_insert_node",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "0005f620",
       "name": "boot_state_tick",
       "namespace": "Global",
@@ -7566,6 +7728,12 @@
       "type": "Function"
     },
     {
+      "address": "0008f780",
+      "name": "d3d_shutdown_persist_display",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "0008f870",
       "name": "viewport_set_from_rect",
       "namespace": "Global",
@@ -7604,6 +7772,12 @@
     {
       "address": "0009c110",
       "name": "hashtable_resize",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0009d9d0",
+      "name": "linear_surface_init",
       "namespace": "Global",
       "type": "Function"
     },
@@ -7872,6 +8046,12 @@
       "type": "Function"
     },
     {
+      "address": "000aa9c0",
+      "name": "hash_map_resize_buckets",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000ab5b0",
       "name": "malloc",
       "namespace": "Global",
@@ -8010,6 +8190,12 @@
       "type": "Function"
     },
     {
+      "address": "000b2010",
+      "name": "string_hash_table_find",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000b26a0",
       "name": "hashtable_next_prime",
       "namespace": "Global",
@@ -8024,6 +8210,12 @@
     {
       "address": "000b2f00",
       "name": "hashtable_find_or_insert_case_insensitive",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000b3dd0",
+      "name": "string_hashmap_rehash",
       "namespace": "Global",
       "type": "Function"
     },
@@ -8892,6 +9084,12 @@
       "type": "Function"
     },
     {
+      "address": "000e3abb",
+      "name": "rtlp_get_extra_stuff_pointer",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000e3bae",
       "name": "heap_grow_block_in_place",
       "namespace": "Global",
@@ -8906,6 +9104,12 @@
     {
       "address": "000e40f9",
       "name": "heap_extend",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "000e4280",
+      "name": "heap_decommit_free_block",
       "namespace": "Global",
       "type": "Function"
     },
@@ -9636,6 +9840,12 @@
       "type": "Function"
     },
     {
+      "address": "000eafc0",
+      "name": "plane_transform",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000eb03c",
       "name": "color_adjust_saturation",
       "namespace": "Global",
@@ -9904,6 +10114,12 @@
       "name": "_getc",
       "namespace": "Global",
       "type": "Label"
+    },
+    {
+      "address": "000ebc5b",
+      "name": "getc_unlock_file_cleanup",
+      "namespace": "Global",
+      "type": "Function"
     },
     {
       "address": "000ebc8e",
@@ -11448,6 +11664,12 @@
       "type": "Function"
     },
     {
+      "address": "000ff6b0",
+      "name": "empty_stub",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "000ff6c0",
       "name": "empty_stub_noop",
       "namespace": "Global",
@@ -11508,8 +11730,62 @@
       "type": "Function"
     },
     {
+      "address": "0010acd0",
+      "name": "fft_bit_reverse_16_complex",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0010aee0",
+      "name": "fft_bitrev_permute_8",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0010afb0",
+      "name": "fft_cftf1st_float",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0010da20",
+      "name": "fft_cftf040_float",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "0010db90",
       "name": "fft_rftfsub",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0010dc50",
+      "name": "fft_rftbsub",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0010e6c0",
+      "name": "bink_audio_decoder_create",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0010e810",
+      "name": "fft_cftfx41_float",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0010e8f0",
+      "name": "fft_cftexp1_float",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0010f230",
+      "name": "fft_cftrec1_float",
       "namespace": "Global",
       "type": "Function"
     },
@@ -12192,6 +12468,12 @@
       "type": "Function"
     },
     {
+      "address": "001213c0",
+      "name": "d3d_texture_get_level_count",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "001213e0",
       "name": "D3D_GetAdapterIdentifier",
       "namespace": "D3D8",
@@ -12465,6 +12747,12 @@
       "address": "00123e20",
       "name": "D3DSurface_LockRect",
       "namespace": "D3D8",
+      "type": "Function"
+    },
+    {
+      "address": "00123ec0",
+      "name": "d3d_surface_create_for_parent",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -12927,6 +13215,12 @@
       "address": "0012c750",
       "name": "CMiniport_IsFlipPending",
       "namespace": "D3D8",
+      "type": "Function"
+    },
+    {
+      "address": "0012cf70",
+      "name": "miniport_nv2a_interrupt_service",
+      "namespace": "Global",
       "type": "Function"
     },
     {
@@ -14424,6 +14718,12 @@
       "type": "Function"
     },
     {
+      "address": "00139c54",
+      "name": "dsound_fpu_state_restore",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00139cfe",
       "name": "mcpx_buffer_samples_to_bytes",
       "namespace": "Global",
@@ -14694,6 +14994,12 @@
       "type": "Function"
     },
     {
+      "address": "00154c45",
+      "name": "text_buffer_reserve",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00154cb6",
       "name": "text_buffer_printf",
       "namespace": "Global",
@@ -14708,6 +15014,12 @@
     {
       "address": "0015be95",
       "name": "swizzler_init_masks",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "0015bf1f",
+      "name": "xg_swizzler_deposit_bits",
       "namespace": "Global",
       "type": "Function"
     },
@@ -14898,6 +15210,18 @@
       "type": "Function"
     },
     {
+      "address": "00163d4d",
+      "name": "hash_table_insert_string",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00164277",
+      "name": "preprocessor_parse_macro_args",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00164567",
       "name": "preprocessor_handle_define",
       "namespace": "Global",
@@ -15000,6 +15324,12 @@
       "type": "Function"
     },
     {
+      "address": "00169823",
+      "name": "d3dx_load_surface_from_file",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "00169873",
       "name": "d3dx_create_texture_from_file_in_memory_ex",
       "namespace": "Global",
@@ -15008,6 +15338,12 @@
     {
       "address": "00169bf9",
       "name": "d3dx_create_cube_texture_from_memory_ex",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00169f9f",
+      "name": "d3dx_create_texture_from_file_ex",
       "namespace": "Global",
       "type": "Function"
     },
@@ -15114,6 +15450,12 @@
       "type": "Function"
     },
     {
+      "address": "0017240f",
+      "name": "scalar_deleting_destructor",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
       "address": "0017249b",
       "name": "jpeg_create_decompress",
       "namespace": "Global",
@@ -15140,6 +15482,12 @@
     {
       "address": "00172735",
       "name": "jpeg_consume_input",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "001727cf",
+      "name": "jpeg_input_complete",
       "namespace": "Global",
       "type": "Function"
     },
@@ -15776,6 +16124,12 @@
     {
       "address": "001789ce",
       "name": "jpeg_alloc_block_array",
+      "namespace": "Global",
+      "type": "Function"
+    },
+    {
+      "address": "00178a6c",
+      "name": "jpeg_request_virt_barray",
       "namespace": "Global",
       "type": "Function"
     },
@@ -16761,6 +17115,12 @@
       "address": "00187f8e",
       "name": "IUsbInit_GetMaxDeviceTypeCount",
       "namespace": "XAPILIB",
+      "type": "Function"
+    },
+    {
+      "address": "001883f6",
+      "name": "ohci_controller_init",
+      "namespace": "Global",
       "type": "Function"
     },
     {
