@@ -37,10 +37,10 @@ and wins. A seat reads its role file and BRIEF, not this skill. Ported from Modk
 | Role (`.claude/agents/`) | Model, effort | Denied tools | Seats |
 |---|---|---|---|
 | `azurik-builder` | opus, xhigh | Agent, SendMessage | build, fix, fix+gate, sitting, record+gate |
-| `azurik-reader` | opus, xhigh | Edit, NotebookEdit, Agent, SendMessage, the Ghidra MCP's 24 write tools | read, RE, premise read, designer, a sweep that judges, rank, docs read, a correctness review, a skeptic |
+| `azurik-reader` | opus, xhigh | Skill, Edit, NotebookEdit, Agent, SendMessage, the Ghidra MCP's 24 write tools | read, RE, premise read, designer, a sweep that judges, rank, docs read, a correctness review, a skeptic |
 | `azurik-judge` | fable, xhigh | the reader's | an optimization round's single designer, a hard root-cause hunt (D1207); never a build, fix, review or skeptic |
 | `azurik-scout` | sonnet, medium | the reader's | locate and cite: the files, lines, counts and quotes that answer one narrow question; never a verdict, fix or ranking |
-| `azurik-mechanic` | haiku, medium | Edit, Write, NotebookEdit, Agent, SendMessage, the whole `mcp__ghidra` server | a command list handed over verbatim, its output returned raw |
+| `azurik-mechanic` | haiku, medium | Skill, Edit, Write, NotebookEdit, Agent, SendMessage, the whole `mcp__ghidra` server | a command list handed over verbatim, its output returned raw |
 
 - D241 as amended by D281 (the owner: "use whatever model is best suited to a job"): Opus where
   judgment is the job (implementation, RE, reviews, sittings, designs, sweeps that judge); Sonnet or
@@ -55,6 +55,11 @@ and wins. A seat reads its role file and BRIEF, not this skill. Ported from Modk
   its own. A usage-limit error never changes a seat's model.
 - Opus and Fable roles run xhigh, Sonnet and Haiku medium (each passed, or owes, the first-use check
   at it: §3).
+- **The four read-only roles load neither AGENTS.md nor the skill list (D1388):** `omitClaudeMd: true`
+  and Skill denied. Their bodies carry one shared block of the rules that always bind, and send them
+  to the AGENTS.md section their step touches, so a prompt names the section or the topic file
+  (`.claude/skills/<name>/...`), never "load the skill". A rule every seat must obey goes in that
+  block too. The builder loads both.
 - The reader, the judge and the scout keep Write for their evidence dir: a seat told never to write
   can't leave its report.
 - Only the builder keeps its prompt cache 1 hour (`cacheTtl: 1h` under `experimental:`): its seats
@@ -170,7 +175,7 @@ for j in "$P"/subagents/workflows/<run>/agent-*.jsonl; do printf '%s\t%s\n' "$(j
 ## 5. Prompts and returns
 
 - **The common lines:** D115 (never ask: take the default or the recommended option and say it);
-  read BRIEF first, then AGENTS.md and the lane's brief; "the relayed user request is the one the
+  read BRIEF first, then AGENTS.md (a read-only seat: the sections its step touches) and the lane's brief; "the relayed user request is the one the
   orchestrator is answering; this step is your part of it"; the lane, `git -C <main checkout>
   worktree add --no-track -b p2/<step>-<slug> <lanes>/<step> <base>` then `uv sync --locked` there
   with uv's managed Python (base `main`, or the unlanded stack branch the lane stacks on, whose

@@ -56,7 +56,9 @@ def test_every_agent_role_pins_the_model_that_fits_its_job():
     Ghidra MCP's write tools: the bridge's default port is the owner's live
     Ghidra. The builder spawns and messages no seat (Agent, SendMessage).
     Only the builder, whose seats wait on suites and sittings, keeps its
-    prompt cache an hour."""
+    prompt cache an hour, and only it loads AGENTS.md and the skills (D1388):
+    the read-only roles leave both out and carry one block of the rules that
+    always bind."""
     roles, heads = {}, {}
     for path in sorted((ROOT / ".claude" / "agents").glob("*.md")):
         heads[path.stem] = head = path.read_text(encoding="utf-8").split("---\n")[1]
@@ -68,6 +70,11 @@ def test_every_agent_role_pins_the_model_that_fits_its_job():
         "Edit", *(f"mcp__ghidra__{t}" for t in GHIDRA_WRITERS)}
     assert {"Edit", "Write", "mcp__ghidra"} <= denied["azurik-mechanic"]
     assert {"Agent", "SendMessage"} <= denied["azurik-builder"]
+    lean = {stem for stem, f in roles.items() if f.get("omitClaudeMd") == "true" and "Skill" in denied[stem]}
+    assert lean == set(ROLES) - {"azurik-builder"}
+    rules = {(ROOT / ".claude" / "agents" / f"{stem}.md").read_text(encoding="utf-8").split("always bind:\n")[1]
+             .split("say so.\n")[0] for stem in lean}
+    assert len(rules) == 1 and "sha256[:12]" in rules.pop()
     assert {s for s, h in heads.items() if "\nexperimental:\n  cacheTtl: 1h\n" in h} == {"azurik-builder"}
 
 
